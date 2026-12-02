@@ -51,7 +51,7 @@
       <div class="ll-bleed"></div>
       <div class="ll-card">
         <div class="ll-art"></div>
-        <video class="ll-video" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>
+        <video class="ll-video" muted playsinline loop preload="auto" aria-hidden="true" tabindex="-1"></video>
         <div class="ll-softwrap"><div class="ll-soft"></div></div>
         <div class="ll-tint"></div>
         <div class="ll-shade"></div>
@@ -68,8 +68,8 @@
                 </div>
               </div>
               <div class="ll-ctas">
-                <div class="ll-btn" role="button" data-f="cta-add" data-group="cta" data-label="Add to My Stuff" data-sub="Adds the title to My Stuff">${TV.icon('plus')}<span id="ll-add">Add to My Stuff</span></div>
-                <div class="ll-btn" role="button" data-f="cta-remind" data-group="cta" data-label="Remind Me" data-sub="Sets a reminder for the premiere">${TV.icon('bellplus')}<span id="ll-remind">Remind Me</span></div>
+                <div class="ll-btn" role="button" tabindex="0" data-f="cta-add" data-group="cta" data-label="Add to My Stuff" data-sub="Adds the title to My Stuff">${TV.icon('plus')}<span id="ll-add">Add to My Stuff</span></div>
+                <div class="ll-btn" role="button" tabindex="0" data-f="cta-remind" data-group="cta" data-label="Remind Me" data-sub="Sets a reminder for the premiere">${TV.icon('bellplus')}<span id="ll-remind">Remind Me</span></div>
               </div>
             </div>
           </div>
@@ -96,18 +96,29 @@
   }
 
   /* ---------------- Autoplay ----------------
-     Rest on the card for DWELL and the trailer takes over: the clip crossfades
-     up over the key art, the quip and the shade behind it clear off, and the
-     meta collapses so the buttons rise into the space. Moving off the card
-     runs it backwards. The lockup and the buttons never fade.
+     Hold the remote on Add to My Stuff for DWELL and the trailer takes over,
+     in two phases rather than one:
+
+       1  COLLAPSE — the quip and the shade behind it clear off, the meta
+          collapses, and the lockup glides down onto the buttons. The lockup
+          moves because the block is laid out off the button row, so the two
+          are the same animation and cannot drift apart.
+       2  CROSSFADE — once that has settled, the clip fades up over the key
+          art and plays, looping for as long as focus stays put.
+
+     Leaving runs it backwards in the same order reversed: the clip fades out
+     and pauses first, then the lockup rises and the meta comes back.
 
      The collapse is measured here because CSS cannot transition to or from
      auto; everything else is opacity and lives in card.css. None of this
      touches --px, so the parallax is exactly what it was. */
-  const DWELL = 2000;
+  const DWELL = 3000, COLLAPSE = 650, FADE = 500;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  let video = null, meta = null, dwell = 0, playing = false;
+  let video = null, meta = null;
+  let dwellT = 0, stepT = 0, state = 'off';   /* off | collapsed | playing */
+
+  function clearTimers() { clearTimeout(dwellT); clearTimeout(stepT); dwellT = stepT = 0; }
 
   /* Pins the meta at its measured height, then releases it to that height or
      to zero. Reading scrollHeight on a collapsed box gives the content height
@@ -128,39 +139,62 @@
   /* Once expanded, hand the height back to the content so a show swap or a
      reflow is never measured against a stale number. */
   function onMetaEnd(e) {
-    if (e.propertyName === 'height' && !playing) meta.style.height = '';
+    if (e.propertyName === 'height' && state === 'off') meta.style.height = '';
   }
 
-  /* Called the moment the card takes focus. The clip only starts downloading
-     here, so a card nobody has landed on costs nothing, and the two seconds of
-     dwell double as its head start. Moving between the two buttons is still
-     resting on the same card, so the timer is not restarted for it. */
+  /* Armed by focus landing on Add to My Stuff, and only by that. Anything
+     else — the other button, the nav, the rails, tabbing clean out of the
+     card — calls stopPlaying instead. */
   function arm() {
-    if (!video || !video.src || playing || dwell) return;
-    video.preload = 'auto';
-    video.load();
-    dwell = setTimeout(() => { dwell = 0; startPlaying(); }, DWELL);
+    if (!video || !video.src) return;
+    clearTimers();
+    if (state === 'playing') return;
+    /* Coming back mid-exit: the collapse is still up, so rejoin at phase 2
+       rather than making the user sit through the dwell again. */
+    if (state === 'collapsed') { toPlaying(); return; }
+    dwellT = setTimeout(() => { dwellT = 0; toCollapsed(); }, DWELL);
   }
 
-  function startPlaying() {
-    if (!video || !video.src || playing) return;
-    video.currentTime = 0;
+  function toCollapsed() {
+    state = 'collapsed';
+    /* Back to the top of the trailer on a fresh arrival — rejoining mid-exit
+       goes straight to toPlaying and picks up where it was. */
+    try { video.currentTime = 0; } catch (e) {}
+    card.classList.add('collapsed');
+    collapse(true);
+    stepT = setTimeout(() => { stepT = 0; toPlaying(); }, still.matches ? 0 : COLLAPSE);
+  }
+
+  function toPlaying() {
+    state = 'playing';
+    card.classList.add('playing');
     const p = video.play();
-    const go = () => { playing = true; card.classList.add('playing'); collapse(true); };
-    p && p.then ? p.then(go).catch(() => {}) : go();
+    if (p && p.catch) p.catch(err => {
+      /* Muted + playsinline should never be blocked, so if it is, say so
+         rather than leaving a card that quietly does nothing. */
+      console.warn('[limelight] trailer did not start:', err && err.name, err && err.message, video.currentSrc);
+    });
   }
 
   /* The clip keeps running while it fades back out — pausing it on the first
      frame of the crossfade freezes the picture mid-dissolve, which reads as a
      stall rather than a hand-back. */
   function stopPlaying() {
-    clearTimeout(dwell); dwell = 0;
-    if (!playing) return;
-    playing = false;
-    card.classList.remove('playing');
+    clearTimers();
+    if (state === 'off') return;
+    if (state === 'playing') {
+      state = 'collapsed';
+      card.classList.remove('playing');
+      stepT = setTimeout(() => { stepT = 0; if (video) video.pause(); unwind(); }, FADE);
+    } else {
+      unwind();
+    }
+  }
+
+  function unwind() {
+    state = 'off';
+    card.classList.remove('collapsed');
     collapse(false);
-    const v = video;
-    setTimeout(() => { if (v && !playing) v.pause(); }, 600);
   }
 
   /* ---------------- Parallax ----------------
@@ -213,21 +247,45 @@
       card.addEventListener('pointermove', onPointerMove);
       /* The sweep ends where the thing that has focus rests, not at centre. */
       card.addEventListener('pointerleave', () => { if (isLive) offset(restX); });
-      /* Nothing plays to an empty room, and coming back re-starts the dwell
-         rather than leaving a focused card sitting dead. */
-      document.addEventListener('visibilitychange',
-        () => { if (document.hidden) stopPlaying(); else if (isLive) arm(); });
+
+      /* Real DOM focus, not just the engine's class.
+
+         tv.js moves focus by adding a class — it never calls el.focus() — so
+         nothing on this site fires a focus event and nothing can be driven by
+         Tab. The buttons are proper focus targets here, and the two models are
+         kept in step both ways: the engine's focus is mirrored onto the
+         element (see autoplay below), and a real focusin is handed back to the
+         engine, so Tab and the arrow keys end up in the same place. */
+      card.addEventListener('focusin', e => {
+        const b = e.target.closest && e.target.closest('.ll-btn');
+        if (b && TV.current !== b) TV.focusById(b.dataset.f, 'focus');
+      });
+      /* Tabbing clean out of the card is leaving it. */
+      card.addEventListener('focusout', e => {
+        if (!e.relatedTarget || !card.contains(e.relatedTarget)) stopPlaying();
+      });
+
+      /* Nothing plays to an empty room. This only ever pauses the picture —
+         it never cancels the dwell or unwinds the collapse, because a card
+         that is still focused when you come back should still be playing. */
+      document.addEventListener('visibilitychange', () => {
+        if (!video) return;
+        if (document.hidden) video.pause();
+        else if (state === 'playing') video.play().catch(() => {});
+      });
       this.set(s);
     },
 
     /* Swaps the show. Re-renders rather than cross-fading: the card is a
        single unit, so there is no transition to design yet.
 
-       Autoplay is torn down and re-armed with it: a new title means a new
-       clip, and the dwell starts again from zero. */
+       Autoplay is torn down with it and re-armed by the focus that follows:
+       a new title means a new clip, and the dwell starts again from zero. */
     set(s) {
       show = s;
-      stopPlaying();
+      clearTimers();
+      state = 'off';
+      card.classList.remove('collapsed', 'playing');
       const v = vars(s);
       apply(stack, v);
       apply(card, v);
@@ -239,25 +297,39 @@
       meta = card.querySelector('.ll-meta');
       meta.addEventListener('transitionend', onMetaEnd);
 
+      /* Muted and playsinline are set on the element as well as in the markup,
+         because both are what let a clip start without a gesture and neither
+         should depend on the attribute surviving a re-render. */
       video = card.querySelector('.ll-video');
       video.muted = true;
+      video.playsInline = true;
       if (s.img.clip) video.src = TV.root + s.img.clip;
-      if (isLive) arm();
     },
 
-    /* True while the remote is on the card; off means dead square.
-
-       Arriving plays a shift in the direction you travelled, which is how the
-       card says it has taken focus — without it there is nothing to tell you
-       the unit is selected, since the art looks the same either way. */
+    /* True while the remote is anywhere on the card; off means dead square.
+       This drives the parallax only — autoplay is bound to one button. */
     live(on) {
       isLive = !!on;
-      if (isLive) { arm(); } else { restX = 0; offset(0); stopPlaying(); }
+      if (!isLive) { restX = 0; offset(0); }
     },
 
     /* Where the layers come to rest for the thing that now has focus. The
        card glides there and stops: there is no push-out and no return, so
        there is no end for it to bounce at. Off the card, rest is dead centre. */
-    restAt(x) { restX = isLive ? x : 0; offset(restX); }
+    restAt(x) { restX = isLive ? x : 0; offset(restX); },
+
+    /* Autoplay is tied to one target: the primary button. Holding there is
+       what "the unit is selected" means, and three seconds of it is the cue.
+       Moving to the other button, up to the nav, down to the rails or out of
+       the card entirely all leave, and all cancel a dwell still counting.
+
+       `el` is the element the engine just focused; mirroring DOM focus onto
+       it here is what makes focusin, focusout and Tab work at all. */
+    autoplay(on, el) {
+      if (el && el.focus && document.activeElement !== el) {
+        try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+      }
+      on ? arm() : stopPlaying();
+    }
   };
 })();

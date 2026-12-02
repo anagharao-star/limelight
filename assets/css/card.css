@@ -217,14 +217,12 @@
    The layers autoplay also fades carry their opacity on the same declaration
    rather than in a second rule, so there is still exactly one transition per
    element and the transform half of it is untouched. */
-.ll-bleed, .ll-tint, .ll-scrim, .ll-block {
+.ll-bleed, .ll-art, .ll-tint, .ll-scrim, .ll-block {
   transition: transform 600ms var(--ease); }
-.ll-art, .ll-video {
-  transition: transform 600ms var(--ease), opacity 600ms var(--ease); }
-.ll-soft, .ll-shade {
+.ll-video {
   transition: transform 600ms var(--ease), opacity 500ms var(--ease); }
-.ll-quip {
-  transition: transform 600ms var(--ease), opacity 400ms var(--ease); }
+.ll-soft, .ll-shade, .ll-quip {
+  transition: transform 600ms var(--ease), opacity 650ms var(--ease); }
 
 /* The depth ramp: furthest back moves least, nearest the viewer moves most,
    all the same way. translateX only — no Y, no scale, no rotation.
@@ -247,11 +245,22 @@
 }
 
 /* ================= Autoplay =================
-   Rest for two seconds on the card and the trailer takes the art's place.
-   One continuous move: the clip crossfades up, the quip and the shade behind
-   it clear off so the picture is unobstructed, and the meta collapses so the
-   buttons rise into the room it leaves. The lockup and the buttons never fade
-   — they only travel. Moving off the card runs the whole thing backwards.
+   Hold the remote on Add to My Stuff for three seconds and the trailer takes
+   the art's place, in two phases that card.js sequences:
+
+     .collapsed   the quip and the shade behind it clear off, the meta
+                  collapses, and the lockup glides down onto the button row
+     .playing     once that has settled, the clip fades up over the key art
+
+   Everything in the first phase runs on the same 650 ms, so the meta's height,
+   its opacity and the lockup's travel are one movement rather than three that
+   happen to overlap. The lockup is not animated at all: the block is laid out
+   off the button row, so the collapse carries it down by itself and the two
+   cannot drift apart or snap.
+
+   The buttons are the fixed point and never move. Neither they nor the lockup
+   ever fade. Leaving runs it backwards in the opposite order — the clip out
+   first, then the collapse.
 
    The soft wedge goes with the shade because it is a blurred copy of the key
    art: left up over a different picture it reads as a ghost of the old one.
@@ -260,20 +269,26 @@
 
    The collapse is the only thing here that is not pure opacity, and its
    height is measured by card.js — CSS cannot transition to or from auto. */
-.ll-meta { transition: height 650ms var(--ease), margin-bottom 650ms var(--ease), opacity 400ms var(--ease); }
+.ll-meta { transition: height 650ms var(--ease), margin-bottom 650ms var(--ease), opacity 650ms var(--ease); }
+
+.ll.collapsed .ll-quip,
+.ll.collapsed .ll-shade,
+.ll.collapsed .ll-soft,
+.ll.collapsed .ll-meta { opacity: 0; }
 
 .ll.playing .ll-video { opacity: 1; }
-.ll.playing .ll-quip,
-.ll.playing .ll-shade,
-.ll.playing .ll-soft,
-.ll.playing .ll-meta { opacity: 0; }
 
 /* Reduced motion: the crossfades stay, the movement does not. The meta fades
    out in place rather than collapsing, so nothing below it travels. */
 @media (prefers-reduced-motion: reduce) {
   .ll-meta { transition: opacity 400ms linear; }
-  .ll.playing .ll-meta { height: auto !important; margin-bottom: 30px !important; }
+  .ll.collapsed .ll-meta { height: auto !important; margin-bottom: 30px !important; }
 }
+
+/* The buttons are real focus targets now, so the browser will draw its own
+   ring over the white fill. Focus is already said by that fill. */
+.ll-btn:focus { outline: none; }
+.ll-btn:focus-visible { outline: none; }
 
 /* ---- Shared chrome, overridden for this prototype only ----
    card.css is loaded by a-showcase.html alone, so scoping to the stage leaves
