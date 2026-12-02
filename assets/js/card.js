@@ -69,14 +69,22 @@
   window.LimelightCard = {
     get show() { return show; },
 
-    /* Paints the backdrop stack and the card into `container`. */
+    /* Paints the backdrop stack, the row above and the card into `container`.
+
+       The row above is the point of the unit: a Limelight is not a hero, it is
+       a card part-way down a page with a carousel clipped off the top of the
+       screen above it and My Watchlist below. It is page context here, so it
+       is not focusable — ▲ from the card still goes to the nav. */
     mount(container, s) {
       host = container;
+      const above = ((window.SHELVES && SHELVES[1] && SHELVES[1].items) || [])
+        .slice(0, 7).map(([, bg]) => `<i style="${TV.cardBg(bg)}"></i>`).join('');
       host.insertAdjacentHTML('afterbegin',
         `<div class="ll-stack">
            <div class="ll-base"></div>
            <div class="ll-aura"></div>
            <div class="ll-dim"></div>
+           <div class="ll-above" aria-hidden="true">${above}</div>
            <div class="ll-feather"></div>
          </div>
          <div class="ll" id="ll"></div>`);
