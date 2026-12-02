@@ -45,8 +45,10 @@
   <ul>
     <li><b>The unit starts unselected.</b> Focus opens on the Home tab, the card sits square and both CTAs are glass. Pressing ▼ moves on to the card, and two things say so at once: the card shifts, and <b>Add to My Stuff</b> turns white. ▼ again drops to My Watchlist and the card goes square. Without that, nothing on screen tells you whether the unit has focus — the art looks the same either way.</li>
     <li>Both CTAs rest in the same glass state. The white fill <i>is</i> focus, so at any moment exactly one button is white and it is the one the remote is on.</li>
-    <li><b>Parallax.</b> One gesture, used twice. The layers shift to one side over 220 ms and glide back over 850 ms — the art barely moves, the treatments drift across it on their own angles, the text rides furthest. <b>Selecting</b> the card shifts left; <b>moving ◀ ▶</b> between the buttons shifts the way you moved. Both halves are eased: snapping to the offset and easing only the return made it read as a nod, because you felt the snap rather than the travel. It is sideways for the same reason — taken vertically the layers fought the lines of text they sit behind.</li>
-    <li><b>Sweeping</b> a thumb across the remote's touch surface drags the layers around directly; the pointer stands in for that here. Only a focused card answers to any of it, and it is square at rest. Off under reduced motion.</li>
+    <li><b>Press.</b> One motion for every select state, so the unit has a single language. It runs as one 740 ms timeline, not three steps: the card <b>leans</b> against the direction of travel (118 ms, ease-out), <b>glides</b> through past rest (252 ms), then <b>springs</b> home with a soft overshoot (370 ms). It pivots from the bottom edge, so the lean feels weighted. Selecting the card and confirming a CTA run it rightward; ◀ ▶ between the buttons mirror it. Each layer runs the same timeline scaled by its own travel — art 9 px, treatments 11–15 px the other way, lockup 27 px — so they lead and trail the card instead of moving with it.</li>
+    <li>A CTA's label and icon <b>crossfade inside the glide</b>, not after it, so the state change lands within the movement.</li>
+    <li>The angles are well under a poster-tile brief: at 1621 px wide, a 2.5° lean throws the top corners nearly 40 px and reads as a wobble, so it is 1° and a 0.99 → 1.012 scale. Same shape, scaled to the object.</li>
+    <li><b>Sweeping</b> a thumb across the remote's touch surface drags the layers around directly; the pointer stands in for that here, and it stands off while a press is running. Only a focused card answers to any of it, and it is square at rest. Under reduced motion the press becomes a simple fade.</li>
     <li>The card fades and rises 24 px over 400 ms on entry; the text follows 100 ms behind it.</li>
     <li>Flip through the five shows with <b>Title ‹ ›</b> in the review bar, next to the prototype name, or with <kbd>1</kbd>–<kbd>5</kbd>. That is review chrome, outside the canvas — the unit on screen stays one card.</li>
   </ul>
@@ -108,6 +110,16 @@
 
   const inCard = el => el && el.dataset.group === 'cta';
 
+  /* Confirming a CTA runs the card's press motion and swaps the label while
+     the card is gliding, so the state change lands inside the movement rather
+     than after it. The two numbers are the glide window of that motion. */
+  function confirm(el, apply) {
+    LimelightCard.press('right');
+    const [out, swap] = LimelightCard.glideAt;
+    setTimeout(() => el.classList.add('swapping'), out);
+    setTimeout(() => { apply(); el.classList.remove('swapping'); }, swap);
+  }
+
   TV.init({
     /* Starts on the nav, not on the card. The card at rest is square and both
        CTAs are glass, so you can see the unselected unit; pressing ▼ moves on
@@ -129,12 +141,12 @@
     onSelect(el) {
       const f = el.dataset.f, k = ORDER[idx], s = SHOWS[k];
       if (f === 'cta-add') {
-        added.has(k) ? added.delete(k) : added.add(k); paint();
-        TV.toast(added.has(k) ? 'Added to My Stuff' : 'Removed from My Stuff', s.title); return true;
+        confirm(el, () => { added.has(k) ? added.delete(k) : added.add(k); paint(); });
+        TV.toast(added.has(k) ? 'Removed from My Stuff' : 'Added to My Stuff', s.title); return true;
       }
       if (f === 'cta-remind') {
-        reminded.has(k) ? reminded.delete(k) : reminded.add(k); paint();
-        TV.toast(reminded.has(k) ? 'Reminder set' : 'Reminder removed', s.title + ' · ' + s.card.tagline); return true;
+        confirm(el, () => { reminded.has(k) ? reminded.delete(k) : reminded.add(k); paint(); });
+        TV.toast(reminded.has(k) ? 'Reminder removed' : 'Reminder set', s.title + ' · ' + s.card.tagline); return true;
       }
       return false;
     }

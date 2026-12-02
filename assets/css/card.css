@@ -78,8 +78,12 @@
 
 /* ============ ON TOP OF THE CARD (clipped to radius 35) ============ */
 
-/* 8 — bottom soft blur. A gentle settling under the text, not fog: nothing at
-   the top of the 420 px band, easing to full only at the very bottom edge.
+/* 8 — soft blur behind the text. A gentle settling, not fog.
+
+   It is a wedge in the bottom-left, not a band across the bottom: two masks
+   intersect, one raked 12° so the edge rises toward the top-left and follows
+   the diagonal of the composition, one taking it to nothing by the middle of
+   the card. Everything right of centre is clean, untouched art.
 
    This is a blurred second copy of the art rather than a backdrop-filter.
    Inside the scaled .stage a masked backdrop-filter samples the wrong part of
@@ -88,8 +92,11 @@
 .ll-soft { position: absolute; inset: -40px; filter: blur(12.5px); background-repeat: no-repeat;
   background-image: linear-gradient(rgba(0,0,0,.08), rgba(0,0,0,.08)), var(--key);
   background-size: cover, cover; background-position: 50% 50%, var(--focal, 50% 50%);
-  -webkit-mask-image: linear-gradient(0deg, #000 0%, #000 4.5%, transparent 52%);
-          mask-image: linear-gradient(0deg, #000 0%, #000 4.5%, transparent 52%); }
+  -webkit-mask-image: linear-gradient(12deg, #000 0%, #000 6%, transparent 54%),
+                      linear-gradient(90deg, #000 0%, #000 14%, transparent 50%);
+          mask-image: linear-gradient(12deg, #000 0%, #000 6%, transparent 54%),
+                      linear-gradient(90deg, #000 0%, #000 14%, transparent 50%);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
 
 /* The three gradient layers overhang the card by 24 px so the parallax can
    slide them without ever exposing an edge at the rounded corners. */
@@ -160,41 +167,89 @@
 
 /* A long, flat-topped ease so the layers leave quickly and spend most of the
    time drifting the last few pixels home. A snappier curve read as a jolt. */
-.ll { --px: 0; --py: 0; --settle: .85s cubic-bezier(.15, .85, .25, 1);
+.ll { --px: 0; --py: 0; --dir: 1; --settle: .85s cubic-bezier(.15, .85, .25, 1);
   transform: perspective(1500px) rotateY(calc(var(--px) * 2.4deg)) rotateX(calc(var(--py) * -2deg));
   transition: transform var(--settle); }
+
+/* The card body. Separate from .ll so the press motion below and the sweep
+   above can both run without overwriting each other's transform. Weighted at
+   the bottom edge, so a lean pivots from where the card sits. */
+.ll-motion { position: absolute; inset: 0; transform-origin: bottom center; }
 
 /* The text rides on .ll-quip and .ll-block rather than their .ll-text parent:
    the entry animation fills `both`, so it owns .ll-text's translate for good
    and would pin the text flat while every other layer moved. */
 .ll-bleed, .ll-art, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block { transition: translate var(--settle); }
 
-/* The push out. Short and eased — snapping straight to the offset and only
-   easing the return is what made the whole thing read as a nod. */
-.ll.swing, .ll.swing .ll-bleed, .ll.swing .ll-art, .ll.swing .ll-soft, .ll.swing .ll-tint,
-.ll.swing .ll-shade, .ll.swing .ll-scrim, .ll.swing .ll-quip, .ll.swing .ll-block {
-  transition-duration: .22s; transition-timing-function: cubic-bezier(.33, .9, .45, 1); }
-
 /* A sweep has to feel attached to the thumb, so it drops most of the easing. */
 .ll.tracking, .ll.tracking .ll-bleed, .ll.tracking .ll-art, .ll.tracking .ll-soft, .ll.tracking .ll-tint,
 .ll.tracking .ll-shade, .ll.tracking .ll-scrim, .ll.tracking .ll-quip, .ll.tracking .ll-block {
   transition-duration: .1s; transition-timing-function: linear; }
 
-/* Each layer takes the movement its own way. The art barely moves and is
-   scaled a touch so it can never pull away from the card edge; the treatments
-   drift across it on their own angles; the text rides furthest. */
-.ll-bleed { translate: calc(var(--px) * -7px)  calc(var(--py) * -5px); }
-.ll-art   { translate: calc(var(--px) * 9px)   calc(var(--py) * 7px); scale: 1.035; }
-.ll-soft  { translate: calc(var(--px) * 13px)  calc(var(--py) * 9px); }
-.ll-tint  { translate: calc(var(--px) * -11px) calc(var(--py) * 6px); }
-.ll-shade { translate: calc(var(--px) * 15px)  calc(var(--py) * -8px); }
-.ll-scrim { translate: calc(var(--px) * -6px)  calc(var(--py) * 5px); }
-.ll-quip  { translate: calc(var(--px) * 20px)  calc(var(--py) * 13px); }
-.ll-block { translate: calc(var(--px) * 27px)  calc(var(--py) * 17px); }
+/* Each layer takes the movement its own way, and --k is how far it travels.
+   The art barely moves and is scaled a touch so it can never pull away from
+   the card edge; the treatments drift across it on their own angles; the text
+   rides furthest. One number per layer, used by both the sweep and the press
+   below, so the two always move the card as the same object. */
+.ll-bleed { --k: -7;  translate: calc(var(--px) * -7px)  calc(var(--py) * -5px); }
+.ll-art   { --k: 9;   translate: calc(var(--px) * 9px)   calc(var(--py) * 7px); scale: 1.035; }
+.ll-soft  { --k: 13;  translate: calc(var(--px) * 13px)  calc(var(--py) * 9px); }
+.ll-tint  { --k: -11; translate: calc(var(--px) * -11px) calc(var(--py) * 6px); }
+.ll-shade { --k: 15;  translate: calc(var(--px) * 15px)  calc(var(--py) * -8px); }
+.ll-scrim { --k: -6;  translate: calc(var(--px) * -6px)  calc(var(--py) * 5px); }
+.ll-quip  { --k: 20;  translate: calc(var(--px) * 20px)  calc(var(--py) * 13px); }
+.ll-block { --k: 27;  translate: calc(var(--px) * 27px)  calc(var(--py) * 17px); }
+
+/* ---- Press: lean, glide, settle ----
+   One continuous 740 ms timeline rather than a shift and a return, which is
+   what made the old version read as a nod. The card gathers itself against
+   the direction of travel, carries through past rest, then springs home with
+   a soft overshoot. --dir flips the whole thing for a leftward move.
+
+   The angles and the scale are a long way under the brief's -2…-3° and
+   .98/1.02: those read as premium on a poster tile, but this card is 1621 px
+   wide, where 2.6° throws the top corners nearly 40 px and the eye catches it
+   as a wobble. Same shape of motion, scaled to the object. */
+@keyframes ll-press {
+  0%   { transform: translateX(0) rotate(0deg) scale(1);
+         animation-timing-function: cubic-bezier(.22, .9, .3, 1); }
+  16%  { transform: translateX(calc(var(--dir) * -6px)) rotate(calc(var(--dir) * -1deg)) scale(.99);
+         animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  50%  { transform: translateX(calc(var(--dir) * 9px)) rotate(calc(var(--dir) * .35deg)) scale(1.012);
+         animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+  100% { transform: translateX(0) rotate(0deg) scale(1); }
+}
+
+/* The layers run the same timeline, each scaled by its own --k, so they lead
+   and trail the card body instead of moving with it. */
+@keyframes ll-press-layer {
+  0%   { translate: 0;
+         animation-timing-function: cubic-bezier(.22, .9, .3, 1); }
+  16%  { translate: calc(var(--k) * var(--dir) * -.55px);
+         animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  50%  { translate: calc(var(--k) * var(--dir) * .8px);
+         animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+  100% { translate: 0; }
+}
+
+.ll.pressing .ll-motion { animation: ll-press .74s both; }
+.ll.pressing .ll-bleed, .ll.pressing .ll-art, .ll.pressing .ll-soft, .ll.pressing .ll-tint,
+.ll.pressing .ll-shade, .ll.pressing .ll-scrim, .ll.pressing .ll-quip, .ll.pressing .ll-block {
+  animation: ll-press-layer .74s both; }
+
+/* A CTA changing state crossfades while the card is gliding, not after it. */
+.ll-btn .ico, .ll-btn > span { transition: opacity .22s var(--ease); }
+.ll-btn.swapping .ico, .ll-btn.swapping > span { opacity: 0; transition-duration: .12s; }
+
+@keyframes ll-press-fade { 50% { opacity: .78; } }
 
 @media (prefers-reduced-motion: reduce) {
   .ll { transform: none; }
   .ll-bleed, .ll-art, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block { translate: none; }
+  .ll.pressing .ll-motion { animation: ll-press-fade .3s ease; }
+  .ll.pressing .ll-bleed, .ll.pressing .ll-art, .ll.pressing .ll-soft, .ll.pressing .ll-tint,
+  .ll.pressing .ll-shade, .ll.pressing .ll-scrim, .ll.pressing .ll-quip, .ll.pressing .ll-block {
+    animation: none; }
 }
 
 /* ================= Entry ================= */

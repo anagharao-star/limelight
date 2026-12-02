@@ -74,7 +74,10 @@ window.SHOWS = {
       tagline: 'Season 3 now streaming on FOX One',
       accent: '#3CFF8A',
       tint: '96, 52, 34', shade: '16, 10, 7',
-      focal: '50% 42%'
+      /* The card is wider than 16:9, so the art is cropped top and bottom.
+         Held near the top of the frame to keep the cast's heads well clear of
+         the card edge; the bottom of this one carries nothing. */
+      focal: '50% 6%'
     }
   },
   accused: {
@@ -122,7 +125,7 @@ window.SHOWS = {
       tagline: 'Season 2 now streaming on FOX One',
       accent: '#7FD8FF',
       tint: '18, 58, 84', shade: '4, 16, 26',
-      focal: '50% 52%'
+      focal: '50% 16%'
     }
   },
   baywatch: {
