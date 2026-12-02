@@ -78,7 +78,7 @@
      leans the card that way and lets it fall back. Nothing moves unless the
      remote is actually on the card. */
 
-  let isLive = false;
+  let isLive = false, settleT = 0;
 
   function tilt(x, y) {
     if (!card) return;
@@ -86,20 +86,24 @@
     card.style.setProperty('--py', clamp(y).toFixed(3));
   }
 
-  const rest = () => { card.classList.remove('tracking'); tilt(0, 0); };
+  const rest = () => { clearTimeout(settleT); card.classList.remove('tracking', 'swing'); tilt(0, 0); };
 
-  /* Selecting the card: the layers jump out of register in the direction focus
-     arrived from, then ease back into place. The displacement is instant, the
-     settle is what you watch. This is what tells you the unit has focus. */
+  /* The card's one gesture: the layers shift to one side and glide back.
+     Selecting shifts left; moving between the CTAs shifts the way you moved.
+
+     Both halves are eased. Snapping to the offset and only easing the return
+     is what made this read as a nod — you felt the snap, not the travel. */
   function settleIn(dir, amount) {
-    const d = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[dir];
+    const d = { left: -1, right: 1 }[dir];
     if (!d) return;
+    clearTimeout(settleT);
     card.classList.remove('tracking');
-    card.classList.add('instant');
-    tilt(d[0] * amount, d[1] * amount);
-    void card.offsetWidth;              // commit the jump before easing home
-    card.classList.remove('instant');
-    tilt(0, 0);
+    card.classList.add('swing');        // short ease out…
+    tilt(d * amount, 0);
+    settleT = setTimeout(() => {
+      card.classList.remove('swing');   // …then the long glide home
+      tilt(0, 0);
+    }, 170);
   }
 
   /* Sweeping: the thumb moving on the remote's touch surface, which the
@@ -161,16 +165,16 @@
       const was = isLive;
       isLive = !!on;
       if (!isLive) return rest();
-      /* Always the same sideways sweep, whichever way focus arrived from.
+      /* Always the same sideways shift, whichever way focus arrived from.
          Taking it vertically read as a jolt, because the layers fought the
          lines of text they sit behind; across the card they glide. */
-      if (!was) settleIn('left', 1);
+      if (!was) settleIn('left', .9);
     },
 
-    /* Moving between the two CTAs is the only other move that stays on the
-       card, so it gets a smaller version of the same settle. */
+    /* Moving between the two CTAs is the other move that stays on the card,
+       and it shifts the way you moved: right to Remind Me, left back again. */
     nudge(dir) {
-      if (isLive && (dir === 'left' || dir === 'right')) settleIn(dir, .45);
+      if (isLive) settleIn(dir, .7);
     }
   };
 })();

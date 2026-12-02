@@ -169,9 +169,11 @@
    and would pin the text flat while every other layer moved. */
 .ll-bleed, .ll-art, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block { transition: translate var(--settle); }
 
-/* The displacement itself is not animated — only the return is. */
-.ll.instant, .ll.instant .ll-bleed, .ll.instant .ll-art, .ll.instant .ll-soft, .ll.instant .ll-tint,
-.ll.instant .ll-shade, .ll.instant .ll-scrim, .ll.instant .ll-quip, .ll.instant .ll-block { transition: none; }
+/* The push out. Short and eased — snapping straight to the offset and only
+   easing the return is what made the whole thing read as a nod. */
+.ll.swing, .ll.swing .ll-bleed, .ll.swing .ll-art, .ll.swing .ll-soft, .ll.swing .ll-tint,
+.ll.swing .ll-shade, .ll.swing .ll-scrim, .ll.swing .ll-quip, .ll.swing .ll-block {
+  transition-duration: .22s; transition-timing-function: cubic-bezier(.33, .9, .45, 1); }
 
 /* A sweep has to feel attached to the thumb, so it drops most of the easing. */
 .ll.tracking, .ll.tracking .ll-bleed, .ll.tracking .ll-art, .ll.tracking .ll-soft, .ll.tracking .ll-tint,
