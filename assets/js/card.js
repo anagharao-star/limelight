@@ -1,0 +1,97 @@
+/* ==================================================================
+   Limelight promo card — renderer.
+
+   One show in, one card out. Everything that differs between shows
+   lives in SHOWS[key].card (see data.js); this file only decides how
+   those values become markup and custom properties, so re-skinning the
+   card for a new title never means touching CSS.
+
+   Usage:
+     LimelightCard.mount(container, SHOWS.murder);   // first paint
+     LimelightCard.set(SHOWS.doc);                   // swap the show
+
+   Depends on tv.js for TV.root and TV.icon.
+   ================================================================== */
+(() => {
+  'use strict';
+
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const url = p => `url('${TV.root}${p}')`;
+
+  /* The network badge. Cut from the FOX ONE lockup we already ship, since the
+     card wants the FOX mark on its own, without the ONE pill. */
+  const NET_LOGO = 'assets/img/fox-logo.png';
+
+  let host = null, show = null;
+
+  const vars = s => [
+    `--key:${url(s.img.hero)}`,
+    `--focal:${s.card.focal || s.pos || '50% 50%'}`,
+    `--seed:${s.bg}`,
+    `--tint:${s.card.tint}`,
+    `--shade:${s.card.shade}`,
+    `--accent:${s.card.accent}`
+  ].join(';');
+
+  /* FOX · 81m • 2022 • Drama • TV-PG */
+  const metaRow = c => `<div class="ll-metarow"><img class="ll-net" src="${TV.root}${NET_LOGO}" alt="FOX">${
+    c.meta.map(m => `<b>${esc(m)}</b>`).join('<s>•</s>')}</div>`;
+
+  const body = s => {
+    const c = s.card;
+    return `
+      <div class="ll-bleed"></div>
+      <div class="ll-card">
+        <div class="ll-art"></div>
+        <div class="ll-soft"></div>
+        <div class="ll-tint"></div>
+        <div class="ll-shade"></div>
+        <div class="ll-scrim"></div>
+        <div class="ll-text">
+          <h1 class="ll-quip">${c.quip.map(esc).join('<br>')}</h1>
+          <div class="ll-block">
+            <img class="ll-logo" src="${TV.root}${s.img.logo}" alt="${esc(s.title)}">
+            <div class="ll-lower">
+              <div class="ll-details">
+                ${metaRow(c)}
+                <div class="ll-tagline">${esc(c.tagline)}</div>
+              </div>
+              <div class="ll-ctas">
+                <div class="ll-btn primary" role="button" data-f="cta-add" data-group="cta" data-label="Add to My Stuff" data-sub="Adds the title to My Stuff">${TV.icon('plus')}<span id="ll-add">Add to My Stuff</span></div>
+                <div class="ll-btn ghost" role="button" data-f="cta-remind" data-group="cta" data-label="Remind Me" data-sub="Sets a reminder for the premiere">${TV.icon('bellplus')}<span id="ll-remind">Remind Me</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  };
+
+  window.LimelightCard = {
+    get show() { return show; },
+
+    /* Paints the backdrop stack and the card into `container`. */
+    mount(container, s) {
+      host = container;
+      host.insertAdjacentHTML('afterbegin',
+        `<div class="ll-stack">
+           <div class="ll-base"></div>
+           <div class="ll-aura"></div>
+           <div class="ll-dim"></div>
+           <div class="ll-feather"></div>
+         </div>
+         <div class="ll" id="ll"></div>`);
+      this.set(s);
+    },
+
+    /* Swaps the show. Re-renders rather than cross-fading: the card is a
+       single unit, so there is no transition to design yet. */
+    set(s) {
+      show = s;
+      const v = vars(s);
+      host.querySelector('.ll-stack').setAttribute('style', v);
+      const card = host.querySelector('.ll');
+      card.setAttribute('style', v);
+      card.innerHTML = body(s);
+    }
+  };
+})();

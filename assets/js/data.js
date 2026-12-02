@@ -10,11 +10,11 @@ window.PROTOS = [
     id: 'a',
     file: 'a-showcase.html',
     name: 'A · Showcase',
-    pattern: 'Full-bleed carousel',
-    blurb: 'One title at a time, edge-to-edge. Pagination is a focusable row, so left/right swaps titles without leaving the unit.',
-    path: 'Nav ▼ Watch now ▼ Pagination ▼ My Watchlist',
-    strengths: 'Most cinematic. Simple mental model.',
-    risks: 'Autoplay can fight with a slow remote user.'
+    pattern: 'Single promo card',
+    blurb: 'One title in a card that sits in the page rather than filling it. Geometry is fixed; every show brings its own art, quip, colours and availability line.',
+    path: 'Nav ▼ Add to My Stuff ▼ My Watchlist',
+    strengths: 'Reads as a unit, not a hero. Re-skins per show with no layout work.',
+    risks: 'Only one title gets the space. Both CTAs are deferred actions.'
   },
   {
     id: 'b',
@@ -42,15 +42,24 @@ window.PROTOS = [
 
    Art is the real supplied key art, resized for the web into assets/content/
    from the full-resolution originals in Content/. Per title:
-     hero  1920×1080 — full-bleed backdrop
+     hero  1920×1080 — full-bleed backdrop and the Limelight card
      tile   640×360  — selector tiles and rail cards
      logo   800×192  — transparent title treatment
 
    bg   dominant tone, painted under the image so there is no flash on load.
-   pos  background-position for the hero. Only Doc was composed with an empty
-        left third; the rest are centre-weighted, so they are nudged right to
-        keep faces clear of the left copy column and its scrim.
-   Metadata and synopses are still PLACEHOLDER copy, not final editorial. */
+   pos  background-position for the hero.
+
+   `card` holds everything the Limelight promo card needs on top of that. It is
+   the whole per-show contract for the component — swap this object and the card
+   re-skins itself, with no CSS changes:
+     quip     1–2 line headline, one array item per line
+     meta     runtime, year, genre, rating — joined with bullets
+     tagline  availability line, set in accent
+     accent   tagline colour
+     tint     "r, g, b" deep show colour for the two bottom corner gradients
+     shade    "r, g, b" near-black tone for the top-left quip shade
+     focal    background-position for the art inside the card
+   Metadata, quips and synopses are still PLACEHOLDER copy, not final editorial. */
 window.SHOWS = {
   doc: {
     title: 'Doc', treat: 't-impact',
@@ -58,7 +67,15 @@ window.SHOWS = {
     meta: ['Medical drama', 'Season 3'], rating: 'TV-14',
     synopsis: 'A chief of medicine loses eight years of memory after a crash, and has to rebuild a life she cannot remember choosing.',
     img: { hero: 'assets/content/doc/hero.jpg', tile: 'assets/content/doc/tile.jpg', logo: 'assets/content/doc/logo.png' },
-    bg: '#2b2724', pos: '50% 50%'
+    bg: '#2b2724', pos: '50% 50%',
+    card: {
+      quip: ['Eight years are missing.', 'The instinct is not.'],
+      meta: ['44m', '2025', 'Medical drama', 'TV-14'],
+      tagline: 'Season 3 now streaming on FOX One',
+      accent: '#3CFF8A',
+      tint: '96, 52, 34', shade: '16, 10, 7',
+      focal: '50% 42%'
+    }
   },
   accused: {
     title: 'Accused', treat: 't-impact',
@@ -66,7 +83,15 @@ window.SHOWS = {
     meta: ['Anthology', 'Season 2'], rating: 'TV-14',
     synopsis: 'Every hour opens in the defendant’s chair. The crime, and whether they did it, comes out as the trial does.',
     img: { hero: 'assets/content/accused/hero.jpg', tile: 'assets/content/accused/tile.jpg', logo: 'assets/content/accused/logo.png' },
-    bg: '#1b1008', pos: '63% 50%'
+    bg: '#1b1008', pos: '63% 50%',
+    card: {
+      quip: ['Every hour opens', 'in the defendant’s chair.'],
+      meta: ['42m', '2024', 'Anthology', 'TV-14'],
+      tagline: 'Season 2 now streaming on FOX One',
+      accent: '#FFB14E',
+      tint: '200, 100, 42', shade: '26, 12, 4',
+      focal: '50% 46%'
+    }
   },
   murder: {
     title: 'Murder in a Small Town', treat: 't-serif',
@@ -74,7 +99,15 @@ window.SHOWS = {
     meta: ['Mystery', 'Season 1'], rating: 'TV-14',
     synopsis: 'A detective trades the city for a quiet harbour town, and finds the quiet is doing a lot of work.',
     img: { hero: 'assets/content/murder-small-town/hero.jpg', tile: 'assets/content/murder-small-town/tile.jpg', logo: 'assets/content/murder-small-town/logo.png' },
-    bg: '#2b3f45', pos: '62% 50%'
+    bg: '#2b3f45', pos: '62% 50%',
+    card: {
+      quip: ['Everyone knows everyone.', 'That’s the problem.'],
+      meta: ['81m', '2022', 'Drama', 'TV-PG'],
+      tagline: 'New season streaming on FOX One in 2027',
+      accent: '#3CFF8A',
+      tint: '14, 42, 26', shade: '3, 27, 15',
+      focal: '50% 44%'
+    }
   },
   bestmed: {
     title: 'Best Medicine', treat: 't-light',
@@ -82,7 +115,15 @@ window.SHOWS = {
     meta: ['Comedy drama', 'Season 2'], rating: 'TV-PG',
     synopsis: 'A big-city doctor restarts his practice in a harbour town where everyone already knows his name, and his business.',
     img: { hero: 'assets/content/best-medicine/hero.jpg', tile: 'assets/content/best-medicine/tile.jpg', logo: 'assets/content/best-medicine/logo.png' },
-    bg: '#4d7d9c', pos: '64% 50%'
+    bg: '#4d7d9c', pos: '64% 50%',
+    card: {
+      quip: ['A big-city doctor.', 'A town with opinions.'],
+      meta: ['43m', '2025', 'Comedy drama', 'TV-PG'],
+      tagline: 'Season 2 now streaming on FOX One',
+      accent: '#7FD8FF',
+      tint: '18, 58, 84', shade: '4, 16, 26',
+      focal: '50% 52%'
+    }
   },
   baywatch: {
     title: 'Baywatch', treat: 't-impact',
@@ -90,7 +131,15 @@ window.SHOWS = {
     meta: ['Drama', 'Season 1'], rating: 'TV-14',
     synopsis: 'The lifeguards of Los Angeles County are back on the sand, and the water is the least of their problems.',
     img: { hero: 'assets/content/baywatch/hero.jpg', tile: 'assets/content/baywatch/tile.jpg', logo: 'assets/content/baywatch/logo.png' },
-    bg: '#b8241b', pos: '66% 50%'
+    bg: '#b8241b', pos: '66% 50%',
+    card: {
+      quip: ['The sand is the easy part.'],
+      meta: ['45m', '2026', 'Drama', 'TV-14'],
+      tagline: 'Coming to FOX One in 2027',
+      accent: '#FFD166',
+      tint: '140, 24, 18', shade: '30, 5, 4',
+      focal: '50% 40%'
+    }
   }
 };
 

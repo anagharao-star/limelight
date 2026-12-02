@@ -33,6 +33,7 @@
     info: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/></svg>',
     restart: '<svg class="ico" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4 4.5v4.2h4.2"/></svg>',
     bell: '<svg class="ico" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 1.5h-15L6 16.5z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>',
+    bellplus: '<svg class="ico" viewBox="0 0 24 24"><path d="M5.6 16.3V11a6.4 6.4 0 0 1 8.3-6.1"/><path d="M18.4 11.9v4.4l1.6 1.6H4L5.6 16.3"/><path d="M9.8 20.6a2.3 2.3 0 0 0 4.4 0"/><path d="M18.4 2.8v5.6M15.6 5.6h5.6"/></svg>',
     search: '<svg class="ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>',
     user: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9.5" r="3.2"/><path d="M5.6 18.4c1.3-2.5 3.5-3.7 6.4-3.7s5.1 1.2 6.4 3.7"/></svg>'
   };
