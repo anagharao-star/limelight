@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------------
    Shared content for the Limelight prototypes.
-   Everything here is PLACEHOLDER copy and generated art, not final
-   editorial. Swap in real metadata / key art when it is available.
+   Key art is real and supplied. Copy — synopses, ratings, seasons and
+   the live game — is still PLACEHOLDER, not final editorial.
 ------------------------------------------------------------------- */
 
 /* The prototype registry drives the review hub and prev/next in the review bar. */
@@ -21,7 +21,7 @@ window.PROTOS = [
     file: 'b-spotlight-rail.html',
     name: 'B · Spotlight Rail',
     pattern: 'Hero + selector tiles',
-    blurb: 'Focus a tile and the hero previews that title. Faster to scan six titles, with no autoplay needed.',
+    blurb: 'Focus a tile and the hero previews that title. Faster to scan the slate, with no autoplay needed.',
     path: 'Nav ▼ Watch now ▼ Tiles ▼ My Watchlist',
     strengths: 'Browse without committing. No timers.',
     risks: 'Less art on screen. Hero swaps on every focus.'
@@ -31,7 +31,7 @@ window.PROTOS = [
     file: 'c-live-now.html',
     name: 'C · Live Now',
     pattern: 'Live-first split layout',
-    blurb: 'For live events: a large live tile with start-over, and a column of actions. Other live games sit underneath.',
+    blurb: 'For live events: a large live tile with start-over, and a column of actions. The rest of the day’s slate sits underneath.',
     path: 'Nav ▼ Live tile ▶ Actions ▼ Also on ▼ My Watchlist',
     strengths: 'Puts live and sports first. 2D routing between tile and actions.',
     risks: 'Needs a live data feed and a fallback when nothing is live.'
@@ -114,19 +114,21 @@ window.LIVE = {
   ]
 };
 
-/* Rails below the Limelight. The first six gradients are sampled from the comp. */
+/* Rails below the Limelight. A card's second value is either a SHOWS key, which
+   draws the real tile art, or a gradient sampled from the comp for the titles we
+   were not given art for. */
 window.SHELVES = [
   {
     title: 'My Watchlist',
     items: [
+      ['Doc', 'doc'],
+      ['Accused', 'accused'],
+      ['Murder in a Small Town', 'murder'],
+      ['Best Medicine', 'bestmed'],
+      ['Baywatch', 'baywatch'],
       ['Rescue: HI-Surf', 'linear-gradient(135deg,#43a2aa,#2d808a)'],
       ['Next Level Chef', 'linear-gradient(100deg,#0d0b3d 0%,#2a1a55 55%,#ffe7ff 100%)'],
-      ['The Simpsons', 'linear-gradient(120deg,#dcd2ca 0%,#b9957a 45%,#a86f47 100%)'],
-      ['Extracted', 'linear-gradient(110deg,#bf94fb 0%,#0b60ac 45%,#573405 100%)'],
-      ['The Floor', 'linear-gradient(120deg,#1b5aa9 0%,#1b5aa9 55%,#c5a56d 100%)'],
-      ['Kitchen Nightmares', 'linear-gradient(110deg,#97b5c2 0%,#565f63 55%,#a2c3c8 100%)'],
-      ['Doc', 'linear-gradient(120deg,#6b2a3a 0%,#2b1220 100%)'],
-      ['Animal Control', 'linear-gradient(120deg,#35553a 0%,#a99b5a 100%)']
+      ['The Simpsons', 'linear-gradient(120deg,#dcd2ca 0%,#b9957a 45%,#a86f47 100%)']
     ]
   },
   {

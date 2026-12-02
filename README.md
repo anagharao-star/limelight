@@ -90,8 +90,10 @@ Routes are declared in one place per prototype, in its `TV.init({ routes: {...} 
 | Focus | solid white fill with dark text on buttons and tabs; 4 px white ring on tiles; scale 1.06–1.08 |
 | Min button height | 72 px |
 
-## Placeholder content
+## Content
 
-Backgrounds are generated gradients, not key art, and the big title type stands in for real title lockups. Synopses, ratings, seasons and the live game are invented for layout purposes. Nothing here plays video.
+Key art, title logos and tile crops are the real supplied assets. The originals live in `Content/`; `assets/content/` holds web-sized derivatives (hero 1920 × 1080, tile 640 × 360, logo 800 × 192 with alpha) so a prototype loads about 2 MB rather than 131 MB.
+
+Still placeholder: synopses, ratings, seasons, and the live game in C — there is no sports key art in the supplied set, so that tile is a generated gradient. Nothing here plays video.
 
 The type stack is the system font (San Francisco on Apple devices), which is what the comp uses. Other platforms fall back to a similar sans.

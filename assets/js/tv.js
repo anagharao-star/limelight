@@ -54,6 +54,8 @@
   TV.titleArt = s => s.img && s.img.logo
     ? `<img class="title-logo" src="${ROOT}${s.img.logo}" alt="${esc(s.title)}">`
     : `<div class="title-art ${s.treat}">${s.title}</div>`;
+  /* A rail card's art is either a SHOWS key (real tile art) or a raw CSS value. */
+  TV.cardBg = v => (window.SHOWS && SHOWS[v]) ? TV.tileBg(SHOWS[v]) : `background:${v}`;
 
   /* ---------------------------------------------------------------
      Shell: the parts of the Home screen that sit around the Limelight
@@ -75,7 +77,7 @@
     page.insertAdjacentHTML('beforeend', (window.SHELVES || []).map((s, i) => `
       <section class="shelf" data-section="shelf-${i}">
         <h2>${s.title}</h2>
-        <div class="rail">${s.items.map(([t, bg], j) => `<div class="card" data-f="s${i}-${j}" data-group="shelf-${i}" data-label="${t}" data-sub="Opens details" style="background:${bg}"><span class="cap">${t}</span></div>`).join('')}</div>
+        <div class="rail">${s.items.map(([t, bg], j) => `<div class="card" data-f="s${i}-${j}" data-group="shelf-${i}" data-label="${t}" data-sub="Opens details" style="${TV.cardBg(bg)}"><span class="cap">${t}</span></div>`).join('')}</div>
       </section>`).join(''));
   };
 
