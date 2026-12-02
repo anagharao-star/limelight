@@ -72,8 +72,11 @@
 
 .ll-card { position: absolute; inset: 0; border-radius: 35px; overflow: hidden; }
 
-/* 7 — the key art. Crisp: cover-fit, full opacity, no filter, no grain. */
-.ll-art { position: absolute; inset: 0; background-color: var(--seed, #0b0b0d);
+/* 7 — the key art. Crisp: cover-fit, full opacity, no filter, no grain.
+   Overhangs 16 px left and right — not scaled — so the parallax can slide it
+   without ever pulling the art away from the card edge. Vertical inset stays
+   at 0 so the framing set by --focal is exactly what you see. */
+.ll-art { position: absolute; top: 0; bottom: 0; left: -16px; right: -16px; background-color: var(--seed, #0b0b0d);
   background-image: var(--key); background-size: cover; background-position: var(--focal, 50% 50%); }
 
 /* ============ ON TOP OF THE CARD (clipped to radius 35) ============ */
@@ -167,70 +170,53 @@
    the layers inside slide by different amounts and in slightly different
    directions, so the thing reads as stacked glass rather than a flat picture.
 
-   Two numbers drive all of it, --px and --py, each -1..1, and there are two
-   ways they move. Selecting the card offsets the layers sideways and lets
-   them glide home: that settle is what says the unit has focus. After that,
-   sweeping a thumb across the remote's touch surface — the pointer, here —
-   drags them around directly. Only a focused card answers to either, and it
-   is perfectly square at rest. */
+   Selecting the card and moving between the CTAs each have a resting offset,
+   and the layers glide to it and stop. Nothing pushes out and springs back,
+   so there is no end to bounce at. Sweeping a thumb across the remote's touch
+   surface — the pointer, here — drags the same offset around directly.
 
-/* A long, flat-topped ease so the layers leave quickly and spend most of the
-   time drifting the last few pixels home. A snappier curve read as a jolt. */
-.ll { --px: 0; --py: 0; --settle: .85s cubic-bezier(.22, 1, .36, 1);
-  transform: perspective(1500px) rotateY(calc(var(--px) * 2.4deg)) rotateX(calc(var(--py) * -2deg));
-  transition: transform var(--settle); }
+   One number drives all of it: --px, -1..1, horizontal only. The card element
+   itself never transforms — it holds the geometry and nothing else. */
+.ll { --px: 0; }
 
-/* The text rides on .ll-quip and .ll-block rather than their .ll-text parent:
-   the entry animation fills `both`, so it owns .ll-text's translate for good
-   and would pin the text flat while every other layer moved. */
-.ll-bleed, .ll-art, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block { transition: translate var(--settle); }
+/* ONE transition per layer, on transform, and nowhere else in this file.
+   600 ms on an ease-out with no control point outside 0..1, so the travel
+   decelerates into rest and stops dead. Nothing can overshoot it. */
+.ll-bleed, .ll-art, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block {
+  transition: transform 600ms cubic-bezier(.22, 1, .36, 1); }
 
-/* A sweep has to feel attached to the thumb, so it drops most of the easing. */
-.ll.tracking, .ll.tracking .ll-bleed, .ll.tracking .ll-art, .ll.tracking .ll-soft, .ll.tracking .ll-tint,
-.ll.tracking .ll-shade, .ll.tracking .ll-scrim, .ll.tracking .ll-quip, .ll.tracking .ll-block {
-  transition-duration: .1s; transition-timing-function: linear; }
+/* The depth ramp: furthest back moves least, nearest the viewer moves most,
+   all the same way. translateX only — no Y, no scale, no rotation.
 
-/* Each layer takes the movement its own way, and --k is how far it travels.
-   The art barely moves and is scaled a touch so it can never pull away from
-   the card edge; the treatments drift across it on their own angles; the text
-   rides furthest. One number per layer, used by both the sweep and the press
-   below, so the two always move the card as the same object. */
-.ll-bleed { --k: -7;  translate: calc(var(--px) * -7px)  calc(var(--py) * -5px); }
-.ll-art   { --k: 9;   translate: calc(var(--px) * 9px)   calc(var(--py) * 7px); scale: 1.035; }
-.ll-soft  { --k: 13;  translate: calc(var(--px) * 13px)  calc(var(--py) * 9px); }
-.ll-tint  { --k: -11; translate: calc(var(--px) * -11px) calc(var(--py) * 6px); }
-.ll-shade { --k: 15;  translate: calc(var(--px) * 15px)  calc(var(--py) * -8px); }
-.ll-scrim { --k: -6;  translate: calc(var(--px) * -6px)  calc(var(--py) * 5px); }
-.ll-quip  { --k: 20;  translate: calc(var(--px) * 20px)  calc(var(--py) * 13px); }
-.ll-block { --k: 27;  translate: calc(var(--px) * 27px)  calc(var(--py) * 17px); }
-
-/* The push out. Short and eased on the same curve as the glide home, so the
-   two halves read as one continuous horizontal travel. Purely sideways: no
-   scale, no rotation, nothing on the Y axis and no overshoot at either end. */
-.ll.swing, .ll.swing .ll-bleed, .ll.swing .ll-art, .ll.swing .ll-soft, .ll.swing .ll-tint,
-.ll.swing .ll-shade, .ll.swing .ll-scrim, .ll.swing .ll-quip, .ll.swing .ll-block {
-  transition-duration: .26s; transition-timing-function: cubic-bezier(.22, 1, .36, 1); }
-
-/* A CTA changing state crossfades while the card is still moving. */
-.ll-btn .ico, .ll-btn > span { transition: opacity .22s var(--ease); }
-.ll-btn.swapping .ico, .ll-btn.swapping > span { opacity: 0; transition-duration: .12s; }
+   The text rides on .ll-quip and .ll-block rather than their .ll-text parent
+   so each can take its own distance. */
+.ll-bleed { transform: translateX(calc(var(--px) * 4px)); }
+.ll-art   { transform: translateX(calc(var(--px) * 8px)); }
+.ll-soft  { transform: translateX(calc(var(--px) * 11px)); }
+.ll-tint  { transform: translateX(calc(var(--px) * 13px)); }
+.ll-shade { transform: translateX(calc(var(--px) * 15px)); }
+.ll-scrim { transform: translateX(calc(var(--px) * 17px)); }
+.ll-quip  { transform: translateX(calc(var(--px) * 23px)); }
+.ll-block { transform: translateX(calc(var(--px) * 29px)); }
 
 @media (prefers-reduced-motion: reduce) {
-  .ll { transform: none; }
-  .ll-bleed, .ll-art, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block { translate: none; }
+  .ll-bleed, .ll-art, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block {
+    transform: none; transition: none; }
 }
 
-/* ---- Carousel pitch, this prototype only ----
-   The rails are shared chrome, so widening .rail outright would move B and C
-   too. card.css is loaded by a-showcase.html alone, so scoping to the stage
-   keeps the other two directions on the comp's original 34 px. */
+/* ---- Shared chrome, overridden for this prototype only ----
+   card.css is loaded by a-showcase.html alone, so scoping to the stage leaves
+   B and C exactly as they were. */
+
+/* Carousel pitch. */
 .ll-anim .rail { gap: 42px; }
 
-/* ================= Entry ================= */
-@keyframes ll-rise { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
-.ll-anim .ll, .ll-anim .ll-stack { animation: ll-rise .4s cubic-bezier(.2, .7, .2, 1) both; }
-.ll-anim .ll-text { animation: ll-rise .4s cubic-bezier(.2, .7, .2, 1) .1s both; }
+/* The blocked-move bump. tv.css plays a 10 px kick that returns to zero when
+   a D-pad move has nowhere to go — pressing ◀ on the first CTA or ▶ on the
+   last. That is the bounce: a keyframe with an overshooting middle step,
+   firing on the CTA itself. Off here; B and C keep it. */
+.ll-anim .focused.bump[data-bump] { animation: none; }
 
-@media (prefers-reduced-motion: reduce) {
-  .ll-anim .ll, .ll-anim .ll-stack, .ll-anim .ll-text { animation-duration: .01s; }
-}
+/* Page and rail travel, on the same curve as the card so nothing in this
+   prototype moves to a different rhythm. */
+.ll-anim .page, .ll-anim .rail { transition: transform 600ms cubic-bezier(.22, 1, .36, 1); }

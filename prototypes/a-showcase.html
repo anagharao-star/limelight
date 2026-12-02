@@ -45,9 +45,10 @@
   <ul>
     <li><b>The unit starts unselected.</b> Focus opens on the Home tab, the card sits square and both CTAs are glass. Pressing ▼ moves on to the card, and two things say so at once: the card shifts, and <b>Add to My Stuff</b> turns white. ▼ again drops to My Watchlist and the card goes square. Without that, nothing on screen tells you whether the unit has focus — the art looks the same either way.</li>
     <li>Both CTAs rest in the same glass state. The white fill <i>is</i> focus, so at any moment exactly one button is white and it is the one the remote is on.</li>
-    <li><b>Shift.</b> One motion for every select state, so the unit has a single language: the layers travel sideways over 260 ms and glide back over 850 ms, each at its own speed — art 9 px, treatments 11–15 px the other way, lockup 27 px — and that difference is the depth. Both halves run the same curve, <code>cubic-bezier(.22, 1, .36, 1)</code>, so the push and the return read as one continuous travel. Selecting the card shifts left; ◀ ▶ between the buttons shift the way you moved. It is purely horizontal: no scale, no rotation, nothing on the Y axis, no overshoot at either end.</li>
-    <li>A CTA's label and icon <b>crossfade while the card is still travelling</b>, so the state change lands inside the movement.</li>
-    <li><b>Sweeping</b> a thumb across the remote's touch surface drags the layers around directly; the pointer stands in for that here, and it stands off while a shift is running. Only a focused card answers to any of it, and it is square at rest. Off under reduced motion.</li>
+    <li><b>Shift.</b> Every focus position on the card has a resting offset, and the layers glide to it and stop — selecting the card rests at −0.5, Remind Me at +0.5, off the card at 0. Nothing pushes out and springs back, so there is no end for it to bounce at; moving between the buttons is one travel from one rest to the other.</li>
+    <li>The depth is the difference in distance: bleed 4 px, art 8, soft 11, tint 13, shade 15, scrim 17, quip 23, lockup 29 — furthest back moves least, nearest the viewer moves most, all the same way. One transition drives all of it, <code>transform 600 ms cubic-bezier(.22, 1, .36, 1)</code>, and there is no other transition on transform anywhere in the card. translateX only: no Y, no scale, no rotation, no opacity.</li>
+    <li>tv.css plays a 10 px <b>bump</b> when a D-pad move has nowhere to go — ◀ on the first button, ▶ on the last. That is a keyframe with an overshooting middle step firing on the CTA itself, and it is off in this prototype. B and C keep it.</li>
+    <li><b>Sweeping</b> a thumb across the remote's touch surface drags the same offset around directly, so it runs the same single transition; the pointer stands in for that here. Only a focused card answers to any of it, and it is centred at rest. Off under reduced motion.</li>
     <li>The card fades and rises 24 px over 400 ms on entry; the text follows 100 ms behind it.</li>
     <li>Flip through the five shows with <b>Title ‹ ›</b> in the review bar, next to the prototype name, or with <kbd>1</kbd>–<kbd>5</kbd>. That is review chrome, outside the canvas — the unit on screen stays one card.</li>
   </ul>
@@ -109,15 +110,11 @@
 
   const inCard = el => el && el.dataset.group === 'cta';
 
-  /* Confirming a CTA runs the card's press motion and swaps the label while
-     the card is gliding, so the state change lands inside the movement rather
-     than after it. The two numbers are the glide window of that motion. */
-  function confirm(el, apply) {
-    LimelightCard.press('right');
-    const [out, swap] = LimelightCard.glideAt;
-    setTimeout(() => el.classList.add('swapping'), out);
-    setTimeout(() => { apply(); el.classList.remove('swapping'); }, swap);
-  }
+  /* Every focus position on the card has a resting offset for the parallax,
+     and the layers glide to it and stop. Nothing pushes out and springs back,
+     so there is no end to bounce at — moving between the CTAs is one travel
+     from one rest to the other. */
+  const REST = { 'cta-add': -.5, 'cta-remind': .5 };
 
   TV.init({
     /* Starts on the nav, not on the card. The card at rest is square and both
@@ -132,20 +129,22 @@
       label: 'Title', title: 'Show this card with another title',
       options: ORDER.map(k => SHOWS[k].title), value: 0, onPick: setShow
     },
-    /* Lean the card the way focus just travelled. */
-    onInput(k) { LimelightCard.nudge(k); },
-    /* The parallax only runs while the remote is on the card, and arriving
-       from the nav plays the shift that says the unit has taken focus. */
-    onFocus(el) { LimelightCard.live(inCard(el)); },
+    /* The parallax only runs while the remote is on the card. Arriving glides
+       the layers to that CTA's resting offset, which is what says the unit
+       has focus; leaving takes them back to centre. */
+    onFocus(el) {
+      LimelightCard.live(inCard(el));
+      LimelightCard.restAt(REST[el.dataset.f] || 0);
+    },
     onSelect(el) {
       const f = el.dataset.f, k = ORDER[idx], s = SHOWS[k];
       if (f === 'cta-add') {
-        confirm(el, () => { added.has(k) ? added.delete(k) : added.add(k); paint(); });
-        TV.toast(added.has(k) ? 'Removed from My Stuff' : 'Added to My Stuff', s.title); return true;
+        added.has(k) ? added.delete(k) : added.add(k); paint();
+        TV.toast(added.has(k) ? 'Added to My Stuff' : 'Removed from My Stuff', s.title); return true;
       }
       if (f === 'cta-remind') {
-        confirm(el, () => { reminded.has(k) ? reminded.delete(k) : reminded.add(k); paint(); });
-        TV.toast(reminded.has(k) ? 'Reminder removed' : 'Reminder set', s.title + ' · ' + s.card.tagline); return true;
+        reminded.has(k) ? reminded.delete(k) : reminded.add(k); paint();
+        TV.toast(reminded.has(k) ? 'Reminder set' : 'Reminder removed', s.title + ' · ' + s.card.tagline); return true;
       }
       return false;
     }

@@ -9,8 +9,8 @@
    Usage:
      LimelightCard.mount(container, SHOWS.murder);   // first paint
      LimelightCard.set(SHOWS.doc);                   // swap the show
-     LimelightCard.live(true);                       // remote arrives on the card
-     LimelightCard.nudge('right');                   // moved between the CTAs
+     LimelightCard.live(true);                       // remote is on the card
+     LimelightCard.restAt(-.5);                      // glide to this offset
    While live, a pointer over the card sweeps it — standing in for a
    thumb on the remote's touch surface.
 
@@ -74,48 +74,26 @@
   };
 
   /* ---------------- Parallax ----------------
-     --px / --py are -1..1. Pointer movement sets them directly; a D-pad press
-     leans the card that way and lets it fall back. Nothing moves unless the
-     remote is actually on the card. */
+     --px is -1..1 and horizontal only. Each focus position on the card has a
+     resting value; the layers glide to it on one 600 ms ease and stop. There
+     is no push-and-return anywhere, so there is no end to bounce at. Nothing
+     moves unless the remote is actually on the card. */
 
-  let isLive = false, settleT = 0;
+  let isLive = false;
 
-  function tilt(x, y) {
-    if (!card) return;
-    card.style.setProperty('--px', clamp(x).toFixed(3));
-    card.style.setProperty('--py', clamp(y).toFixed(3));
-  }
-
-  const rest = () => { clearTimeout(settleT); card.classList.remove('tracking', 'swing'); tilt(0, 0); };
-
-  /* The card's one gesture, used for every select state so the prototype has
-     a single motion language: the layers shift sideways and glide back, each
-     at its own speed, which is what gives the depth.
-
-     Purely horizontal and purely eased — no scale, no rotation, nothing on
-     the Y axis and no overshoot at either end. Both halves run the same curve
-     so the push and the return read as one continuous travel. */
-  const PUSH_MS = 260;
-  function press(dir, amount) {
-    clearTimeout(settleT);
-    card.classList.remove('tracking');
-    card.classList.add('swing');             // out…
-    tilt((dir === 'left' ? -1 : 1) * (amount || .8), 0);
-    settleT = setTimeout(() => {
-      card.classList.remove('swing');        // …and the long glide home
-      tilt(0, 0);
-    }, PUSH_MS);
+  /* The single number the whole parallax runs on. Horizontal only. */
+  function offset(x) {
+    if (card) card.style.setProperty('--px', clamp(x).toFixed(3));
   }
 
   /* Sweeping: the thumb moving on the remote's touch surface, which the
      pointer stands in for here. Only the focused card answers to it, the same
-     way a touch surface only drives whatever currently has focus. */
+     way a touch surface only drives whatever currently has focus. It feeds
+     the same offset, so it runs the same single transition. */
   function onPointerMove(e) {
-    if (!isLive || card.classList.contains('swing')) return;
+    if (!isLive) return;
     const r = card.getBoundingClientRect();
-    card.classList.add('tracking');
-    tilt((e.clientX - (r.left + r.width / 2)) / (r.width / 2),
-         (e.clientY - (r.top + r.height / 2)) / (r.height / 2));
+    offset((e.clientX - (r.left + r.width / 2)) / (r.width / 2));
   }
 
   window.LimelightCard = {
@@ -163,23 +141,13 @@
        card says it has taken focus — without it there is nothing to tell you
        the unit is selected, since the art looks the same either way. */
     live(on) {
-      const was = isLive;
       isLive = !!on;
-      if (!isLive) return rest();
-      if (!was) press('left', .9);
+      if (!isLive) offset(0);
     },
 
-    /* Moving between the two CTAs runs the same motion, mirrored to the way
-       you moved: right to Remind Me, left back again. */
-    nudge(dir) {
-      if (isLive) press(dir, .7);
-    },
-
-    /* OK on a CTA. Same motion again — one language for every select state. */
-    press(dir) { if (isLive) press(dir || 'right', .7); },
-
-    /* The window while the card is still travelling, so a label can crossfade
-       inside the movement rather than after it. */
-    glideAt: [90, 220]
+    /* Where the layers come to rest for the thing that now has focus. The
+       card glides there and stops: there is no push-out and no return, so
+       there is no end for it to bounce at. Off the card, rest is dead centre. */
+    restAt(x) { offset(isLive ? x : 0); }
   };
 })();
