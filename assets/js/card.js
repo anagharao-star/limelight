@@ -1,5 +1,5 @@
 /* ==================================================================
-   Limelight promo card — renderer.
+   Limelight promo card — renderer and parallax.
 
    One show in, one card out. Everything that differs between shows
    lives in SHOWS[key].card (see data.js); this file only decides how
@@ -9,29 +9,34 @@
    Usage:
      LimelightCard.mount(container, SHOWS.murder);   // first paint
      LimelightCard.set(SHOWS.doc);                   // swap the show
+     LimelightCard.live(true);                       // remote is on the card
+     LimelightCard.nudge('right');                   // lean on a D-pad press
 
-   Depends on tv.js for TV.root and TV.icon.
+   Depends on tv.js for TV.root, TV.icon and TV.cardBg.
    ================================================================== */
 (() => {
   'use strict';
 
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const url = p => `url('${TV.root}${p}')`;
+  const clamp = n => Math.max(-1, Math.min(1, n));
 
   /* The network badge. Cut from the FOX ONE lockup we already ship, since the
      card wants the FOX mark on its own, without the ONE pill. */
   const NET_LOGO = 'assets/img/fox-logo.png';
 
-  let host = null, show = null;
+  let host = null, show = null, card = null, stack = null;
 
-  const vars = s => [
-    `--key:${url(s.img.hero)}`,
-    `--focal:${s.card.focal || s.pos || '50% 50%'}`,
-    `--seed:${s.bg}`,
-    `--tint:${s.card.tint}`,
-    `--shade:${s.card.shade}`,
-    `--accent:${s.card.accent}`
-  ].join(';');
+  const vars = s => ({
+    '--key': url(s.img.hero),
+    '--focal': s.card.focal || s.pos || '50% 50%',
+    '--seed': s.bg,
+    '--tint': s.card.tint,
+    '--shade': s.card.shade,
+    '--accent': s.card.accent
+  });
+
+  const apply = (el, v) => { for (const k in v) el.style.setProperty(k, v[k]); };
 
   /* FOX · 81m • 2022 • Drama • TV-PG */
   const metaRow = c => `<div class="ll-metarow"><img class="ll-net" src="${TV.root}${NET_LOGO}" alt="FOX">${
@@ -57,14 +62,38 @@
                 <div class="ll-tagline">${esc(c.tagline)}</div>
               </div>
               <div class="ll-ctas">
-                <div class="ll-btn primary" role="button" data-f="cta-add" data-group="cta" data-label="Add to My Stuff" data-sub="Adds the title to My Stuff">${TV.icon('plus')}<span id="ll-add">Add to My Stuff</span></div>
-                <div class="ll-btn ghost" role="button" data-f="cta-remind" data-group="cta" data-label="Remind Me" data-sub="Sets a reminder for the premiere">${TV.icon('bellplus')}<span id="ll-remind">Remind Me</span></div>
+                <div class="ll-btn" role="button" data-f="cta-add" data-group="cta" data-label="Add to My Stuff" data-sub="Adds the title to My Stuff">${TV.icon('plus')}<span id="ll-add">Add to My Stuff</span></div>
+                <div class="ll-btn" role="button" data-f="cta-remind" data-group="cta" data-label="Remind Me" data-sub="Sets a reminder for the premiere">${TV.icon('bellplus')}<span id="ll-remind">Remind Me</span></div>
               </div>
             </div>
           </div>
         </div>
       </div>`;
   };
+
+  /* ---------------- Parallax ----------------
+     --px / --py are -1..1. Pointer movement sets them directly; a D-pad press
+     leans the card that way and lets it fall back. Nothing moves unless the
+     remote is actually on the card. */
+
+  let isLive = false, settleT = 0;
+
+  function tilt(x, y, tracking) {
+    if (!card) return;
+    card.classList.toggle('tracking', !!tracking);
+    card.style.setProperty('--px', clamp(x).toFixed(3));
+    card.style.setProperty('--py', clamp(y).toFixed(3));
+  }
+
+  const rest = () => { clearTimeout(settleT); tilt(0, 0, false); };
+
+  function onPointerMove(e) {
+    if (!isLive) return;
+    clearTimeout(settleT);
+    const r = card.getBoundingClientRect();
+    tilt((e.clientX - (r.left + r.width / 2)) / (r.width / 2),
+         (e.clientY - (r.top + r.height / 2)) / (r.height / 2), true);
+  }
 
   window.LimelightCard = {
     get show() { return show; },
@@ -88,6 +117,10 @@
            <div class="ll-feather"></div>
          </div>
          <div class="ll" id="ll"></div>`);
+      stack = host.querySelector('.ll-stack');
+      card = host.querySelector('.ll');
+      card.addEventListener('pointermove', onPointerMove);
+      card.addEventListener('pointerleave', () => { if (isLive) rest(); });
       this.set(s);
     },
 
@@ -96,10 +129,25 @@
     set(s) {
       show = s;
       const v = vars(s);
-      host.querySelector('.ll-stack').setAttribute('style', v);
-      const card = host.querySelector('.ll');
-      card.setAttribute('style', v);
+      apply(stack, v);
+      apply(card, v);
       card.innerHTML = body(s);
+    },
+
+    /* True while the remote is on the card. Off means dead square. */
+    live(on) {
+      isLive = !!on;
+      if (!isLive) rest();
+    },
+
+    /* A D-pad press leans the card the way focus travelled, then it settles. */
+    nudge(dir) {
+      if (!isLive) return;
+      const d = { left: [-.55, 0], right: [.55, 0], up: [0, -.5], down: [0, .5] }[dir];
+      if (!d) return;
+      clearTimeout(settleT);
+      tilt(d[0], d[1], true);
+      settleT = setTimeout(() => tilt(0, 0, false), 130);
     }
   };
 })();

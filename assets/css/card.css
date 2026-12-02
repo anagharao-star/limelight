@@ -91,21 +91,25 @@
   -webkit-mask-image: linear-gradient(0deg, #000 0%, #000 4.5%, transparent 52%);
           mask-image: linear-gradient(0deg, #000 0%, #000 4.5%, transparent 52%); }
 
+/* The three gradient layers overhang the card by 24 px so the parallax can
+   slide them without ever exposing an edge at the rounded corners. */
+.ll-tint, .ll-shade, .ll-scrim { position: absolute; inset: -24px; }
+
 /* 9 — show colour. The hero gradient: deep show tone flowing in from the
    bottom-left and gone by about the middle of the card, with a subtler one
    from the bottom-right to close the base off. */
-.ll-tint { position: absolute; inset: 0; background:
+.ll-tint { background:
   radial-gradient(890px 630px at 0% 100%, rgba(var(--tint), .50) 0%, rgba(var(--tint), .34) 40%, rgba(var(--tint), .14) 70%, rgba(var(--tint), .03) 90%, rgba(var(--tint), 0) 100%),
   radial-gradient(680px 440px at 100% 100%, rgba(var(--tint), .40) 0%, rgba(var(--tint), .26) 40%, rgba(var(--tint), .10) 70%, rgba(var(--tint), .02) 90%, rgba(var(--tint), 0) 100%); }
 
 /* 10 — quip shade. Only there to hold the headline: it has to flow off the
    corner, never read as a circle, and never darken a face. */
-.ll-shade { position: absolute; inset: 0; background:
+.ll-shade { background:
   radial-gradient(890px 560px at 0% 0%, rgba(var(--shade), .42) 0%, rgba(var(--shade), .34) 20%, rgba(var(--shade), .20) 40%, rgba(var(--shade), .07) 60%, rgba(var(--shade), .02) 78%, rgba(var(--shade), 0) 100%); }
 
 /* 11 — logo scrim. A 29° rake that keeps the lockup, meta and buttons
    readable bottom-left whatever the art is doing. */
-.ll-scrim { position: absolute; inset: 0; background:
+.ll-scrim { background:
   linear-gradient(29.36deg, rgba(5,3,8,.5) 0%, rgba(5,3,8,.28) 35%, rgba(5,3,8,.08) 62%, rgba(5,3,8,0) 100%); }
 
 /* ================= 12 — TEXT ================= */
@@ -133,13 +137,55 @@
 .ll-tagline { font-size: 20px; line-height: 24.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .045em; color: var(--accent, #3CFF8A); }
 
 .ll-ctas { display: flex; gap: 13px; }
-.ll-btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; height: 60px; padding: 0 32px; border-radius: 12px; font-size: 24px; line-height: 32px; font-weight: 600; white-space: nowrap; transition: background .16s, color .16s, box-shadow .16s; }
+/* Both CTAs rest in the same glass state; the white fill is what focus means,
+   so at any moment exactly one button is white and it is the one the remote is
+   on. Nothing else in the card changes on focus. */
+.ll-btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; height: 60px; padding: 0 32px; border-radius: 12px; font-size: 24px; line-height: 32px; font-weight: 600; white-space: nowrap;
+  background: rgba(255,255,255,.16); color: #F3F3F3; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+  transition: background .16s, color .16s; }
 .ll-btn .ico { width: 32px; height: 32px; stroke-width: 2; }
-.ll-btn.primary { background: #fff; color: #242424; }
-.ll-btn.ghost { background: rgba(255,255,255,.16); color: #F3F3F3; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
-/* Spec focus state: a 2 px ring, nothing else. See the notes panel — this is
-   the one thing in the card that may not carry across a room. */
-.ll-btn.focused { box-shadow: inset 0 0 0 2px #888; }
+.ll-btn.focused { background: #fff; color: #242424; }
+
+/* ================= Parallax =================
+   The Apple TV trick: while the remote is on the card it tilts a little, and
+   the layers inside slide by different amounts and in slightly different
+   directions, so the thing reads as stacked glass rather than a flat picture.
+
+   Two numbers drive all of it, --px and --py, each -1..1 for how far the
+   pointer is from the centre of the card. card.js sets them from the pointer
+   and nudges them on each D-pad press; both return to 0 the moment focus
+   leaves the card, so the card is perfectly square at rest. */
+
+.ll { --px: 0; --py: 0;
+  transform: perspective(1500px) rotateY(calc(var(--px) * 2.4deg)) rotateX(calc(var(--py) * -2deg));
+  transition: transform .55s var(--ease); }
+
+/* The text rides on .ll-quip and .ll-block rather than their .ll-text parent:
+   the entry animation fills `both`, so it owns .ll-text's translate for good
+   and would pin the text flat while every other layer moved. */
+.ll-bleed, .ll-art, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block { transition: translate .55s var(--ease); }
+
+/* Following the pointer has to feel attached, so tracking drops the easing. */
+.ll.tracking, .ll.tracking .ll-bleed, .ll.tracking .ll-art, .ll.tracking .ll-soft, .ll.tracking .ll-tint,
+.ll.tracking .ll-shade, .ll.tracking .ll-scrim, .ll.tracking .ll-quip, .ll.tracking .ll-block {
+  transition-duration: .09s; transition-timing-function: linear; }
+
+/* Each layer takes the movement its own way. The art barely moves and is
+   scaled a touch so it can never pull away from the card edge; the treatments
+   drift across it on their own angles; the text rides furthest. */
+.ll-bleed { translate: calc(var(--px) * -7px)  calc(var(--py) * -5px); }
+.ll-art   { translate: calc(var(--px) * 9px)   calc(var(--py) * 7px); scale: 1.035; }
+.ll-soft  { translate: calc(var(--px) * 13px)  calc(var(--py) * 9px); }
+.ll-tint  { translate: calc(var(--px) * -11px) calc(var(--py) * 6px); }
+.ll-shade { translate: calc(var(--px) * 15px)  calc(var(--py) * -8px); }
+.ll-scrim { translate: calc(var(--px) * -6px)  calc(var(--py) * 5px); }
+.ll-quip  { translate: calc(var(--px) * 20px)  calc(var(--py) * 13px); }
+.ll-block { translate: calc(var(--px) * 27px)  calc(var(--py) * 17px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ll { transform: none; }
+  .ll-bleed, .ll-art, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block { translate: none; }
+}
 
 /* ================= Entry ================= */
 @keyframes ll-rise { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }

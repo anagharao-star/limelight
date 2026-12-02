@@ -43,9 +43,10 @@
 
   <h3>Behaviour</h3>
   <ul>
+    <li>Both CTAs rest in the same glass state. The white fill <i>is</i> focus, so at any moment exactly one button is white and it is the one the remote is on.</li>
+    <li><b>Parallax.</b> While the remote is on the card it tilts about 2°, and the layers inside slide by different amounts on different angles — the art barely moves, the treatments drift across it, the text rides furthest. Move the pointer over the card to steer it; each D-pad press leans it the way focus travelled and lets it fall back. It sits dead square the moment focus leaves the card, and is off under reduced motion.</li>
     <li>The card fades and rises 24 px over 400 ms on entry; the text follows 100 ms behind it.</li>
-    <li>The page background is the same key art, blurred 55 px, feathered into the nav above and the rails below.</li>
-    <li>Press <kbd>1</kbd>–<kbd>5</kbd> to re-skin the card with another title. That is a review control, not product UI — it is how to check the per-show colours without building a carousel.</li>
+    <li>Use <b>Title</b> in the review bar, or <kbd>1</kbd>–<kbd>5</kbd>, to see the same card with any of the five shows. That is review chrome, outside the canvas — the unit on screen stays one card.</li>
   </ul>
 
   <h3>Spec</h3>
@@ -59,8 +60,8 @@
 
   <h3>Questions for review</h3>
   <ul>
-    <li>Focus is a 2 px #888 ring, per the spec. On the white primary that is a very quiet state for a ten-foot screen — should focus do more here?</li>
     <li>Both CTAs are deferred actions. Where does <b>Watch now</b> live for a title that is already streaming?</li>
+    <li>The parallax is steered by a pointer here. On a real remote it would come from the touch surface — what drives it on a remote that only has a D-pad?</li>
     <li>The quip is new editorial. Who writes it, and what happens to the card when a title does not have one?</li>
     <li>Baywatch is a tight crop at source, with the head out of frame. In a card this wide it reads very differently from the other four.</li>
   </ul>
@@ -72,6 +73,7 @@
 <script>
 (() => {
   const ORDER = ['murder', 'doc', 'accused', 'bestmed', 'baywatch'];
+  const SHORT = ['Murder', 'Doc', 'Accused', 'Best Medicine', 'Baywatch'];
   let idx = 0;
 
   LimelightCard.mount(document.getElementById('unit'), SHOWS[ORDER[idx]]);
@@ -91,22 +93,19 @@
     return s;
   }
 
-  /* Review-only: re-skin the card with another title to check the per-show
-     colour variables. Deliberately not on screen — the unit is one card. */
+  /* Re-skins the card with another title. The picker lives in the review bar,
+     outside the canvas, so flipping through the slate costs the design
+     nothing — the unit on screen is still one card. */
   function setShow(n) {
     idx = n;
-    const wasFocused = TV.current && TV.current.dataset.f;
+    const was = TV.current && TV.current.dataset.f;
     LimelightCard.set(SHOWS[ORDER[idx]]);
     paint();
     TV.current = null;
-    TV.focusById(wasFocused && wasFocused.startsWith('cta-') ? wasFocused : 'cta-add', 'script');
-    TV.toast(SHOWS[ORDER[idx]].title, 'Same card, different show · review control');
+    TV.focusById(was && was.startsWith('cta-') ? was : 'cta-add', 'script');
   }
-  addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const n = '12345'.indexOf(e.key);
-    if (n > -1 && n < ORDER.length) { e.preventDefault(); setShow(n); }
-  });
+
+  const inCard = el => el && el.dataset.group === 'cta';
 
   TV.init({
     start: 'cta-add',
@@ -114,6 +113,14 @@
     routes: {
       '@cta': { up: 'nav-home', down: 's0-0' }
     },
+    pick: {
+      label: 'Title', title: 'Show this card with another title',
+      options: SHORT, value: 0, onPick: setShow
+    },
+    /* Lean the card the way focus just travelled. */
+    onInput(k) { LimelightCard.nudge(k); },
+    /* The parallax only runs while the remote is actually on the card. */
+    onFocus(el) { LimelightCard.live(inCard(el)); },
     onSelect(el) {
       const f = el.dataset.f, k = ORDER[idx], s = SHOWS[k];
       if (f === 'cta-add') {
@@ -128,6 +135,7 @@
     }
   });
   paint();
+  LimelightCard.live(inCard(TV.current));
 })();
 </script>
 </body>

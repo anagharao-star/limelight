@@ -127,7 +127,8 @@
     const k = KEYS[e.key];
     if (k) { e.preventDefault(); input(k, e.repeat); return; }
     const flag = { s: 'safe', f: 'map', c: 'ref', n: 'notes' }[e.key.toLowerCase()];
-    if (flag) toggle(flag);
+    if (flag) return toggle(flag);
+    if (TV.cfg.pick && /^[1-9]$/.test(e.key)) { e.preventDefault(); TV.pick(+e.key - 1); }
   }
 
   function input(k, repeat) {
@@ -297,6 +298,25 @@
   /* ---------------------------------------------------------------
      Review bar (outside the 1920×1080 canvas)
   ---------------------------------------------------------------- */
+  /* An optional per-prototype picker, declared as cfg.pick. It lives in the
+     review bar, outside the 1920 × 1080 canvas, so a prototype can offer a way
+     to flip through content without putting a control into the design. */
+  function pickGroup() {
+    const p = TV.cfg.pick;
+    if (!p) return '';
+    return `<div class="grp" title="${p.title || ''}"><span class="label">${p.label}</span>${
+      p.options.map((o, n) => `<button data-pick="${n}" aria-pressed="${n === (p.value || 0)}">${o}${n < 9 ? ` <kbd>${n + 1}</kbd>` : ''}</button>`).join('')}</div>`;
+  }
+
+  /* Selects the nth option of cfg.pick, from the bar, a number key or script. */
+  TV.pick = function (n) {
+    const p = TV.cfg.pick;
+    if (!p || !p.options[n]) return;
+    p.value = n;
+    $$('.review-bar [data-pick]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.pick === n));
+    p.onPick(n);
+  };
+
   function buildBar() {
     const protos = window.PROTOS || [];
     const file = location.pathname.split('/').pop();
@@ -310,6 +330,7 @@
         ${next ? `<a href="${next.file}" title="Next prototype" aria-label="Next prototype">›</a>` : ''}
       </div>
       <div class="spacer"></div>
+      ${pickGroup()}
       <div class="grp dpad" title="On-screen remote. Arrow keys, Enter and Esc also work.">
         <button data-k="left" aria-label="Left">◀</button><button data-k="up" aria-label="Up">▲</button><button data-k="down" aria-label="Down">▼</button><button data-k="right" aria-label="Right">▶</button>
         <button data-k="ok">OK</button><button data-k="back">Back</button>
@@ -325,7 +346,9 @@
     document.body.appendChild(bar);
     bar.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.k) input(b.dataset.k); else if (b.dataset.flag) toggle(b.dataset.flag);
+      if (b.dataset.k) input(b.dataset.k);
+      else if (b.dataset.flag) toggle(b.dataset.flag);
+      else if (b.dataset.pick) TV.pick(+b.dataset.pick);
       b.blur();
     });
     const tpl = $('#notes');
