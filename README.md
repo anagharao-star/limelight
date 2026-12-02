@@ -22,7 +22,7 @@ The site is plain HTML, CSS and JS. There is no build step. Pages on a private r
 | | Pattern | Focus path |
 |---|---|---|
 | **A · Showcase** | A single promo card sitting in the page | Nav ▼ Add to My Stuff ▼ My Watchlist |
-| **B · Spotlight Rail** | Hero previews whichever tile has focus | Nav ▼ Watch now ▼ Tiles ▼ My Watchlist |
+| **B · Full Bleed** | Edge to edge, no container; title and meta morph into the poster as the trailer rolls | Nav ▼ Add to My Stuff ▼ My Watchlist |
 | **C · Live Now** | Live tile + action column + the rest of the day's slate | Nav ▼ Live tile ▶ Actions ▼ Also on ▼ My Watchlist |
 
 Each prototype has a **Notes** panel (press `N`) with its routing table, behaviour, spec numbers and open questions.
@@ -60,17 +60,20 @@ Routes are declared in one place per prototype, in its `TV.init({ routes: {...} 
     index.html                     review hub
     prototypes/
       a-showcase.html
-      b-spotlight-rail.html
+      b-full-bleed.html
       c-live-now.html
     assets/
       css/tv.css                   canvas, nav, buttons, rails, focus states
       css/card.css                 the Limelight promo card (prototype A)
+      css/bleed.css                the full-bleed Limelight (prototype B)
       js/tv.js                     scaling, focus engine, review chrome
       js/card.js                   renders the promo card from one SHOWS entry
+      js/bleed.js                  renders the full-bleed unit, and its autoplay
       js/data.js                   the title slate, focal points, rails
       img/foxone-logo.png          cut from the comp (white on transparent)
       img/reference-comp.png       the comp at 1920 × 1080, for the Compare overlay
-      content/<slug>/              web-sized key art per title (hero, tile, logo)
+      content/<slug>/              web-sized assets per title
+                                   (hero, tile, logo, poster, clip)
     Content/                       the supplied originals, untouched
 
 ## Adding a prototype

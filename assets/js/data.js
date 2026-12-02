@@ -18,13 +18,13 @@ window.PROTOS = [
   },
   {
     id: 'b',
-    file: 'b-spotlight-rail.html',
-    name: 'B · Spotlight Rail',
-    pattern: 'Hero + selector tiles',
-    blurb: 'Focus a tile and the hero previews that title. Faster to scan the slate, with no autoplay needed.',
-    path: 'Nav ▼ Watch now ▼ Tiles ▼ My Watchlist',
-    strengths: 'Browse without committing. No timers.',
-    risks: 'Less art on screen. Hero swaps on every focus.'
+    file: 'b-full-bleed.html',
+    name: 'B · Full Bleed',
+    pattern: 'Edge-to-edge, no container',
+    blurb: 'The same unit with the frame taken away: art runs the full width and dissolves into the rows either side. Rest on the card and the title and meta become the poster, and the picture becomes the trailer.',
+    path: 'Nav ▼ Add to My Stuff ▼ My Watchlist',
+    strengths: 'Nothing on screen reads as a container. The autoplay is a cinema moment rather than a preview.',
+    risks: 'Legibility rests on the art. Nothing but a poster is on screen while the clip runs.'
   },
   {
     id: 'c',
@@ -45,8 +45,10 @@ window.PROTOS = [
      hero  1920×1080 — full-bleed backdrop and the Limelight card
      tile   640×360  — selector tiles and rail cards
      logo   800 wide — transparent title treatment, trimmed to its ink
-     clip   1280×~630 H.264 — the trailer the Limelight card autoplays,
-            cut from the supplied masters in Content/ and capped at 12 s
+     clip   1280×~630 H.264 — the trailer the Limelight autoplays, cut from
+            the supplied masters in Content/ and capped at 12 s
+     poster 440×660 — the supplied poster, normalised to 2:3 by a centred
+            cover crop, never stretched. Full Bleed morphs into this.
 
    bg   dominant tone, painted under the image so there is no flash on load.
    pos  background-position for the hero.
@@ -68,7 +70,7 @@ window.SHOWS = {
     eyebrow: 'New season',
     meta: ['Medical drama', 'Season 3'], rating: 'TV-14',
     synopsis: 'A chief of medicine loses eight years of memory after a crash, and has to rebuild a life she cannot remember choosing.',
-    img: { hero: 'assets/content/doc/hero.jpg', tile: 'assets/content/doc/tile.jpg', logo: 'assets/content/doc/logo.png', clip: 'assets/content/doc/clip.mp4' },
+    img: { hero: 'assets/content/doc/hero.jpg', tile: 'assets/content/doc/tile.jpg', logo: 'assets/content/doc/logo.png', clip: 'assets/content/doc/clip.mp4', poster: 'assets/content/doc/poster.jpg' },
     bg: '#2b2724', pos: '50% 50%',
     card: {
       quip: ['Eight years are missing.', 'The instinct is not.'],
@@ -80,14 +82,16 @@ window.SHOWS = {
          Held near the top of the frame to keep the cast's heads well clear of
          the card edge; the bottom of this one carries nothing. */
       focal: '50% 6%'
-    }
+    },
+    /* Full Bleed: where the light falls — the lead, in screen coordinates. */
+    bleed: { lift: '68% 42%' }
   },
   accused: {
     title: 'Accused', treat: 't-impact',
     eyebrow: 'New season',
     meta: ['Anthology', 'Season 2'], rating: 'TV-14',
     synopsis: 'Every hour opens in the defendant’s chair. The crime, and whether they did it, comes out as the trial does.',
-    img: { hero: 'assets/content/accused/hero.jpg', tile: 'assets/content/accused/tile.jpg', logo: 'assets/content/accused/logo.png', clip: 'assets/content/accused/clip.mp4' },
+    img: { hero: 'assets/content/accused/hero.jpg', tile: 'assets/content/accused/tile.jpg', logo: 'assets/content/accused/logo.png', clip: 'assets/content/accused/clip.mp4', poster: 'assets/content/accused/poster.jpg' },
     bg: '#1b1008', pos: '63% 50%',
     card: {
       quip: ['Every hour opens', 'in the defendant’s chair.'],
@@ -96,14 +100,16 @@ window.SHOWS = {
       accent: '#FFB14E',
       tint: '200, 100, 42', shade: '26, 12, 4',
       focal: '50% 46%'
-    }
+    },
+    /* Full Bleed: where the light falls — the lead, in screen coordinates. */
+    bleed: { lift: '66% 42%' }
   },
   murder: {
     title: 'Murder in a Small Town', treat: 't-serif',
     eyebrow: 'Streaming now',
     meta: ['Mystery', 'Season 1'], rating: 'TV-14',
     synopsis: 'A detective trades the city for a quiet harbour town, and finds the quiet is doing a lot of work.',
-    img: { hero: 'assets/content/murder-small-town/hero.jpg', tile: 'assets/content/murder-small-town/tile.jpg', logo: 'assets/content/murder-small-town/logo.png', clip: 'assets/content/murder-small-town/clip.mp4' },
+    img: { hero: 'assets/content/murder-small-town/hero.jpg', tile: 'assets/content/murder-small-town/tile.jpg', logo: 'assets/content/murder-small-town/logo.png', clip: 'assets/content/murder-small-town/clip.mp4', poster: 'assets/content/murder-small-town/poster.jpg' },
     bg: '#2b3f45', pos: '62% 50%',
     card: {
       quip: ['Everyone knows everyone.', 'That’s the problem.'],
@@ -112,14 +118,16 @@ window.SHOWS = {
       accent: '#3CFF8A',
       tint: '14, 42, 26', shade: '3, 27, 15',
       focal: '50% 44%'
-    }
+    },
+    /* Full Bleed: where the light falls — the lead, in screen coordinates. */
+    bleed: { lift: '60% 52%' }
   },
   bestmed: {
     title: 'Best Medicine', treat: 't-light',
     eyebrow: 'New season',
     meta: ['Comedy drama', 'Season 2'], rating: 'TV-PG',
     synopsis: 'A big-city doctor restarts his practice in a harbour town where everyone already knows his name, and his business.',
-    img: { hero: 'assets/content/best-medicine/hero.jpg', tile: 'assets/content/best-medicine/tile.jpg', logo: 'assets/content/best-medicine/logo.png', clip: 'assets/content/best-medicine/clip.mp4' },
+    img: { hero: 'assets/content/best-medicine/hero.jpg', tile: 'assets/content/best-medicine/tile.jpg', logo: 'assets/content/best-medicine/logo.png', clip: 'assets/content/best-medicine/clip.mp4', poster: 'assets/content/best-medicine/poster.jpg' },
     bg: '#4d7d9c', pos: '64% 50%',
     card: {
       quip: ['A big-city doctor.', 'A town with opinions.'],
@@ -128,14 +136,16 @@ window.SHOWS = {
       accent: '#7FD8FF',
       tint: '18, 58, 84', shade: '4, 16, 26',
       focal: '50% 16%'
-    }
+    },
+    /* Full Bleed: where the light falls — the lead, in screen coordinates. */
+    bleed: { lift: '56% 50%' }
   },
   baywatch: {
     title: 'Baywatch', treat: 't-impact',
     eyebrow: 'Coming soon',
     meta: ['Drama', 'Season 1'], rating: 'TV-14',
     synopsis: 'The lifeguards of Los Angeles County are back on the sand, and the water is the least of their problems.',
-    img: { hero: 'assets/content/baywatch/hero.jpg', tile: 'assets/content/baywatch/tile.jpg', logo: 'assets/content/baywatch/logo.png', clip: 'assets/content/baywatch/clip.mp4' },
+    img: { hero: 'assets/content/baywatch/hero.jpg', tile: 'assets/content/baywatch/tile.jpg', logo: 'assets/content/baywatch/logo.png', clip: 'assets/content/baywatch/clip.mp4', poster: 'assets/content/baywatch/poster.jpg' },
     bg: '#b8241b', pos: '66% 50%',
     card: {
       quip: ['The sand is the easy part.'],
@@ -144,7 +154,9 @@ window.SHOWS = {
       accent: '#FFD166',
       tint: '140, 24, 18', shade: '30, 5, 4',
       focal: '50% 40%'
-    }
+    },
+    /* Full Bleed: where the light falls — the lead, in screen coordinates. */
+    bleed: { lift: '53% 42%' }
   }
 };
 

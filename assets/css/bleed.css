@@ -1,0 +1,212 @@
+/* ==================================================================
+   Full Bleed — the Limelight with no container at all.
+
+   Where Showcase puts the title in a card, this puts it in the page:
+   the art runs the full width of the screen and dissolves into the
+   carousel above it and My Watchlist below, so there is no edge, no
+   radius and nothing to read as a frame. The only hard-edged object
+   on screen is the poster, and that only exists once the trailer is
+   running.
+
+   Fixed geometry on the 1920 × 1080 canvas, all of it absolute, so
+   nothing in the unit ever reflows and the morph never touches layout:
+
+     media      x0 y96, 1920 × 908, soft-masked top and bottom
+     text       x160
+     logo box   y523, 380 × 126
+     meta row   y687
+     status     y726
+     buttons    y780, 60 tall
+     poster     y379, 220 × 330, bottom-aligned with the meta row
+
+   Per-show values arrive as custom properties set by bleed.js:
+     --key     url() of the key art
+     --poster  url() of the poster
+     --focal   background-position for the art
+     --lift    where the light falls — the lead, in screen coordinates
+     --accent  status line colour
+   ================================================================== */
+
+.fb { position: absolute; left: 0; top: 0; width: 1920px; height: 1004px;
+  --ease: cubic-bezier(.22, 1, .36, 1); }
+
+/* The page behind it. */
+.fb-base { position: absolute; inset: 0; background: #0D0D0D; }
+
+/* The row above, scrolled past and clipped by the top of the screen. The
+   same page context as Showcase: a Limelight is not a hero, it is a unit
+   part-way down a page. Not a focus target — ▲ from the buttons goes to
+   the nav. */
+.fb-above { position: absolute; left: 160px; top: -54px; display: flex; gap: 42px; pointer-events: none; }
+.fb-above i { flex: none; display: block; width: 252px; height: 142px; border-radius: 12px; }
+
+/* ================= THE MEDIA ================= */
+
+/* Full width, no radius, no border, no container. The mask is the whole
+   trick: a long gentle falloff at the top and the bottom and nothing at
+   the sides, so the art dissolves into the rows either side of it rather
+   than stopping. The stops are an eased ramp rather than two points —
+   a straight linear fade over 170 px bands visibly. */
+.fb-media { position: absolute; left: 0; right: 0; top: 96px; bottom: 0; overflow: hidden;
+  -webkit-mask-image: var(--feather); mask-image: var(--feather); }
+
+.fb { --feather: linear-gradient(180deg,
+    rgba(0,0,0,0) 0px, rgba(0,0,0,.05) 26px, rgba(0,0,0,.18) 56px,
+    rgba(0,0,0,.42) 92px, rgba(0,0,0,.72) 130px, rgba(0,0,0,.93) 158px, #000 178px,
+    #000 calc(100% - 186px), rgba(0,0,0,.93) calc(100% - 166px),
+    rgba(0,0,0,.72) calc(100% - 138px), rgba(0,0,0,.42) calc(100% - 100px),
+    rgba(0,0,0,.18) calc(100% - 60px), rgba(0,0,0,.05) calc(100% - 28px), rgba(0,0,0,0) 100%); }
+
+.fb-art { position: absolute; inset: 0; background-color: var(--seed, #0b0b0d);
+  background-image: var(--key); background-size: cover; background-position: var(--focal, 50% 50%); }
+
+.fb-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+
+/* Cinematic lighting, not a cutout.
+
+   Two layers that between them lift the lead out of the frame without
+   touching the lead at all: a wide soft-light wash centred on them, which
+   brightens and warms what is already there, and a very broad vignette
+   that lets everything around them sit back. Both are enormous and both
+   fade to nothing well before any edge, so there is no halo, no outline
+   and nowhere for a rim to appear. */
+.fb-lift { position: absolute; inset: 0; mix-blend-mode: soft-light; background:
+  radial-gradient(760px 820px at var(--lift, 60% 46%),
+    rgba(255,255,255,.42) 0%, rgba(255,255,255,.26) 32%, rgba(255,255,255,.10) 58%,
+    rgba(255,255,255,.03) 78%, rgba(255,255,255,0) 100%); }
+
+.fb-vign { position: absolute; inset: 0; background:
+  radial-gradient(1500px 1080px at var(--lift, 60% 46%),
+    rgba(6,6,8,0) 0%, rgba(6,6,8,0) 34%, rgba(6,6,8,.10) 56%,
+    rgba(6,6,8,.24) 76%, rgba(6,6,8,.34) 100%); }
+
+/* The left wash. Only as dark as the text needs, flowing in from the edge
+   and gone by about half way — a gradient across the frame, never a shape
+   sitting on it. */
+.fb-wash { position: absolute; inset: 0; background:
+  linear-gradient(90deg, rgba(4,5,7,.80) 0%, rgba(4,5,7,.70) 12%, rgba(4,5,7,.52) 26%,
+    rgba(4,5,7,.30) 42%, rgba(4,5,7,.12) 58%, rgba(4,5,7,.03) 74%, rgba(4,5,7,0) 88%); }
+
+/* ================= TEXT ================= */
+
+.fb-status { position: absolute; left: 160px; top: 726px; font-size: 20px; line-height: 24.5px;
+  font-weight: 700; text-transform: uppercase; letter-spacing: .045em; color: var(--accent, #3CFF8A); }
+
+.fb-ctas { position: absolute; left: 160px; top: 780px; display: flex; gap: 13px; }
+.fb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; height: 60px;
+  padding: 0 32px; border-radius: 12px; font-size: 24px; line-height: 32px; font-weight: 600; white-space: nowrap;
+  background: rgba(255,255,255,.16); color: #F3F3F3;
+  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+  transition: background .16s, color .16s; }
+.fb-btn .ico { width: 32px; height: 32px; stroke-width: 2; }
+.fb-btn.focused { background: #fff; color: #242424; }
+/* Focus is said by the white fill; the browser's own ring on top of it is
+   noise, and these are real focus targets now. */
+.fb-btn:focus, .fb-btn:focus-visible { outline: none; }
+
+/* ================= THE MORPH ================= */
+
+/* One box that is the title and meta at rest and the poster while the
+   trailer runs. It is never two things crossfading in two places: the box
+   itself travels, and what is inside it swaps over while it does.
+
+   The box is the union of both frames — 588 × 330 at x160 y379 — and what
+   you see of it is a clip. At rest the clip is the text's frame, flush and
+   square; while playing it is the poster's, 220 wide with a 14 px radius.
+   Animating the clip moves all four edges and the corner radius at once
+   without ever touching layout, so there is nothing to reflow and nothing
+   that can jump, and it does not distort its children the way scaling a
+   588-wide box down to 220 would. Only clip-path, opacity and transform
+   are involved, which is the whole point. */
+.fb-morph { position: absolute; left: 160px; top: 379px; width: 588px; height: 330px;
+  -webkit-clip-path: inset(144px 0px 0px 0px round 0px);
+          clip-path: inset(144px 0px 0px 0px round 0px); }
+
+.fb-poster { position: absolute; left: 0; top: 0; width: 220px; height: 330px;
+  object-fit: cover; border-radius: 14px; opacity: 0; }
+
+/* The shadow cannot live on the poster: the clip that makes the poster's
+   shape would cut it off at the same edge. It sits behind the morph on its
+   own, at the poster's frame, and fades up with it. */
+.fb-shadow { position: absolute; left: 160px; top: 379px; width: 220px; height: 330px;
+  border-radius: 14px; opacity: 0; box-shadow: 0 26px 64px rgba(0,0,0,.52), 0 6px 18px rgba(0,0,0,.34); }
+
+.fb-group { position: absolute; left: 0; top: 144px; width: 588px; transform-origin: 0 100%; }
+.fb-logobox { width: 380px; height: 126px; display: flex; align-items: flex-end; }
+.fb-logo { display: block; max-width: 380px; max-height: 126px; }
+
+/* Same rhythm as Showcase, and the same reason: at ten feet a tight stack
+   reads as one grey mass. 38 px from the lockup to the meta row. */
+.fb-metarow { margin-top: 38px; display: flex; align-items: center; gap: 19px;
+  font-size: 18px; font-weight: 500; color: #fff; }
+.fb-metarow b { font-weight: 500; }
+.fb-metarow s { text-decoration: none; opacity: .45; font-size: 15px; }
+.fb-net { width: 37px; height: 16px; margin-right: 22px; object-fit: contain; }
+
+/* ================= THE SEQUENCE =================
+   Three phases, each a class on .fb, run in order on the way in and in
+   reverse on the way out. Every one of them is a fade; the only thing that
+   moves is the clip, and it moves on the same curve as everything else.
+
+     .clear   450 ms   buttons, status line and the left wash go
+     .morph   850 ms   the box becomes the poster, text out, image in
+     .roll   1300 ms   the key art dissolves into the running clip
+
+   Nothing overlaps: each phase is allowed to settle before the next one
+   starts, which is what makes it read as one move rather than three. */
+
+.fb-ctas, .fb-status, .fb-wash { transition: opacity 450ms var(--ease); }
+.fb-morph { transition: clip-path 850ms var(--ease), -webkit-clip-path 850ms var(--ease); }
+.fb-group { transition: opacity 850ms var(--ease), transform 850ms var(--ease); }
+.fb-poster, .fb-shadow { transition: opacity 850ms var(--ease); }
+.fb-video, .fb-lift { transition: opacity 1300ms var(--ease); }
+
+.fb.clear .fb-ctas,
+.fb.clear .fb-status,
+.fb.clear .fb-wash { opacity: 0; }
+
+.fb.morph .fb-morph { -webkit-clip-path: inset(0px 368px 0px 0px round 14px);
+                              clip-path: inset(0px 368px 0px 0px round 14px); }
+/* The text does not leave, it melts: it fades where it stands while the
+   box closes around the poster, with a slight settle inward so it reads as
+   being absorbed rather than switched off. */
+.fb.morph .fb-group { opacity: 0; transform: scale(.94); }
+.fb.morph .fb-poster,
+.fb.morph .fb-shadow { opacity: 1; }
+
+.fb.roll .fb-video { opacity: 1; }
+/* The lift is aimed at where the lead stands in the key art, so it goes
+   out with the key art. The vignette stays: it is broad enough to read as
+   edge falloff over anything, and it is what keeps the picture cinematic
+   once the clip is the only thing on screen. */
+.fb.roll .fb-lift { opacity: 0; }
+
+/* While the trailer runs the buttons must not be reachable by pointer —
+   the clip is the whole screen and there is no UI on it but the poster. */
+.fb.clear .fb-ctas { pointer-events: none; }
+
+/* ---- Shared chrome, overridden for this prototype only ----
+   bleed.css is loaded by b-full-bleed.html alone, so scoping to the stage
+   leaves A and C exactly as they were. */
+
+/* Carousel pitch, to match Showcase. */
+.fb-anim .rail { gap: 42px; }
+
+/* The blocked-move bump. tv.css plays a 10 px kick that returns to zero
+   when a D-pad move has nowhere to go — ◀ on the first button, ▶ on the
+   last. That is a keyframe with an overshooting middle step, which is the
+   one thing the motion rules here do not allow. Off; C keeps it. */
+.fb-anim .focused.bump[data-bump] { animation: none; }
+
+/* Page and rail travel on the same curve as everything else, so nothing in
+   this prototype moves to a different rhythm. */
+.fb-anim .page, .fb-anim .rail { transition: transform 600ms var(--ease, cubic-bezier(.22, 1, .36, 1)); }
+
+/* Reduced motion: the crossfades stay and the movement does not. The clip
+   snaps between the two frames instead of travelling, and the text does
+   not settle, so the title simply dissolves into the poster in place. */
+@media (prefers-reduced-motion: reduce) {
+  .fb-morph { transition: none; }
+  .fb-group { transition: opacity 850ms linear; }
+  .fb.morph .fb-group { transform: none; }
+}
