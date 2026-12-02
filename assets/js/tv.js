@@ -304,16 +304,22 @@
   function pickGroup() {
     const p = TV.cfg.pick;
     if (!p) return '';
-    return `<div class="grp" title="${p.title || ''}"><span class="label">${p.label}</span>${
-      p.options.map((o, n) => `<button data-pick="${n}" aria-pressed="${n === (p.value || 0)}">${o}${n < 9 ? ` <kbd>${n + 1}</kbd>` : ''}</button>`).join('')}</div>`;
+    return `<div class="grp" title="${p.title || ''}">
+      <span class="label">${p.label}</span>
+      <button data-pick-step="-1" aria-label="Previous ${p.label}">‹</button>
+      <span class="name pick-name">${p.options[p.value || 0]}</span>
+      <button data-pick-step="1" aria-label="Next ${p.label}">›</button>
+    </div>`;
   }
 
   /* Selects the nth option of cfg.pick, from the bar, a number key or script. */
   TV.pick = function (n) {
     const p = TV.cfg.pick;
-    if (!p || !p.options[n]) return;
+    if (!p) return;
+    n = (n + p.options.length) % p.options.length;
     p.value = n;
-    $$('.review-bar [data-pick]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.pick === n));
+    const name = $('.review-bar .pick-name');
+    if (name) name.textContent = p.options[n];
     p.onPick(n);
   };
 
@@ -348,7 +354,7 @@
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.k) input(b.dataset.k);
       else if (b.dataset.flag) toggle(b.dataset.flag);
-      else if (b.dataset.pick) TV.pick(+b.dataset.pick);
+      else if (b.dataset.pickStep) TV.pick((TV.cfg.pick.value || 0) + +b.dataset.pickStep);
       b.blur();
     });
     const tpl = $('#notes');

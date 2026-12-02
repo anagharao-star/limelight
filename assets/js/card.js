@@ -9,8 +9,10 @@
    Usage:
      LimelightCard.mount(container, SHOWS.murder);   // first paint
      LimelightCard.set(SHOWS.doc);                   // swap the show
-     LimelightCard.live(true);                       // remote is on the card
-     LimelightCard.nudge('right');                   // lean on a D-pad press
+     LimelightCard.live(true, 'down');               // remote arrives on the card
+     LimelightCard.nudge('right');                   // moved between the CTAs
+   While live, a pointer over the card sweeps it — standing in for a
+   thumb on the remote's touch surface.
 
    Depends on tv.js for TV.root, TV.icon and TV.cardBg.
    ================================================================== */
@@ -76,23 +78,39 @@
      leans the card that way and lets it fall back. Nothing moves unless the
      remote is actually on the card. */
 
-  let isLive = false, settleT = 0;
+  let isLive = false;
 
-  function tilt(x, y, tracking) {
+  function tilt(x, y) {
     if (!card) return;
-    card.classList.toggle('tracking', !!tracking);
     card.style.setProperty('--px', clamp(x).toFixed(3));
     card.style.setProperty('--py', clamp(y).toFixed(3));
   }
 
-  const rest = () => { clearTimeout(settleT); tilt(0, 0, false); };
+  const rest = () => { card.classList.remove('tracking'); tilt(0, 0); };
 
+  /* Selecting the card: the layers jump out of register in the direction focus
+     arrived from, then ease back into place. The displacement is instant, the
+     settle is what you watch. This is what tells you the unit has focus. */
+  function settleIn(dir, amount) {
+    const d = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[dir];
+    if (!d) return;
+    card.classList.remove('tracking');
+    card.classList.add('instant');
+    tilt(d[0] * amount, d[1] * amount);
+    void card.offsetWidth;              // commit the jump before easing home
+    card.classList.remove('instant');
+    tilt(0, 0);
+  }
+
+  /* Sweeping: the thumb moving on the remote's touch surface, which the
+     pointer stands in for here. Only the focused card answers to it, the same
+     way a touch surface only drives whatever currently has focus. */
   function onPointerMove(e) {
     if (!isLive) return;
-    clearTimeout(settleT);
     const r = card.getBoundingClientRect();
+    card.classList.add('tracking');
     tilt((e.clientX - (r.left + r.width / 2)) / (r.width / 2),
-         (e.clientY - (r.top + r.height / 2)) / (r.height / 2), true);
+         (e.clientY - (r.top + r.height / 2)) / (r.height / 2));
   }
 
   window.LimelightCard = {
@@ -134,20 +152,22 @@
       card.innerHTML = body(s);
     },
 
-    /* True while the remote is on the card. Off means dead square. */
-    live(on) {
+    /* True while the remote is on the card; off means dead square.
+
+       Arriving plays a shift in the direction you travelled, which is how the
+       card says it has taken focus — without it there is nothing to tell you
+       the unit is selected, since the art looks the same either way. */
+    live(on, dir) {
+      const was = isLive;
       isLive = !!on;
-      if (!isLive) rest();
+      if (!isLive) return rest();
+      if (!was) settleIn(dir === 'up' ? 'up' : 'down', 1);
     },
 
-    /* A D-pad press leans the card the way focus travelled, then it settles. */
+    /* Moving between the two CTAs is the only other move that stays on the
+       card, so it gets a smaller version of the same settle. */
     nudge(dir) {
-      if (!isLive) return;
-      const d = { left: [-.55, 0], right: [.55, 0], up: [0, -.5], down: [0, .5] }[dir];
-      if (!d) return;
-      clearTimeout(settleT);
-      tilt(d[0], d[1], true);
-      settleT = setTimeout(() => tilt(0, 0, false), 130);
+      if (isLive && (dir === 'left' || dir === 'right')) settleIn(dir, .45);
     }
   };
 })();

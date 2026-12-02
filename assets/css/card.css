@@ -151,24 +151,30 @@
    the layers inside slide by different amounts and in slightly different
    directions, so the thing reads as stacked glass rather than a flat picture.
 
-   Two numbers drive all of it, --px and --py, each -1..1 for how far the
-   pointer is from the centre of the card. card.js sets them from the pointer
-   and nudges them on each D-pad press; both return to 0 the moment focus
-   leaves the card, so the card is perfectly square at rest. */
+   Two numbers drive all of it, --px and --py, each -1..1, and there are two
+   ways they move. Selecting the card throws the layers out of register and
+   lets them ease home: that settle is what says the unit has focus. After
+   that, sweeping a thumb across the remote's touch surface — the pointer,
+   here — drags them around directly. Only a focused card answers to either,
+   and it is perfectly square at rest. */
 
 .ll { --px: 0; --py: 0;
   transform: perspective(1500px) rotateY(calc(var(--px) * 2.4deg)) rotateX(calc(var(--py) * -2deg));
-  transition: transform .55s var(--ease); }
+  transition: transform .62s var(--ease); }
 
 /* The text rides on .ll-quip and .ll-block rather than their .ll-text parent:
    the entry animation fills `both`, so it owns .ll-text's translate for good
    and would pin the text flat while every other layer moved. */
-.ll-bleed, .ll-art, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block { transition: translate .55s var(--ease); }
+.ll-bleed, .ll-art, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block { transition: translate .62s var(--ease); }
 
-/* Following the pointer has to feel attached, so tracking drops the easing. */
+/* The displacement itself is not animated — only the return is. */
+.ll.instant, .ll.instant .ll-bleed, .ll.instant .ll-art, .ll.instant .ll-soft, .ll.instant .ll-tint,
+.ll.instant .ll-shade, .ll.instant .ll-scrim, .ll.instant .ll-quip, .ll.instant .ll-block { transition: none; }
+
+/* A sweep has to feel attached to the thumb, so it drops most of the easing. */
 .ll.tracking, .ll.tracking .ll-bleed, .ll.tracking .ll-art, .ll.tracking .ll-soft, .ll.tracking .ll-tint,
 .ll.tracking .ll-shade, .ll.tracking .ll-scrim, .ll.tracking .ll-quip, .ll.tracking .ll-block {
-  transition-duration: .09s; transition-timing-function: linear; }
+  transition-duration: .1s; transition-timing-function: linear; }
 
 /* Each layer takes the movement its own way. The art barely moves and is
    scaled a touch so it can never pull away from the card edge; the treatments
