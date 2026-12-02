@@ -38,49 +38,59 @@ window.PROTOS = [
   }
 ];
 
-/* Titles used by the prototypes. Art is a palette, not an image. */
+/* Titles used by the prototypes.
+
+   Art is the real supplied key art, resized for the web into assets/content/
+   from the full-resolution originals in Content/. Per title:
+     hero  1920×1080 — full-bleed backdrop
+     tile   640×360  — selector tiles and rail cards
+     logo   800×192  — transparent title treatment
+
+   bg   dominant tone, painted under the image so there is no flash on load.
+   pos  background-position for the hero. Only Doc was composed with an empty
+        left third; the rest are centre-weighted, so they are nudged right to
+        keep faces clear of the left copy column and its scrim.
+   Metadata and synopses are still PLACEHOLDER copy, not final editorial. */
 window.SHOWS = {
-  mok: {
-    title: 'Memory of a Killer', treat: 't-impact',
-    eyebrow: 'Streaming now',
-    meta: ['Thriller', 'Season 1'], rating: 'TV-14',
-    synopsis: 'A hitman with a double life starts losing his memory, and the two worlds he kept apart begin to collide.',
-    art: { c0: '#050a0b', c1: '#23808b', c2: '#b36b17', c3: '#10283a', x1: '74%', y1: '30%', x2: '20%', y2: '98%', bx: '78%' }
-  },
-  nine: {
-    title: '9-1-1', treat: 't-impact',
-    eyebrow: 'New episode',
-    meta: ['Drama', 'Season 9'], rating: 'TV-14',
-    synopsis: 'First responders race through the city’s worst hours, and the calls that follow them home.',
-    art: { c0: '#0b0505', c1: '#c4301f', c2: '#e88a1f', c3: '#1a1f38', x1: '70%', y1: '38%', x2: '12%', y2: '100%', bx: '70%' }
-  },
-  hk: {
-    title: 'Hell’s Kitchen', treat: 't-serif',
+  doc: {
+    title: 'Doc', treat: 't-impact',
     eyebrow: 'New season',
-    meta: ['Competition', 'Season 24'], rating: 'TV-PG',
-    synopsis: 'Two teams, one burning kitchen, and a chef who sends every wrong plate straight back.',
-    art: { c0: '#0c0704', c1: '#e8601f', c2: '#7d1b0e', c3: '#2d1a10', x1: '76%', y1: '40%', x2: '24%', y2: '96%', bx: '82%' }
+    meta: ['Medical drama', 'Season 3'], rating: 'TV-14',
+    synopsis: 'A chief of medicine loses eight years of memory after a crash, and has to rebuild a life she cannot remember choosing.',
+    img: { hero: 'assets/content/doc/hero.jpg', tile: 'assets/content/doc/tile.jpg', logo: 'assets/content/doc/logo.png' },
+    bg: '#2b2724', pos: '50% 50%'
   },
-  tms: {
-    title: 'The Masked Singer', treat: 't-light',
-    eyebrow: 'Watch the finale',
-    meta: ['Competition', 'Season 14'], rating: 'TV-PG',
-    synopsis: 'Costumed celebrities perform, and a panel tries to work out who is underneath.',
-    art: { c0: '#090514', c1: '#7f43f5', c2: '#e83b9d', c3: '#1b3c8f', x1: '66%', y1: '28%', x2: '10%', y2: '92%', bx: '66%' }
+  accused: {
+    title: 'Accused', treat: 't-impact',
+    eyebrow: 'New season',
+    meta: ['Anthology', 'Season 2'], rating: 'TV-14',
+    synopsis: 'Every hour opens in the defendant’s chair. The crime, and whether they did it, comes out as the trial does.',
+    img: { hero: 'assets/content/accused/hero.jpg', tile: 'assets/content/accused/tile.jpg', logo: 'assets/content/accused/logo.png' },
+    bg: '#1b1008', pos: '63% 50%'
   },
-  ex: {
-    title: 'Extracted', treat: 't-impact',
-    eyebrow: 'Binge the season',
-    meta: ['Survival', 'Season 2'], rating: 'TV-14',
-    synopsis: 'Teams are dropped into the wild and have to make it out before the clock runs down.',
-    art: { c0: '#040e08', c1: '#3f9453', c2: '#cfa63d', c3: '#0d2b2e', x1: '72%', y1: '36%', x2: '18%', y2: '100%', bx: '74%' }
+  murder: {
+    title: 'Murder in a Small Town', treat: 't-serif',
+    eyebrow: 'Streaming now',
+    meta: ['Mystery', 'Season 1'], rating: 'TV-14',
+    synopsis: 'A detective trades the city for a quiet harbour town, and finds the quiet is doing a lot of work.',
+    img: { hero: 'assets/content/murder-small-town/hero.jpg', tile: 'assets/content/murder-small-town/tile.jpg', logo: 'assets/content/murder-small-town/logo.png' },
+    bg: '#2b3f45', pos: '62% 50%'
   },
-  fg: {
-    title: 'Family Guy', treat: 't-light',
-    eyebrow: 'New episode',
-    meta: ['Animation', 'Season 24'], rating: 'TV-14',
-    synopsis: 'The Griffins are back in Quahog, and every small plan goes sideways.',
-    art: { c0: '#050810', c1: '#2f7be0', c2: '#f2b53b', c3: '#12305f', x1: '78%', y1: '32%', x2: '14%', y2: '98%', bx: '72%' }
+  bestmed: {
+    title: 'Best Medicine', treat: 't-light',
+    eyebrow: 'New season',
+    meta: ['Comedy drama', 'Season 2'], rating: 'TV-PG',
+    synopsis: 'A big-city doctor restarts his practice in a harbour town where everyone already knows his name, and his business.',
+    img: { hero: 'assets/content/best-medicine/hero.jpg', tile: 'assets/content/best-medicine/tile.jpg', logo: 'assets/content/best-medicine/logo.png' },
+    bg: '#4d7d9c', pos: '64% 50%'
+  },
+  baywatch: {
+    title: 'Baywatch', treat: 't-impact',
+    eyebrow: 'Coming soon',
+    meta: ['Drama', 'Season 1'], rating: 'TV-14',
+    synopsis: 'The lifeguards of Los Angeles County are back on the sand, and the water is the least of their problems.',
+    img: { hero: 'assets/content/baywatch/hero.jpg', tile: 'assets/content/baywatch/tile.jpg', logo: 'assets/content/baywatch/logo.png' },
+    bg: '#b8241b', pos: '66% 50%'
   }
 };
 
@@ -92,12 +102,15 @@ window.LIVE = {
     clock: 'Q3 · 8:42', progress: 0.58,
     art: { c0: '#040a0c', c1: '#1d6d78', c2: '#0e3a2a', c3: '#274a8a', x1: '50%', y1: '26%', x2: '10%', y2: '100%', bx: '50%' }
   },
+  /* The also-on row carries the five supplied titles, so the real key art is
+     present in this concept too. None of them are live, so each states that
+     explicitly rather than the renderer guessing from the note text. */
   more: [
-    { title: 'Lions at Packers', note: 'Q2 · 3:10', art: { c0: '#06090d', c1: '#2a77c9', c2: '#6b8a2a', c3: '#101c33', x1: '60%', y1: '30%', x2: '14%', y2: '100%', bx: '60%' } },
-    { title: 'Ohio State at Michigan', note: 'Starts 4:00 PM', art: { c0: '#0c0606', c1: '#b3212b', c2: '#d79d2a', c3: '#1a1a2e', x1: '40%', y1: '30%', x2: '86%', y2: '100%', bx: '40%' } },
-    { title: 'FOX News Live', note: 'On now', art: { c0: '#06080e', c1: '#2d5bd0', c2: '#c4332a', c3: '#10204a', x1: '56%', y1: '34%', x2: '12%', y2: '96%', bx: '56%' } },
-    { title: 'Nascar Race Day', note: 'Starts 2:30 PM', art: { c0: '#0b0805', c1: '#e0a21c', c2: '#a8321a', c3: '#241a0c', x1: '70%', y1: '30%', x2: '16%', y2: '100%', bx: '70%' } },
-    { title: 'Big Noon Kickoff', note: 'Replay · 1h 52m', art: { c0: '#060a10', c1: '#2a63b8', c2: '#d9b24a', c3: '#101c36', x1: '62%', y1: '34%', x2: '12%', y2: '98%', bx: '62%' }, replay: true }
+    { show: 'accused',  note: 'New season', live: false },
+    { show: 'murder',   note: 'Streaming now', live: false },
+    { show: 'bestmed',  note: 'New season', live: false },
+    { show: 'baywatch', note: 'Coming soon', live: false },
+    { show: 'doc',      note: 'New episode Tuesday', live: false }
   ]
 };
 

@@ -42,8 +42,18 @@
   const flags = { safe: false, map: false, ref: false, notes: false };
   if (!EMBED) { try { Object.assign(flags, JSON.parse(sessionStorage.getItem('tv.flags') || '{}')); } catch (e) { /* storage blocked */ } }
 
-  /* Art helper: turns a palette from data.js into CSS custom properties. */
+  /* Art helpers.
+     artVars keeps the generated-gradient path alive for the live event in C,
+     which has no supplied key art. The rest draw the real images, painted over
+     the title's dominant tone so a slow load shows that rather than black. */
   TV.artVars = a => Object.entries(a).map(([k, v]) => `--${k}:${v}`).join(';');
+  const esc = s => String(s).replace(/"/g, '&quot;');
+  /* single-quoted url() so these can sit inside a double-quoted style attribute */
+  TV.heroBg = s => `background:${s.bg} url('${ROOT}${s.img.hero}') ${s.pos || '50% 50%'}/cover no-repeat`;
+  TV.tileBg = s => `background:${s.bg} url('${ROOT}${s.img.tile}') 50% 50%/cover no-repeat`;
+  TV.titleArt = s => s.img && s.img.logo
+    ? `<img class="title-logo" src="${ROOT}${s.img.logo}" alt="${esc(s.title)}">`
+    : `<div class="title-art ${s.treat}">${s.title}</div>`;
 
   /* ---------------------------------------------------------------
      Shell: the parts of the Home screen that sit around the Limelight

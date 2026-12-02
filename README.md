@@ -23,7 +23,7 @@ The site is plain HTML, CSS and JS. There is no build step. Pages on a private r
 |---|---|---|
 | **A · Showcase** | Full-bleed carousel, focusable pagination | Nav ▼ Watch now ▼ Pagination ▼ My Watchlist |
 | **B · Spotlight Rail** | Hero previews whichever tile has focus | Nav ▼ Watch now ▼ Tiles ▼ My Watchlist |
-| **C · Live Now** | Live tile + action column + other live events | Nav ▼ Live tile ▶ Actions ▼ Also on ▼ My Watchlist |
+| **C · Live Now** | Live tile + action column + the rest of the day's slate | Nav ▼ Live tile ▶ Actions ▼ Also on ▼ My Watchlist |
 
 Each prototype has a **Notes** panel (press `N`) with its routing table, behaviour, spec numbers and open questions.
 
@@ -64,9 +64,11 @@ Routes are declared in one place per prototype, in its `TV.init({ routes: {...} 
     assets/
       css/tv.css                   canvas, nav, buttons, rails, focus states
       js/tv.js                     scaling, focus engine, review chrome
-      js/data.js                   placeholder titles, art palettes, rails
+      js/data.js                   the title slate, focal points, rails
       img/foxone-logo.png          cut from the comp (white on transparent)
       img/reference-comp.png       the comp at 1920 × 1080, for the Compare overlay
+      content/<slug>/              web-sized key art per title (hero, tile, logo)
+    Content/                       the supplied originals, untouched
 
 ## Adding a prototype
 

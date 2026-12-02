@@ -77,7 +77,7 @@
   <h3>Behaviour</h3>
   <ul>
     <li>Autoplay advances every 8 seconds. The first key press stops it; it resumes after 14 seconds of no input if focus is still in the unit. Off when the system asks for reduced motion.</li>
-    <li>Text, buttons and pips sit at fixed positions, so focus never jumps when the title changes.</li>
+    <li>Text, buttons and pips sit at fixed positions, so focus never jumps when the title changes. Logo art is capped at 700 × 200 and sits on the baseline, so a wide logo and a tall one occupy the same block.</li>
     <li>Titles crossfade over 800 ms; text rises in with a short stagger.</li>
   </ul>
 
@@ -91,7 +91,7 @@
   <ul>
     <li>Is autoplay worth it, or should this be manual only?</li>
     <li>Should ▲ from the rail return to the last focused item in the unit instead?</li>
-    <li>Title treatments here are stand-ins. This layout needs real title art with transparent backgrounds.</li>
+    <li>Key art and logos are the real supplied assets. Baywatch is a tight crop at source, so it reads very differently from the other four at this size.</li>
   </ul>
 </template>
 
@@ -99,7 +99,7 @@
 <script src="../assets/js/tv.js"></script>
 <script>
 (() => {
-  const ORDER = ['mok', 'nine', 'hk', 'tms', 'ex'];
+  const ORDER = ['doc', 'accused', 'murder', 'bestmed', 'baywatch'];
   const DUR = 8000, IDLE = 14000;
   const root = document.querySelector('.stage');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -109,11 +109,11 @@
   document.getElementById('slides').innerHTML = ORDER.map((k, i) => {
     const s = SHOWS[k];
     return `<div class="slide${i === 0 ? ' on' : ''}">
-      <div class="art" style="${TV.artVars(s.art)}"></div>
+      <div class="art photo" style="${TV.heroBg(s)}"></div>
       <div class="scrim"></div>
       <div class="info">
         <div class="eyebrow">${s.eyebrow}</div>
-        <div class="title-wrap"><div class="title-art ${s.treat}">${s.title}</div></div>
+        <div class="title-wrap">${TV.titleArt(s)}</div>
         <div class="meta"><span class="rating">${s.rating}</span>${s.meta.map(m => `<span>${m}</span>`).join('')}</div>
         <p class="synopsis">${s.synopsis}</p>
       </div></div>`;

@@ -62,7 +62,14 @@ html, body { height: 100%; background: #050505; color: var(--fg); font-family: v
   conic-gradient(from 168deg at var(--bx, 74%) -14%, transparent 0deg 13deg, rgba(255,255,255,.2) 19deg 27deg, transparent 34deg),
   url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 
-/* ---------- Title treatments (stand in for real title art) ---------- */
+/* Real key art. The generated gradient and grain layers would sit on top of
+   the photograph, so they are switched off wherever .photo is set. */
+.art.photo::before, .art.photo::after { content: none; }
+
+/* ---------- Title treatments ---------- */
+/* Supplied logo art, anchored bottom-left so it sits on the same baseline as
+   the text stand-in and the rows below it do not move between titles. */
+.title-logo { display: block; width: auto; height: auto; max-width: 700px; max-height: 100%; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 6px 40px rgba(0,0,0,.45)); }
 .title-art { font-weight: 900; line-height: .9; letter-spacing: -.02em; text-wrap: balance; text-shadow: 0 6px 40px rgba(0,0,0,.45); }
 .t-impact { font-size: 104px; font-weight: 900; text-transform: uppercase; letter-spacing: -.035em; line-height: .88; }
 .t-serif  { font-family: var(--serif); font-size: 100px; font-weight: 700; font-style: italic; letter-spacing: -.02em; line-height: .96; }

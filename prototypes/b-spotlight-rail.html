@@ -65,7 +65,7 @@
 
 <template id="notes">
   <h3>B · Spotlight Rail</h3>
-  <p>A hero that follows focus. Six tiles sit under the hero; moving across them previews each title straight away, with no autoplay and no timers.</p>
+  <p>A hero that follows focus. Five tiles sit under the hero; moving across them previews each title straight away, with no autoplay and no timers.</p>
 
   <h3>D-pad routing</h3>
   <table>
@@ -78,21 +78,22 @@
 
   <h3>Behaviour</h3>
   <ul>
-    <li>Focus previews; OK commits. Holding ▶ sweeps all six tiles without flicker because the hero swap waits for focus to settle.</li>
+    <li>Focus previews; OK commits. Holding ▶ sweeps all five tiles without flicker because the hero swap waits for focus to settle.</li>
     <li>The tile for the title shown in the hero keeps a white underline, so you can tell “focused” from “current” after moving up to the buttons.</li>
     <li>Art is right-aligned and fades into the left copy column, which leaves a stable text area regardless of the artwork.</li>
   </ul>
 
   <h3>Spec</h3>
   <ul>
-    <li>Tiles 244 × 137 (16:9), 24 px gap, 160 → 1744 px. Focus ring 4 px white, ×1.08.</li>
+    <li>Tiles 244 × 137 (16:9), 24 px gap, 160 → 1476 px. Focus ring 4 px white, ×1.08.</li>
     <li>Hero art 1440 × 800, anchored right.</li>
   </ul>
 
   <h3>Questions for review</h3>
   <ul>
-    <li>Six tiles or five? Six is the most that clears the title-safe area.</li>
+    <li>Five tiles is what the current slate gives us; six still clears the title-safe area if the row grows.</li>
     <li>Should tiles show a small “new” or “live” badge?</li>
+    <li>Unfocused tiles sit at 78 % opacity, which is hard on the darker key art. Lift the floor, or dim with a scrim instead?</li>
   </ul>
 </template>
 
@@ -100,17 +101,17 @@
 <script src="../assets/js/tv.js"></script>
 <script>
 (() => {
-  const ORDER = ['mok', 'ex', 'nine', 'hk', 'tms', 'fg'];
+  const ORDER = ['doc', 'accused', 'murder', 'bestmed', 'baywatch'];
   document.querySelectorAll('[data-i]').forEach(n => { n.outerHTML = TV.icon(n.dataset.i); });
   const layers = (id, html) => document.getElementById(id).innerHTML = ORDER.map((k, i) => `<div class="layer${i === 0 ? ' on' : ''}">${html(SHOWS[k])}</div>`).join('');
 
-  document.getElementById('art').innerHTML = ORDER.map((k, i) => `<div class="layer${i === 0 ? ' on' : ''}"><div class="art" style="${TV.artVars(SHOWS[k].art)}"></div></div>`).join('');
+  document.getElementById('art').innerHTML = ORDER.map((k, i) => `<div class="layer${i === 0 ? ' on' : ''}"><div class="art photo" style="${TV.heroBg(SHOWS[k])}"></div></div>`).join('');
   layers('r-eyebrow', s => `<div class="eyebrow">${s.eyebrow}</div>`);
-  layers('r-title', s => `<div class="title-art ${s.treat}">${s.title}</div>`);
+  layers('r-title', s => TV.titleArt(s));
   layers('r-meta', s => `<span class="rating">${s.rating}</span>${s.meta.map(m => `<span>${m}</span>`).join('')}`);
   layers('r-syn', s => `<p class="synopsis">${s.synopsis}</p>`);
   document.getElementById('tiles').innerHTML = ORDER.map((k, i) =>
-    `<div class="tile${i === 0 ? ' current' : ''}" role="button" data-f="tile-${i}" data-group="tiles"><div class="art" style="${TV.artVars(SHOWS[k].art)}"></div><span class="cap">${SHOWS[k].title}</span></div>`).join('');
+    `<div class="tile${i === 0 ? ' current' : ''}" role="button" data-f="tile-${i}" data-group="tiles"><div class="art photo" style="${TV.tileBg(SHOWS[k])}"></div><span class="cap">${SHOWS[k].title}</span></div>`).join('');
 
   const groups = ['art', 'r-eyebrow', 'r-title', 'r-meta', 'r-syn'].map(id => [...document.getElementById(id).children]);
   const tiles = [...document.querySelectorAll('.tile')];

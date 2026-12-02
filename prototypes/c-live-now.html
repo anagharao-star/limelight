@@ -82,7 +82,7 @@
 
 <template id="notes">
   <h3>C · Live Now</h3>
-  <p>A live-first layout for game days. A large live tile carries the event; actions sit beside it; other live and upcoming events sit underneath. Shows 2D routing rather than a single row of buttons.</p>
+  <p>A live-first layout for game days. A large live tile carries the event; actions sit beside it; the rest of the day’s slate sits underneath. Shows 2D routing rather than a single row of buttons.</p>
 
   <h3>D-pad routing</h3>
   <table>
@@ -98,6 +98,7 @@
     <li>The live tile is a real focus target, so OK on the picture itself plays the game: the biggest target is the most common action.</li>
     <li>Start from the beginning is only shown when the game has a DVR window. If it does not, the column becomes two actions and routing closes up.</li>
     <li>Score and clock are baked into the tile. They need a live feed; the fallback is the editorial state in A or B.</li>
+    <li>The live tile is drawn, not photographed — there is no sports key art in the supplied set. The row underneath uses the real entertainment assets, so the two halves do not yet match in finish.</li>
   </ul>
 
   <h3>Spec</h3>
@@ -110,6 +111,7 @@
   <ul>
     <li>Should the live tile play muted video on focus after a short delay?</li>
     <li>What does the unit show when nothing is live? Fall back to A or B?</li>
+    <li>“Also on FOX One today” currently mixes live and on-demand. Should on-demand titles be a separate row?</li>
   </ul>
 </template>
 
@@ -126,8 +128,8 @@
   document.getElementById('score').innerHTML = `<div>${L.away.code}<span>${L.away.score}</span></div><div>${L.home.code}<span>${L.home.score}</span></div><div class="clock">${L.clock}</div>`;
   document.getElementById('dvr-fill').style.width = (L.progress * 100) + '%';
   document.getElementById('more').innerHTML = LIVE.more.map((m, i) => {
-    const live = !/^Starts|^Replay/.test(m.note);
-    return `<div class="mini" role="button" data-f="mini-${i}" data-group="more" data-label="${m.title}" data-sub="Opens the event · not prototyped"><div class="art" style="${TV.artVars(m.art)}"></div><div class="cap"><b>${m.title}</b><span>${live ? '<i></i>' : ''}${m.note}</span></div></div>`;
+    const s = SHOWS[m.show];
+    return `<div class="mini" role="button" data-f="mini-${i}" data-group="more" data-label="${s.title}" data-sub="Opens the title page · not prototyped"><div class="art photo" style="${TV.tileBg(s)}"></div><div class="cap"><b>${s.title}</b><span>${m.live ? '<i></i>' : ''}${m.note}</span></div></div>`;
   }).join('');
 
   const addBtn = document.querySelector('[data-f="cta-add"]'), addLabel = document.getElementById('add-label');
