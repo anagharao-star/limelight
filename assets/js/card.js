@@ -51,7 +51,7 @@
       <div class="ll-bleed"></div>
       <div class="ll-card">
         <div class="ll-art"></div>
-        <div class="ll-soft"></div>
+        <div class="ll-softwrap"><div class="ll-soft"></div></div>
         <div class="ll-tint"></div>
         <div class="ll-shade"></div>
         <div class="ll-scrim"></div>

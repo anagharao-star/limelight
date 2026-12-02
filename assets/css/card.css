@@ -80,23 +80,28 @@
 
 /* 8 — soft blur behind the text. A gentle settling, not fog.
 
-   It is a wedge in the bottom-left, not a band across the bottom: two masks
-   intersect, one raked 12° so the edge rises toward the top-left and follows
-   the diagonal of the composition, one taking it to nothing by the middle of
-   the card. Everything right of centre is clean, untouched art.
+   A wedge in the bottom-left, not a band across the bottom, so everything
+   right of centre stays clean untouched art. That takes two masks: one raked
+   12° so the edge rises toward the top-left and follows the diagonal of the
+   composition, one taking it to nothing by the middle of the card.
 
-   This is a blurred second copy of the art rather than a backdrop-filter.
+   They sit on two nested elements rather than on one as two mask layers,
+   because `mask-composite: intersect` is reported as supported here and then
+   unions the layers anyway — the blur came back across the whole bottom.
+   Nested masks always intersect.
+
+   The blur itself is a second copy of the art rather than a backdrop-filter.
    Inside the scaled .stage a masked backdrop-filter samples the wrong part of
    the page and ghosts the rail headings through the card. Overhanging by
    40 px keeps the blur's own soft edge outside the rounded clip. */
-.ll-soft { position: absolute; inset: -40px; filter: blur(12.5px); background-repeat: no-repeat;
+.ll-softwrap { position: absolute; inset: -40px;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 14%, transparent 50%);
+          mask-image: linear-gradient(90deg, #000 0%, #000 14%, transparent 50%); }
+.ll-soft { position: absolute; inset: 0; filter: blur(12.5px); background-repeat: no-repeat;
   background-image: linear-gradient(rgba(0,0,0,.08), rgba(0,0,0,.08)), var(--key);
   background-size: cover, cover; background-position: 50% 50%, var(--focal, 50% 50%);
-  -webkit-mask-image: linear-gradient(12deg, #000 0%, #000 6%, transparent 54%),
-                      linear-gradient(90deg, #000 0%, #000 14%, transparent 50%);
-          mask-image: linear-gradient(12deg, #000 0%, #000 6%, transparent 54%),
-                      linear-gradient(90deg, #000 0%, #000 14%, transparent 50%);
-  -webkit-mask-composite: source-in; mask-composite: intersect; }
+  -webkit-mask-image: linear-gradient(12deg, #000 0%, #000 6%, transparent 54%);
+          mask-image: linear-gradient(12deg, #000 0%, #000 6%, transparent 54%); }
 
 /* The three gradient layers overhang the card by 24 px so the parallax can
    slide them without ever exposing an edge at the rounded corners. */
