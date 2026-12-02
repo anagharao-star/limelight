@@ -44,7 +44,9 @@ window.PROTOS = [
    from the full-resolution originals in Content/. Per title:
      hero  1920×1080 — full-bleed backdrop and the Limelight card
      tile   640×360  — selector tiles and rail cards
-     logo   800×192  — transparent title treatment
+     logo   800 wide — transparent title treatment, trimmed to its ink
+     clip   1280×~630 H.264 — the trailer the Limelight card autoplays,
+            cut from the supplied masters in Content/ and capped at 12 s
 
    bg   dominant tone, painted under the image so there is no flash on load.
    pos  background-position for the hero.
@@ -66,7 +68,7 @@ window.SHOWS = {
     eyebrow: 'New season',
     meta: ['Medical drama', 'Season 3'], rating: 'TV-14',
     synopsis: 'A chief of medicine loses eight years of memory after a crash, and has to rebuild a life she cannot remember choosing.',
-    img: { hero: 'assets/content/doc/hero.jpg', tile: 'assets/content/doc/tile.jpg', logo: 'assets/content/doc/logo.png' },
+    img: { hero: 'assets/content/doc/hero.jpg', tile: 'assets/content/doc/tile.jpg', logo: 'assets/content/doc/logo.png', clip: 'assets/content/doc/clip.mp4' },
     bg: '#2b2724', pos: '50% 50%',
     card: {
       quip: ['Eight years are missing.', 'The instinct is not.'],
@@ -85,7 +87,7 @@ window.SHOWS = {
     eyebrow: 'New season',
     meta: ['Anthology', 'Season 2'], rating: 'TV-14',
     synopsis: 'Every hour opens in the defendant’s chair. The crime, and whether they did it, comes out as the trial does.',
-    img: { hero: 'assets/content/accused/hero.jpg', tile: 'assets/content/accused/tile.jpg', logo: 'assets/content/accused/logo.png' },
+    img: { hero: 'assets/content/accused/hero.jpg', tile: 'assets/content/accused/tile.jpg', logo: 'assets/content/accused/logo.png', clip: 'assets/content/accused/clip.mp4' },
     bg: '#1b1008', pos: '63% 50%',
     card: {
       quip: ['Every hour opens', 'in the defendant’s chair.'],
@@ -101,7 +103,7 @@ window.SHOWS = {
     eyebrow: 'Streaming now',
     meta: ['Mystery', 'Season 1'], rating: 'TV-14',
     synopsis: 'A detective trades the city for a quiet harbour town, and finds the quiet is doing a lot of work.',
-    img: { hero: 'assets/content/murder-small-town/hero.jpg', tile: 'assets/content/murder-small-town/tile.jpg', logo: 'assets/content/murder-small-town/logo.png' },
+    img: { hero: 'assets/content/murder-small-town/hero.jpg', tile: 'assets/content/murder-small-town/tile.jpg', logo: 'assets/content/murder-small-town/logo.png', clip: 'assets/content/murder-small-town/clip.mp4' },
     bg: '#2b3f45', pos: '62% 50%',
     card: {
       quip: ['Everyone knows everyone.', 'That’s the problem.'],
@@ -117,7 +119,7 @@ window.SHOWS = {
     eyebrow: 'New season',
     meta: ['Comedy drama', 'Season 2'], rating: 'TV-PG',
     synopsis: 'A big-city doctor restarts his practice in a harbour town where everyone already knows his name, and his business.',
-    img: { hero: 'assets/content/best-medicine/hero.jpg', tile: 'assets/content/best-medicine/tile.jpg', logo: 'assets/content/best-medicine/logo.png' },
+    img: { hero: 'assets/content/best-medicine/hero.jpg', tile: 'assets/content/best-medicine/tile.jpg', logo: 'assets/content/best-medicine/logo.png', clip: 'assets/content/best-medicine/clip.mp4' },
     bg: '#4d7d9c', pos: '64% 50%',
     card: {
       quip: ['A big-city doctor.', 'A town with opinions.'],
@@ -133,7 +135,7 @@ window.SHOWS = {
     eyebrow: 'Coming soon',
     meta: ['Drama', 'Season 1'], rating: 'TV-14',
     synopsis: 'The lifeguards of Los Angeles County are back on the sand, and the water is the least of their problems.',
-    img: { hero: 'assets/content/baywatch/hero.jpg', tile: 'assets/content/baywatch/tile.jpg', logo: 'assets/content/baywatch/logo.png' },
+    img: { hero: 'assets/content/baywatch/hero.jpg', tile: 'assets/content/baywatch/tile.jpg', logo: 'assets/content/baywatch/logo.png', clip: 'assets/content/baywatch/clip.mp4' },
     bg: '#b8241b', pos: '66% 50%',
     card: {
       quip: ['The sand is the easy part.'],

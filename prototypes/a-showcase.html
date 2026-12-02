@@ -49,6 +49,9 @@
     <li>The depth is the difference in distance: bleed 4 px, art 8, soft 11, tint 13, shade 15, scrim 17, quip 23, lockup 29 — furthest back moves least, nearest the viewer moves most, all the same way. One transition drives all of it, <code>transform 600 ms cubic-bezier(.22, 1, .36, 1)</code>, and there is no other transition on transform anywhere in the card. translateX only: no Y, no scale, no rotation, no opacity.</li>
     <li>tv.css plays a 10 px <b>bump</b> when a D-pad move has nowhere to go — ◀ on the first button, ▶ on the last. That is a keyframe with an overshooting middle step firing on the CTA itself, and it is off in this prototype. B and C keep it.</li>
     <li><b>Sweeping</b> a thumb across the remote's touch surface drags the same offset around directly, so it runs the same single transition; the pointer stands in for that here. Only a focused card answers to any of it, and it is centred at rest. Off under reduced motion.</li>
+    <li><b>Autoplay.</b> Rest on the card for two seconds and the trailer takes over in one move: the clip crossfades up over the key art, the quip and the shade behind it clear off so the picture is unobstructed, and the meta collapses. The buttons are the fixed point — the block is laid out off them, so they do not move at all and it is the lockup that glides down into the space the meta leaves, until it is sitting just above them. Neither of them ever fades. Move off the card and the whole thing runs backwards on the same ease. Nothing here touches the parallax. Two seconds is a dwell, not a delay: pass straight through and the clip never starts, and it only begins downloading when the card takes focus.</li>
+    <li>The soft wedge fades out with the shade, because it is a blurred copy of the key art — left up over a different picture it reads as a ghost of the old one. The tint and the scrim stay: they are colour rather than image, and they are what hold the lockup and the buttons legible over whatever the clip is doing.</li>
+    <li>Under reduced motion the crossfades stay and the movement does not — the meta fades in place instead of collapsing, so nothing below it travels.</li>
     <li>The card fades and rises 24 px over 400 ms on entry; the text follows 100 ms behind it.</li>
     <li>Flip through the five shows with <b>Title ‹ ›</b> in the review bar, next to the prototype name, or with <kbd>1</kbd>–<kbd>5</kbd>. That is review chrome, outside the canvas — the unit on screen stays one card.</li>
   </ul>
@@ -57,7 +60,7 @@
   <ul>
     <li>Card x160 y170, 1621 × 804, radius 35.</li>
     <li>Quip x244 y233, 44 px Light, 1.18 line height, two lines maximum.</li>
-    <li>Lockup block anchored at y591, 588 wide. Logo box 380 × 126, 32 px to the details.</li>
+    <li>Lockup block 588 wide, anchored off the button row so the buttons never move; at rest that puts the logo box at y591. Logo box 380 × 126, bottom-aligned, every treatment scaled to the same optical area inside it.</li>
     <li>Meta 18 px; tagline 20 px / 24.5 bold uppercase in the show accent.</li>
     <li>Buttons 60 px tall, 32 px side padding, radius 12, 32 px icons, 13 px apart.</li>
   </ul>

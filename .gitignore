@@ -1,2 +1,6 @@
 .DS_Store
 .claude/
+
+# Trailer masters. Huge (one is 170 MB, over GitHub's file limit) and only
+# ever an input: assets/content/*/clip.mp4 is what the site actually serves.
+Content/**/*.mov

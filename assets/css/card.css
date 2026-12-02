@@ -79,6 +79,12 @@
 .ll-art { position: absolute; top: 0; bottom: 0; left: -16px; right: -16px; background-color: var(--seed, #0b0b0d);
   background-image: var(--key); background-size: cover; background-position: var(--focal, 50% 50%); }
 
+/* 7b — the trailer. Same box and the same overhang as the key art, because it
+   replaces it: when autoplay is running it crossfades in on top and takes the
+   art's place in the parallax ramp, so nothing about the movement changes. */
+.ll-video { position: absolute; top: 0; bottom: 0; left: -16px; right: -16px;
+  width: calc(100% + 32px); height: 100%; object-fit: cover; opacity: 0; }
+
 /* ============ ON TOP OF THE CARD (clipped to radius 35) ============ */
 
 /* 8 — soft blur behind the text. A gentle settling, not fog.
@@ -138,10 +144,35 @@
    between shows, however tall the logo art happens to be. The rhythm below it
    is loose on purpose: at ten feet a tight stack reads as one grey mass, and
    the gaps are what let the eye step down it. */
-.ll-block { position: absolute; left: 84px; top: 421px; width: 588px; display: flex; flex-direction: column; align-items: flex-start; gap: 38px; }
-.ll-logo { width: 380px; height: 126px; object-fit: contain; object-position: left bottom; }
+/* Anchored from the bottom, not the top: the buttons are the fixed thing on
+   this card and the stack grows upward off them. So the row of buttons sits
+   at the same y whatever the block above it is doing, and when the meta
+   collapses for autoplay it is the lockup that travels — down, into the space
+   the meta leaves, until it is sitting just above the buttons. It glides on
+   the meta's own 650 ms ease, because the movement is the collapse: the
+   lockup is laid out off the bottom, so there is no second transform and
+   nothing to overshoot. Page y591 at rest, which is 66 px off the card floor
+   once the block is 317 px tall. */
+.ll-block { position: absolute; left: 84px; bottom: 66px; width: 588px; display: flex; flex-direction: column; align-items: flex-start; gap: 38px; }
 
-.ll-lower { display: flex; flex-direction: column; align-items: flex-start; gap: 30px; }
+/* The logo safe area. Fixed at 380 × 126 so the lockup's baseline and
+   everything under it land in the same place whatever the treatment is, and
+   bottom-aligned so that baseline is the box floor.
+
+   Nothing is ever cropped: card.js scales each logo inside this box to a
+   constant optical area and clamps it to the box, so a one-line wordmark and
+   a two-line stacked one read at the same weight. Fitting them to the box
+   instead — which is what object-fit: contain does — runs every wide logo to
+   the full 380 and caps every tall one at 126, so Baywatch ended up hard
+   against the right edge while Best Medicine towered over it. */
+.ll-logobox { width: 380px; height: 126px; display: flex; align-items: flex-end; }
+.ll-logo { display: block; max-width: 380px; max-height: 126px; }
+
+/* The 30 px above the buttons rides on .ll-meta rather than on this gap, so
+   that when the meta collapses for autoplay the space goes with it and the
+   buttons travel the whole distance. */
+.ll-lower { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.ll-meta { overflow: hidden; margin-bottom: 30px; }
 .ll-details { display: flex; flex-direction: column; align-items: flex-start; gap: 17px; }
 
 .ll-metarow { display: flex; align-items: center; gap: 19px; font-size: 18px; font-weight: 500; color: #fff; }
@@ -177,13 +208,23 @@
 
    One number drives all of it: --px, -1..1, horizontal only. The card element
    itself never transforms — it holds the geometry and nothing else. */
-.ll { --px: 0; }
+.ll { --px: 0; --ease: cubic-bezier(.22, 1, .36, 1); }
 
 /* ONE transition per layer, on transform, and nowhere else in this file.
    600 ms on an ease-out with no control point outside 0..1, so the travel
-   decelerates into rest and stops dead. Nothing can overshoot it. */
-.ll-bleed, .ll-art, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block {
-  transition: transform 600ms cubic-bezier(.22, 1, .36, 1); }
+   decelerates into rest and stops dead. Nothing can overshoot it.
+
+   The layers autoplay also fades carry their opacity on the same declaration
+   rather than in a second rule, so there is still exactly one transition per
+   element and the transform half of it is untouched. */
+.ll-bleed, .ll-tint, .ll-scrim, .ll-block {
+  transition: transform 600ms var(--ease); }
+.ll-art, .ll-video {
+  transition: transform 600ms var(--ease), opacity 600ms var(--ease); }
+.ll-soft, .ll-shade {
+  transition: transform 600ms var(--ease), opacity 500ms var(--ease); }
+.ll-quip {
+  transition: transform 600ms var(--ease), opacity 400ms var(--ease); }
 
 /* The depth ramp: furthest back moves least, nearest the viewer moves most,
    all the same way. translateX only — no Y, no scale, no rotation.
@@ -192,6 +233,7 @@
    so each can take its own distance. */
 .ll-bleed { transform: translateX(calc(var(--px) * 4px)); }
 .ll-art   { transform: translateX(calc(var(--px) * 8px)); }
+.ll-video { transform: translateX(calc(var(--px) * 8px)); }
 .ll-soft  { transform: translateX(calc(var(--px) * 11px)); }
 .ll-tint  { transform: translateX(calc(var(--px) * 13px)); }
 .ll-shade { transform: translateX(calc(var(--px) * 15px)); }
@@ -200,8 +242,37 @@
 .ll-block { transform: translateX(calc(var(--px) * 29px)); }
 
 @media (prefers-reduced-motion: reduce) {
-  .ll-bleed, .ll-art, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block {
-    transform: none; transition: none; }
+  .ll-bleed, .ll-art, .ll-video, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block {
+    transform: none; }
+}
+
+/* ================= Autoplay =================
+   Rest for two seconds on the card and the trailer takes the art's place.
+   One continuous move: the clip crossfades up, the quip and the shade behind
+   it clear off so the picture is unobstructed, and the meta collapses so the
+   buttons rise into the room it leaves. The lockup and the buttons never fade
+   — they only travel. Moving off the card runs the whole thing backwards.
+
+   The soft wedge goes with the shade because it is a blurred copy of the key
+   art: left up over a different picture it reads as a ghost of the old one.
+   The tint and the scrim stay, since they are what hold the lockup and the
+   buttons legible, and they are colour rather than image.
+
+   The collapse is the only thing here that is not pure opacity, and its
+   height is measured by card.js — CSS cannot transition to or from auto. */
+.ll-meta { transition: height 650ms var(--ease), margin-bottom 650ms var(--ease), opacity 400ms var(--ease); }
+
+.ll.playing .ll-video { opacity: 1; }
+.ll.playing .ll-quip,
+.ll.playing .ll-shade,
+.ll.playing .ll-soft,
+.ll.playing .ll-meta { opacity: 0; }
+
+/* Reduced motion: the crossfades stay, the movement does not. The meta fades
+   out in place rather than collapsing, so nothing below it travels. */
+@media (prefers-reduced-motion: reduce) {
+  .ll-meta { transition: opacity 400ms linear; }
+  .ll.playing .ll-meta { height: auto !important; margin-bottom: 30px !important; }
 }
 
 /* ---- Shared chrome, overridden for this prototype only ----
