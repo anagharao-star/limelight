@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limelight · FOX One design review</title>
+<style>
+  :root { --bg: #0d0d0e; --panel: #151517; --line: #26262a; --fg: #f4f4f5; --fg2: #a9a9b0; --fg3: #75757d;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); color: var(--fg); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+  body { max-width: 1240px; margin: 0 auto; padding: 56px 32px 96px; line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+
+  header { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 56px; align-items: end; padding-bottom: 48px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: clamp(40px, 6vw, 68px); line-height: 1; font-weight: 700; letter-spacing: -.035em; }
+  .lede { margin-top: 20px; max-width: 56ch; font-size: 19px; color: var(--fg2); }
+  .lede b { color: var(--fg); font-weight: 600; }
+
+  .comp { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #121212; aspect-ratio: 16 / 9; }
+  .comp img { display: block; width: 100%; height: 100%; }
+  .comp .zone { position: absolute; left: 0; right: 0; top: 9%; bottom: 7.5%; border: 1.5px dashed #fff; background: rgba(255,255,255,.07); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-align: center; }
+  .comp-cap { margin-top: 10px; font-size: 13px; color: var(--fg3); }
+
+  .row { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr); gap: 48px; align-items: center; padding: 48px 0; border-bottom: 1px solid var(--line); }
+  .row:nth-of-type(even) .thumb { order: 2; }
+  .thumb { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #121212; box-shadow: 0 0 0 1px var(--line), 0 30px 80px rgba(0,0,0,.5); transition: box-shadow .2s, transform .25s cubic-bezier(.22,.68,.18,1); }
+  .thumb:hover, .thumb:focus-visible { box-shadow: 0 0 0 3px #fff, 0 30px 80px rgba(0,0,0,.6); transform: translateY(-3px); outline: none; }
+  .thumb iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .thumb .open { position: absolute; right: 14px; bottom: 14px; padding: 8px 14px; border-radius: 8px; background: #fff; color: #111; font-size: 14px; font-weight: 600; opacity: 0; transition: opacity .15s; }
+  .thumb:hover .open, .thumb:focus-visible .open { opacity: 1; }
+  .tag { font-size: 14px; font-weight: 600; color: var(--fg3); }
+  h2 { margin: 6px 0 14px; font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -.025em; }
+  .row p { color: var(--fg2); font-size: 17px; max-width: 46ch; }
+  dl { margin-top: 22px; display: grid; grid-template-columns: 92px 1fr; gap: 10px 16px; font-size: 14px; }
+  dt { color: var(--fg3); }
+  dd { color: var(--fg); }
+  .go { display: inline-flex; align-items: center; margin-top: 26px; height: 44px; padding: 0 20px; border-radius: 10px; background: #fff; color: #111; font-size: 15px; font-weight: 600; }
+  .go:hover { background: #dcdce0; }
+
+  .how { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; padding-top: 48px; }
+  .how h3 { font-size: 20px; letter-spacing: -.01em; margin-bottom: 14px; }
+  .how ul { list-style: none; display: grid; gap: 10px; font-size: 15px; color: var(--fg2); }
+  .how li { display: flex; gap: 14px; align-items: baseline; }
+  .how li span:first-child { flex: none; min-width: 124px; }
+  kbd { display: inline-block; min-width: 26px; padding: 2px 8px; border-radius: 6px; background: #212125; border: 1px solid #34343a; border-bottom-width: 2px; color: #fff; font: 600 12px var(--font); text-align: center; }
+  .how p { font-size: 15px; color: var(--fg2); margin-bottom: 10px; max-width: 60ch; }
+
+  @media (max-width: 900px) {
+    header, .row, .how { grid-template-columns: 1fr; gap: 28px; }
+    .row:nth-of-type(even) .thumb { order: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Limelight</h1>
+    <p class="lede">Design review for the new Home-screen unit on <b>FOX One for TV</b>. Three directions for the space between the nav and <b>My Watchlist</b>, built at 1920 × 1080 and driven by the remote, not the mouse.</p>
+  </div>
+  <div>
+    <div class="comp"><img src="assets/img/reference-comp.png" alt="Home screen comp with the blank Limelight area outlined"><div class="zone">Limelight unit</div></div>
+    <p class="comp-cap">The unit fills the open area in the supplied comp.</p>
+  </div>
+</header>
+
+<main id="list"></main>
+
+<section class="how">
+  <div>
+    <h3>Reviewing with a keyboard</h3>
+    <ul>
+      <li><span><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd></span><span>D-pad</span></li>
+      <li><span><kbd>Enter</kbd></span><span>OK / select</span></li>
+      <li><span><kbd>Esc</kbd> <kbd>⌫</kbd></span><span>Back</span></li>
+      <li><span><kbd>F</kbd></span><span>Focus map: shows where each key goes from the focused item</span></li>
+      <li><span><kbd>S</kbd></span><span>Title-safe area (5% overscan)</span></li>
+      <li><span><kbd>C</kbd></span><span>Overlay the original comp</span></li>
+      <li><span><kbd>N</kbd></span><span>Design notes and routing spec</span></li>
+    </ul>
+  </div>
+  <div>
+    <h3>Notes on this build</h3>
+    <p>Art, titles and copy are placeholders. Backgrounds are generated gradients, not key art, and the type treatments stand in for real title lockups.</p>
+    <p>The nav, logo and My Watchlist rows are rebuilt from the comp. Each page scales its 1920 × 1080 canvas to fit the window; the bar at the bottom is review chrome and is not part of the design.</p>
+    <p>Nothing here plays video. Selecting an item shows what would happen.</p>
+  </div>
+</section>
+
+<script src="assets/js/data.js"></script>
+<script>
+  document.getElementById('list').innerHTML = PROTOS.map((p, i) => `
+    <article class="row">
+      <a class="thumb" href="prototypes/${p.file}" aria-label="Open ${p.name}">
+        <iframe src="prototypes/${p.file}?embed=1" title="${p.name} preview" tabindex="-1" loading="${i ? 'lazy' : 'eager'}"></iframe>
+        <span class="open">Open prototype</span>
+      </a>
+      <div>
+        <div class="tag">${p.pattern}</div>
+        <h2>${p.name.replace(/^[A-Z] · /, '')}</h2>
+        <p>${p.blurb}</p>
+        <dl>
+          <dt>Focus path</dt><dd>${p.path}</dd>
+          <dt>Strength</dt><dd>${p.strengths}</dd>
+          <dt>Risk</dt><dd>${p.risks}</dd>
+        </dl>
+        <a class="go" href="prototypes/${p.file}">Open ${p.name.split(' · ')[0]}</a>
+      </div>
+    </article>`).join('');
+
+  const fit = () => document.querySelectorAll('.thumb').forEach(t => { t.firstElementChild.style.transform = `scale(${t.clientWidth / 1920})`; });
+  fit(); addEventListener('resize', fit);
+  if (window.ResizeObserver) document.querySelectorAll('.thumb').forEach(t => new ResizeObserver(fit).observe(t));
+</script>
+</body>
+</html>

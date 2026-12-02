@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limelight C · Live Now · FOX One prototype</title>
+<link rel="stylesheet" href="../assets/css/tv.css">
+<style>
+  /* ===== Prototype C: Live Now — live-first split layout ===== */
+  .live-main { position: absolute; left: 160px; top: 168px; width: 960px; height: 540px; border-radius: 20px; overflow: hidden; transition: transform .25s var(--ease), box-shadow .25s; }
+  .live-main.focused { transform: scale(1.02); box-shadow: 0 0 0 5px #fff, 0 30px 80px rgba(0,0,0,.6); z-index: 3; }
+  /* Stadium: lights, grass stripes, soft floor glow */
+  .live-main .stadium { position: absolute; inset: 0; background:
+    radial-gradient(circle at 16% 13%, #fff 0 3px, rgba(255,255,255,.35) 5px, transparent 70px),
+    radial-gradient(circle at 84% 13%, #fff 0 3px, rgba(255,255,255,.35) 5px, transparent 70px),
+    linear-gradient(180deg, transparent 52%, rgba(20,90,50,.55) 100%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 70px, transparent 70px 140px); }
+  .live-main .shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.78) 0, rgba(0,0,0,0) 46%), linear-gradient(180deg, rgba(0,0,0,.35) 0, rgba(0,0,0,0) 28%); }
+  .live-badge { display: inline-flex; align-items: center; gap: 10px; height: 38px; padding: 0 16px 0 14px; border-radius: 10px; background: var(--live); color: #fff; font-size: 21px; font-weight: 800; letter-spacing: .01em; }
+  .live-badge i { width: 10px; height: 10px; border-radius: 50%; background: #fff; animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .live-main .tl { position: absolute; left: 28px; top: 26px; display: flex; align-items: center; gap: 16px; font-size: 22px; font-weight: 600; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+  .score { position: absolute; left: 28px; bottom: 56px; display: flex; align-items: stretch; height: 64px; border-radius: 14px; background: rgba(10,10,10,.72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); font-variant-numeric: tabular-nums; }
+  .score div { display: flex; align-items: center; gap: 14px; padding: 0 22px; font-size: 28px; font-weight: 700; }
+  .score div + div { border-left: 1px solid rgba(255,255,255,.14); }
+  .score .clock { font-size: 22px; font-weight: 600; color: var(--fg-2); }
+  .dvr { position: absolute; left: 28px; right: 28px; bottom: 26px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.28); }
+  .dvr b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: #fff; }
+  .dvr em { position: absolute; right: -2px; top: -5px; width: 4px; height: 16px; border-radius: 2px; background: var(--live); }
+
+  .info-col { position: absolute; left: 1160px; top: 168px; width: 600px; }
+  .info-col .kicker { display: flex; align-items: center; gap: 16px; height: 38px; margin-bottom: 26px; font-size: 22px; font-weight: 600; color: var(--fg-2); }
+  .info-col .title-art { font-size: 76px; font-weight: 800; letter-spacing: -.03em; line-height: .98; height: 150px; margin-bottom: 22px; }
+  .info-col .state { height: 36px; margin-bottom: 30px; font-size: 24px; font-weight: 500; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+  .col-btns { display: flex; flex-direction: column; gap: 16px; }
+  .col-btns .btn { width: 600px; justify-content: flex-start; padding: 0 30px; }
+
+  .more-label { position: absolute; left: 160px; top: 744px; font-size: 22px; font-weight: 600; color: var(--fg-2); }
+  .more { position: absolute; left: 160px; top: 790px; display: flex; gap: 30px; }
+  .mini { position: relative; width: 296px; height: 166px; border-radius: 14px; overflow: hidden; transition: transform .2s var(--ease), box-shadow .2s; }
+  .mini .art { border-radius: 14px; }
+  .mini .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 16px 12px; background: linear-gradient(0deg, rgba(0,0,0,.82), transparent); }
+  .mini .cap b { display: block; font-size: 22px; font-weight: 700; line-height: 26px; }
+  .mini .cap span { display: flex; align-items: center; gap: 8px; margin-top: 2px; font-size: 18px; font-weight: 500; color: var(--fg-2); }
+  .mini .cap i { width: 9px; height: 9px; border-radius: 50%; background: var(--live); }
+  .mini.focused { transform: scale(1.07); z-index: 3; box-shadow: 0 0 0 4px #fff, 0 22px 50px rgba(0,0,0,.55); }
+</style>
+</head>
+<body>
+<div class="viewport">
+  <div class="stage">
+    <div class="page">
+      <section class="limelight" data-section="hero" aria-label="Limelight">
+        <div class="fade-b"></div>
+
+        <div class="live-main" role="button" data-f="live-main" data-group="main" id="main">
+          <div class="art" id="main-art"></div>
+          <div class="stadium"></div>
+          <div class="shade"></div>
+          <div class="tl"><span class="live-badge"><i></i>Live</span></div>
+          <div class="score" id="score"></div>
+          <div class="dvr"><b id="dvr-fill"></b><em></em></div>
+        </div>
+
+        <div class="info-col">
+          <div class="kicker" id="kicker"></div>
+          <div class="title-art" id="title"></div>
+          <div class="state" id="state"></div>
+          <div class="col-btns">
+            <div class="btn primary" role="button" data-f="cta-watch" data-group="col"><span data-i="play"></span>Watch live</div>
+            <div class="btn" role="button" data-f="cta-start" data-group="col"><span data-i="restart"></span>Start from the beginning</div>
+            <div class="btn" role="button" data-f="cta-add" data-group="col"><span data-i="plus"></span><span id="add-label">Add to My Stuff</span></div>
+          </div>
+        </div>
+
+        <div class="more-label">Also on FOX One today</div>
+        <div class="more" id="more"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<template id="notes">
+  <h3>C · Live Now</h3>
+  <p>A live-first layout for game days. A large live tile carries the event; actions sit beside it; other live and upcoming events sit underneath. Shows 2D routing rather than a single row of buttons.</p>
+
+  <h3>D-pad routing</h3>
+  <table>
+    <tr><th>Nav tabs</th><td>▼ goes to the <b>live tile</b>.</td></tr>
+    <tr><th>Live tile</th><td>▶ goes to <b>Watch live</b>. ▲ goes to the Home tab. ▼ uses nearest-neighbour and lands on the tile under it. OK plays live.</td></tr>
+    <tr><th>Action column</th><td>▲ ▼ move between Watch live, Start from the beginning and Add to My Stuff. ◀ returns to the live tile. ▲ from Watch live goes to the Home tab. ▼ from the last action drops to the nearest tile below.</td></tr>
+    <tr><th>Also on FOX One</th><td>◀ ▶ along the row. ▲ goes to the nearest item above. ▼ goes to the first My Watchlist item.</td></tr>
+    <tr><th>Back</th><td>Rails → live tile → Home tab → exit prompt.</td></tr>
+  </table>
+
+  <h3>Behaviour</h3>
+  <ul>
+    <li>The live tile is a real focus target, so OK on the picture itself plays the game: the biggest target is the most common action.</li>
+    <li>Start from the beginning is only shown when the game has a DVR window. If it does not, the column becomes two actions and routing closes up.</li>
+    <li>Score and clock are baked into the tile. They need a live feed; the fallback is the editorial state in A or B.</li>
+  </ul>
+
+  <h3>Spec</h3>
+  <ul>
+    <li>Live tile 960 × 540 (16:9) at x160 y168. Action column x1160, 600 wide, 72 px buttons, 16 px gaps.</li>
+    <li>Also-on tiles 296 × 166, 30 px gap.</li>
+  </ul>
+
+  <h3>Questions for review</h3>
+  <ul>
+    <li>Should the live tile play muted video on focus after a short delay?</li>
+    <li>What does the unit show when nothing is live? Fall back to A or B?</li>
+  </ul>
+</template>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/tv.js"></script>
+<script>
+(() => {
+  const L = LIVE.main;
+  document.querySelectorAll('[data-i]').forEach(n => { n.outerHTML = TV.icon(n.dataset.i); });
+  document.getElementById('main-art').setAttribute('style', TV.artVars(L.art));
+  document.getElementById('kicker').textContent = `${L.league}, ${L.slot}`;
+  document.getElementById('title').textContent = L.title;
+  document.getElementById('state').textContent = `${L.away.code} ${L.away.score}, ${L.home.code} ${L.home.score} · ${L.clock}`;
+  document.getElementById('score').innerHTML = `<div>${L.away.code}<span>${L.away.score}</span></div><div>${L.home.code}<span>${L.home.score}</span></div><div class="clock">${L.clock}</div>`;
+  document.getElementById('dvr-fill').style.width = (L.progress * 100) + '%';
+  document.getElementById('more').innerHTML = LIVE.more.map((m, i) => {
+    const live = !/^Starts|^Replay/.test(m.note);
+    return `<div class="mini" role="button" data-f="mini-${i}" data-group="more" data-label="${m.title}" data-sub="Opens the event · not prototyped"><div class="art" style="${TV.artVars(m.art)}"></div><div class="cap"><b>${m.title}</b><span>${live ? '<i></i>' : ''}${m.note}</span></div></div>`;
+  }).join('');
+
+  const addBtn = document.querySelector('[data-f="cta-add"]'), addLabel = document.getElementById('add-label');
+  let added = false;
+
+  TV.init({
+    start: 'live-main',
+    primary: 'live-main',
+    routes: {
+      'live-main': { up: 'nav-home', right: 'cta-watch' },
+      '@col':      { left: 'live-main' },
+      'cta-watch': { up: 'nav-home' },
+      '@more':     { down: 's0-0' }
+    },
+    onSelect(el) {
+      const f = el.dataset.f;
+      if (f === 'live-main' || f === 'cta-watch') { TV.toast('Playing live · ' + L.title, 'Opens the player at the live edge · not prototyped'); return true; }
+      if (f === 'cta-start') { TV.toast('Starting from the beginning', L.title + ' · not prototyped'); return true; }
+      if (f === 'cta-add') {
+        added = !added; addLabel.textContent = added ? 'In My Stuff' : 'Add to My Stuff';
+        addBtn.firstElementChild.outerHTML = TV.icon(added ? 'check' : 'plus');
+        TV.toast(added ? 'Added to My Stuff' : 'Removed from My Stuff', L.title); return true;
+      }
+      return false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

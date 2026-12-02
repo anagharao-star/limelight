@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limelight B · Spotlight Rail · FOX One prototype</title>
+<link rel="stylesheet" href="../assets/css/tv.css">
+<style>
+  /* ===== Prototype B: Spotlight Rail — hero + selector tiles ===== */
+  .hero-art { position: absolute; left: 480px; right: 0; top: 0; height: 800px; isolation: isolate; }
+  .hero-art .layer { position: absolute; inset: 0; opacity: 0; transition: opacity 0s linear .6s; }
+  .hero-art .layer.on { opacity: 1; z-index: 1; transition: opacity .6s var(--ease); }
+  .hero-art::after { content: ""; position: absolute; inset: 0; z-index: 2; background:
+    linear-gradient(90deg, var(--bg) 0%, rgba(18,18,18,.9) 14%, rgba(18,18,18,.35) 52%, rgba(18,18,18,0) 100%),
+    linear-gradient(180deg, rgba(18,18,18,.5) 0, rgba(18,18,18,0) 22%, rgba(18,18,18,0) 70%, var(--bg) 100%); }
+
+  .copy { position: absolute; left: 160px; top: 196px; width: 780px; isolation: isolate; }
+  .copy > div { position: relative; }
+  .copy .layer { position: absolute; left: 0; top: 0; width: 100%; opacity: 0; translate: 0 10px; transition: opacity .14s linear, translate .3s var(--ease); }
+  .copy .layer.on { opacity: 1; translate: 0 0; transition: opacity .3s var(--ease) .12s, translate .45s var(--ease) .12s; }
+  .copy .eyebrow-row { height: 38px; margin-bottom: 20px; }
+  .copy .title-row { height: 190px; margin-bottom: 20px; }
+  .copy .title-row .layer { height: 190px; display: flex; align-items: flex-end; }
+  .copy .meta-row { height: 36px; margin-bottom: 20px; }
+  .copy .meta-row .layer { display: flex; align-items: center; gap: 22px; height: 36px; font-size: 24px; font-weight: 500; color: var(--fg-2); }
+  .copy .syn-row { height: 78px; }
+  .copy .synopsis { -webkit-line-clamp: 2; width: 700px; }
+  .ctas { position: absolute; left: 160px; top: 650px; display: flex; gap: 20px; }
+
+  /* Selector tiles: 6 × 244 px with 24 px gaps = 160 → 1744 px */
+  .tiles-label { position: absolute; left: 160px; top: 784px; font-size: 22px; font-weight: 600; color: var(--fg-2); }
+  .tiles { position: absolute; left: 160px; top: 826px; display: flex; gap: 24px; }
+  .tile { position: relative; width: 244px; height: 137px; border-radius: 12px; overflow: hidden; transition: transform .2s var(--ease), box-shadow .2s, opacity .2s; opacity: .78; }
+  .tile .art { border-radius: 12px; }
+  .tile .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 9px; font-size: 17px; font-weight: 600; line-height: 20px; background: linear-gradient(0deg, rgba(0,0,0,.72), transparent); }
+  .tile.current { opacity: 1; }
+  .tile.current::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 4px; border-radius: 2px 2px 0 0; background: #fff; }
+  .tile.focused { transform: scale(1.08); opacity: 1; z-index: 3; box-shadow: 0 0 0 4px #fff, 0 22px 50px rgba(0,0,0,.55); }
+</style>
+</head>
+<body>
+<div class="viewport">
+  <div class="stage">
+    <div class="page">
+      <section class="limelight" data-section="hero" aria-label="Limelight">
+        <div class="hero-art" id="art"></div>
+        <div class="fade-b"></div>
+        <div class="copy">
+          <div class="eyebrow-row" id="r-eyebrow"></div>
+          <div class="title-row" id="r-title"></div>
+          <div class="meta-row" id="r-meta"></div>
+          <div class="syn-row" id="r-syn"></div>
+        </div>
+        <div class="ctas">
+          <div class="btn primary" role="button" data-f="cta-play" data-group="cta"><span data-i="play"></span>Watch now</div>
+          <div class="btn" role="button" data-f="cta-add" data-group="cta"><span data-i="plus"></span><span id="add-label">My Stuff</span></div>
+          <div class="btn" role="button" data-f="cta-info" data-group="cta"><span data-i="info"></span>More info</div>
+        </div>
+        <div class="tiles-label">Spotlight</div>
+        <div class="tiles" id="tiles"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<template id="notes">
+  <h3>B · Spotlight Rail</h3>
+  <p>A hero that follows focus. Six tiles sit under the hero; moving across them previews each title straight away, with no autoplay and no timers.</p>
+
+  <h3>D-pad routing</h3>
+  <table>
+    <tr><th>Nav tabs</th><td>▼ goes to <b>Watch now</b>.</td></tr>
+    <tr><th>Watch now · My Stuff · More info</th><td>◀ ▶ along the row. ▲ Home tab. ▼ goes to the tile of the title being shown.</td></tr>
+    <tr><th>Tiles</th><td>◀ ▶ move and <b>preview</b> the title in the hero (debounced 140 ms). ▲ goes to Watch now. ▼ goes to the first My Watchlist item. OK opens the title page.</td></tr>
+    <tr><th>My Watchlist</th><td>▲ returns to Watch now.</td></tr>
+    <tr><th>Back</th><td>Rails → Watch now → Home tab → exit prompt.</td></tr>
+  </table>
+
+  <h3>Behaviour</h3>
+  <ul>
+    <li>Focus previews; OK commits. Holding ▶ sweeps all six tiles without flicker because the hero swap waits for focus to settle.</li>
+    <li>The tile for the title shown in the hero keeps a white underline, so you can tell “focused” from “current” after moving up to the buttons.</li>
+    <li>Art is right-aligned and fades into the left copy column, which leaves a stable text area regardless of the artwork.</li>
+  </ul>
+
+  <h3>Spec</h3>
+  <ul>
+    <li>Tiles 244 × 137 (16:9), 24 px gap, 160 → 1744 px. Focus ring 4 px white, ×1.08.</li>
+    <li>Hero art 1440 × 800, anchored right.</li>
+  </ul>
+
+  <h3>Questions for review</h3>
+  <ul>
+    <li>Six tiles or five? Six is the most that clears the title-safe area.</li>
+    <li>Should tiles show a small “new” or “live” badge?</li>
+  </ul>
+</template>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/tv.js"></script>
+<script>
+(() => {
+  const ORDER = ['mok', 'ex', 'nine', 'hk', 'tms', 'fg'];
+  document.querySelectorAll('[data-i]').forEach(n => { n.outerHTML = TV.icon(n.dataset.i); });
+  const layers = (id, html) => document.getElementById(id).innerHTML = ORDER.map((k, i) => `<div class="layer${i === 0 ? ' on' : ''}">${html(SHOWS[k])}</div>`).join('');
+
+  document.getElementById('art').innerHTML = ORDER.map((k, i) => `<div class="layer${i === 0 ? ' on' : ''}"><div class="art" style="${TV.artVars(SHOWS[k].art)}"></div></div>`).join('');
+  layers('r-eyebrow', s => `<div class="eyebrow">${s.eyebrow}</div>`);
+  layers('r-title', s => `<div class="title-art ${s.treat}">${s.title}</div>`);
+  layers('r-meta', s => `<span class="rating">${s.rating}</span>${s.meta.map(m => `<span>${m}</span>`).join('')}`);
+  layers('r-syn', s => `<p class="synopsis">${s.synopsis}</p>`);
+  document.getElementById('tiles').innerHTML = ORDER.map((k, i) =>
+    `<div class="tile${i === 0 ? ' current' : ''}" role="button" data-f="tile-${i}" data-group="tiles"><div class="art" style="${TV.artVars(SHOWS[k].art)}"></div><span class="cap">${SHOWS[k].title}</span></div>`).join('');
+
+  const groups = ['art', 'r-eyebrow', 'r-title', 'r-meta', 'r-syn'].map(id => [...document.getElementById(id).children]);
+  const tiles = [...document.querySelectorAll('.tile')];
+  const addBtn = document.querySelector('[data-f="cta-add"]'), addLabel = document.getElementById('add-label');
+  const added = new Set();
+  let idx = 0, previewT;
+
+  function show(i) {
+    idx = i;
+    groups.forEach(g => g.forEach((l, n) => l.classList.toggle('on', n === i)));
+    tiles.forEach((t, n) => t.classList.toggle('current', n === i));
+    const on = added.has(ORDER[i]);
+    addLabel.textContent = on ? 'In My Stuff' : 'My Stuff';
+    addBtn.firstElementChild.outerHTML = TV.icon(on ? 'check' : 'plus');
+  }
+
+  TV.init({
+    start: 'cta-play',
+    primary: 'cta-play',
+    routes: {
+      '@cta':   { up: 'nav-home', down: () => 'tile-' + idx },
+      '@tiles': { up: 'cta-play', down: 's0-0' }
+    },
+    onFocus(el) {
+      if (el.dataset.group === 'tiles') {
+        clearTimeout(previewT);
+        const n = +el.dataset.f.split('-')[1];
+        previewT = setTimeout(() => show(n), 140);   // wait for focus to settle before swapping the hero
+      }
+    },
+    onSelect(el) {
+      const f = el.dataset.f, show_ = SHOWS[ORDER[idx]];
+      if (f === 'cta-play') { TV.toast('Playing ' + show_.title, 'Opens the player · not prototyped'); return true; }
+      if (f === 'cta-add') {
+        const k = ORDER[idx]; added.has(k) ? added.delete(k) : added.add(k); show(idx);
+        TV.toast(added.has(k) ? 'Added to My Stuff' : 'Removed from My Stuff', show_.title); return true;
+      }
+      if (f === 'cta-info' || f.startsWith('tile-')) { TV.toast(show_.title, 'Opens the title page · not prototyped'); return true; }
+      return false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

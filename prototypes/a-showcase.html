@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limelight A · Showcase · FOX One prototype</title>
+<link rel="stylesheet" href="../assets/css/tv.css">
+<style>
+  /* ===== Prototype A: Showcase — full-bleed carousel ===== */
+  #slides { position: absolute; inset: 0; isolation: isolate; }
+  .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 0s linear .8s; }
+  .slide.on { opacity: 1; z-index: 1; transition: opacity .8s var(--ease); }
+  .scrim { position: absolute; inset: 0; pointer-events: none; background:
+    linear-gradient(90deg, rgba(18,18,18,.95) 0%, rgba(18,18,18,.72) 30%, rgba(18,18,18,.2) 58%, rgba(18,18,18,0) 76%),
+    linear-gradient(180deg, rgba(18,18,18,.5) 0, rgba(18,18,18,0) 20%); }
+
+  /* Fixed rhythm: every title shares the same y-positions, so focus never jumps between slides. */
+  .info { position: absolute; left: 160px; top: 318px; width: 880px; display: flex; flex-direction: column; align-items: flex-start; }
+  .info .eyebrow { margin-bottom: 22px; }
+  .info .title-wrap { height: 200px; margin-bottom: 22px; display: flex; align-items: flex-end; }
+  .info .meta { margin-bottom: 20px; }
+  .info .synopsis { width: 760px; height: 117px; }
+  .info > * { opacity: 0; translate: 0 14px; transition: opacity .5s var(--ease), translate .6s var(--ease); }
+  .slide.on .info > * { opacity: 1; translate: 0 0; }
+  .slide.on .info > :nth-child(2) { transition-delay: .06s; }
+  .slide.on .info > :nth-child(3) { transition-delay: .12s; }
+  .slide.on .info > :nth-child(4) { transition-delay: .18s; }
+
+  .ctas { position: absolute; left: 160px; top: 806px; display: flex; gap: 20px; }
+
+  .pips { position: absolute; left: 160px; top: 926px; display: flex; align-items: center; gap: 12px; height: 28px; }
+  .pip { position: relative; width: 64px; height: 28px; transition: width .4s var(--ease); }
+  .pip.active { width: 140px; }
+  .pip::before, .pip i { content: ""; position: absolute; left: 0; top: 11px; height: 6px; border-radius: 3px; transition: height .18s, top .18s; }
+  .pip::before { right: 0; background: rgba(255,255,255,.28); }
+  .pip i { width: 0; background: #fff; }
+  .pip.active i { width: 100%; }
+  .is-auto .pip.active i { width: 0; animation: pipfill var(--dur, 8s) linear forwards; }
+  @keyframes pipfill { to { width: 100%; } }
+  .pip.focused::before { top: 9px; height: 10px; outline: 3px solid #fff; outline-offset: 3px; }
+  .pip.focused i { top: 9px; height: 10px; }
+  .pip-count { margin-left: 18px; font-size: 20px; font-weight: 500; color: var(--fg-3); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="viewport">
+  <div class="stage">
+    <div class="page">
+      <section class="limelight" data-section="hero" aria-label="Limelight">
+        <div id="slides"></div>
+        <div class="fade-b"></div>
+        <div class="ctas">
+          <div class="btn primary" role="button" data-f="cta-play" data-group="cta"><span data-i="play"></span>Watch now</div>
+          <div class="btn" role="button" data-f="cta-add" data-group="cta"><span data-i="plus"></span><span id="add-label">My Stuff</span></div>
+          <div class="btn" role="button" data-f="cta-info" data-group="cta"><span data-i="info"></span>More info</div>
+        </div>
+        <div class="pips" id="pips"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<template id="notes">
+  <h3>A · Showcase</h3>
+  <p>One featured title at a time, full-bleed. The most cinematic option, and the closest to what viewers already expect from a streaming home.</p>
+
+  <h3>D-pad routing</h3>
+  <table>
+    <tr><th>Nav tabs</th><td>▼ goes to <b>Watch now</b>. ◀ ▶ move between tabs.</td></tr>
+    <tr><th>Watch now · My Stuff · More info</th><td>◀ ▶ move along the row. ▲ goes to the Home tab. ▼ goes to the pagination pip for the current title.</td></tr>
+    <tr><th>Pagination pips</th><td>◀ ▶ change title; focus <i>is</i> selection, so there is no extra OK press. ▲ goes to Watch now. ▼ goes to the first My Watchlist item.</td></tr>
+    <tr><th>My Watchlist</th><td>▲ always returns to Watch now (predictable, not “last used”).</td></tr>
+    <tr><th>OK</th><td>Watch now plays. My Stuff toggles. More info and pips open the title page.</td></tr>
+    <tr><th>Back</th><td>Rails → Watch now → Home tab → exit prompt.</td></tr>
+  </table>
+
+  <h3>Behaviour</h3>
+  <ul>
+    <li>Autoplay advances every 8 seconds. The first key press stops it; it resumes after 14 seconds of no input if focus is still in the unit. Off when the system asks for reduced motion.</li>
+    <li>Text, buttons and pips sit at fixed positions, so focus never jumps when the title changes.</li>
+    <li>Titles crossfade over 800 ms; text rises in with a short stagger.</li>
+  </ul>
+
+  <h3>Spec</h3>
+  <ul>
+    <li>Unit is 1004 px tall (nav to the My Watchlist title), so the first rail peeks exactly as in the comp.</li>
+    <li>Left margin 160 px. Buttons 72 px tall. Focus = solid white, ×1.06.</li>
+  </ul>
+
+  <h3>Questions for review</h3>
+  <ul>
+    <li>Is autoplay worth it, or should this be manual only?</li>
+    <li>Should ▲ from the rail return to the last focused item in the unit instead?</li>
+    <li>Title treatments here are stand-ins. This layout needs real title art with transparent backgrounds.</li>
+  </ul>
+</template>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/tv.js"></script>
+<script>
+(() => {
+  const ORDER = ['mok', 'nine', 'hk', 'tms', 'ex'];
+  const DUR = 8000, IDLE = 14000;
+  const root = document.querySelector('.stage');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-i]').forEach(n => { n.outerHTML = TV.icon(n.dataset.i); });
+  root.style.setProperty('--dur', DUR + 'ms');
+
+  document.getElementById('slides').innerHTML = ORDER.map((k, i) => {
+    const s = SHOWS[k];
+    return `<div class="slide${i === 0 ? ' on' : ''}">
+      <div class="art" style="${TV.artVars(s.art)}"></div>
+      <div class="scrim"></div>
+      <div class="info">
+        <div class="eyebrow">${s.eyebrow}</div>
+        <div class="title-wrap"><div class="title-art ${s.treat}">${s.title}</div></div>
+        <div class="meta"><span class="rating">${s.rating}</span>${s.meta.map(m => `<span>${m}</span>`).join('')}</div>
+        <p class="synopsis">${s.synopsis}</p>
+      </div></div>`;
+  }).join('');
+  document.getElementById('pips').innerHTML =
+    ORDER.map((k, i) => `<div class="pip${i === 0 ? ' active' : ''}" role="button" aria-label="${SHOWS[k].title}" data-f="pip-${i}" data-group="pips"><i></i></div>`).join('') +
+    `<span class="pip-count" id="count"></span>`;
+
+  const slides = [...document.querySelectorAll('.slide')], pips = [...document.querySelectorAll('.pip')];
+  const addBtn = document.querySelector('[data-f="cta-add"]'), addLabel = document.getElementById('add-label');
+  const added = new Set();
+  let idx = 0, autoOn = !reduced, timer, resumeT;
+
+  function go(i) {
+    idx = i;
+    slides.forEach((s, n) => s.classList.toggle('on', n === i));
+    pips.forEach((p, n) => p.classList.toggle('active', n === i));
+    document.getElementById('count').textContent = `${i + 1} of ${ORDER.length}`;
+    const on = added.has(ORDER[i]);
+    addLabel.textContent = on ? 'In My Stuff' : 'My Stuff';
+    addBtn.firstElementChild.outerHTML = TV.icon(on ? 'check' : 'plus');
+    const fill = pips[i].firstElementChild; fill.style.animation = 'none'; void fill.offsetWidth; fill.style.animation = '';
+  }
+
+  /* Autoplay: runs until the first key press, then waits for IDLE ms of silence. */
+  function startAuto() {
+    clearTimeout(timer);
+    if (!autoOn) return;
+    root.classList.add('is-auto');
+    go(idx);
+    timer = setTimeout(() => {
+      const next = (idx + 1) % ORDER.length;
+      if (TV.current && TV.current.dataset.group === 'pips') TV.focusById('pip-' + next, 'auto'); else go(next);
+      startAuto();
+    }, DUR);
+  }
+  function pause() {
+    autoOn = false; clearTimeout(timer); clearTimeout(resumeT);
+    root.classList.remove('is-auto');
+    if (reduced) return;
+    const arm = () => resumeT = setTimeout(() => {
+      if (TV.current && TV.current.closest('[data-section="hero"]')) { autoOn = true; startAuto(); } else arm();
+    }, IDLE);
+    arm();
+  }
+
+  TV.init({
+    start: 'cta-play',
+    primary: 'cta-play',
+    routes: {
+      '@cta':  { up: 'nav-home', down: () => 'pip-' + idx },
+      '@pips': { up: 'cta-play', down: 's0-0' }
+    },
+    onInput: pause,
+    onFocus(el) {
+      if (el.dataset.group === 'pips') { const n = +el.dataset.f.split('-')[1]; if (n !== idx) go(n); }
+    },
+    onSelect(el) {
+      const f = el.dataset.f, show = SHOWS[ORDER[idx]];
+      if (f === 'cta-play') { TV.toast('Playing ' + show.title, 'Opens the player · not prototyped'); return true; }
+      if (f === 'cta-add') {
+        const k = ORDER[idx]; added.has(k) ? added.delete(k) : added.add(k); go(idx);
+        TV.toast(added.has(k) ? 'Added to My Stuff' : 'Removed from My Stuff', show.title); return true;
+      }
+      if (f === 'cta-info' || f.startsWith('pip-')) { TV.toast(show.title, 'Opens the title page · not prototyped'); return true; }
+      return false;
+    }
+  });
+  if (autoOn) startAuto(); else go(0);
+})();
+</script>
+</body>
+</html>
