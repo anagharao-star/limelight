@@ -45,7 +45,7 @@
   <ul>
     <li><b>The unit starts unselected.</b> Focus opens on the Home tab, the card sits square and both CTAs are glass. Pressing ▼ moves on to the card, and two things say so at once: the card shifts, and <b>Add to My Stuff</b> turns white. ▼ again drops to My Watchlist and the card goes square. Without that, nothing on screen tells you whether the unit has focus — the art looks the same either way.</li>
     <li>Both CTAs rest in the same glass state. The white fill <i>is</i> focus, so at any moment exactly one button is white and it is the one the remote is on.</li>
-    <li><b>Parallax.</b> Two movements, both deliberately slight. <b>On select</b>, the layers jump out of register in the direction focus arrived from and ease back over 620 ms — the art barely moves, the treatments drift across it on their own angles, the text rides furthest. The displacement is instant; the settle is the bit you watch, and it is what tells you the unit has focus. <b>Then sweeping</b> a thumb across the remote's touch surface drags the layers around directly; the pointer stands in for that here. Moving ◀ ▶ between the buttons does a smaller settle. Only a focused card answers to any of it, and it is square at rest. Off under reduced motion.</li>
+    <li><b>Parallax.</b> Two movements, both deliberately slight. <b>On select</b>, the layers offset sideways and glide home over 850 ms — the art barely moves, the treatments drift across it on their own angles, the text rides furthest. The offset is instant; the settle is the bit you watch, and it is what tells you the unit has focus. It is always the same sideways sweep whichever way focus arrived from: taken vertically it read as a jolt, because the layers fought the lines of text they sit behind. <b>Then sweeping</b> a thumb across the remote's touch surface drags the layers around directly; the pointer stands in for that here. Moving ◀ ▶ between the buttons does a smaller settle. Only a focused card answers to any of it, and it is square at rest. Off under reduced motion.</li>
     <li>The card fades and rises 24 px over 400 ms on entry; the text follows 100 ms behind it.</li>
     <li>Flip through the five shows with <b>Title ‹ ›</b> in the review bar, next to the prototype name, or with <kbd>1</kbd>–<kbd>5</kbd>. That is review chrome, outside the canvas — the unit on screen stays one card.</li>
   </ul>
@@ -124,7 +124,7 @@
     onInput(k) { LimelightCard.nudge(k); },
     /* The parallax only runs while the remote is on the card, and arriving
        from the nav plays the shift that says the unit has taken focus. */
-    onFocus(el, prev, via) { LimelightCard.live(inCard(el), via); },
+    onFocus(el) { LimelightCard.live(inCard(el)); },
     onSelect(el) {
       const f = el.dataset.f, k = ORDER[idx], s = SHOWS[k];
       if (f === 'cta-add') {

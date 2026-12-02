@@ -9,7 +9,7 @@
    Usage:
      LimelightCard.mount(container, SHOWS.murder);   // first paint
      LimelightCard.set(SHOWS.doc);                   // swap the show
-     LimelightCard.live(true, 'down');               // remote arrives on the card
+     LimelightCard.live(true);                       // remote arrives on the card
      LimelightCard.nudge('right');                   // moved between the CTAs
    While live, a pointer over the card sweeps it — standing in for a
    thumb on the remote's touch surface.
@@ -157,11 +157,14 @@
        Arriving plays a shift in the direction you travelled, which is how the
        card says it has taken focus — without it there is nothing to tell you
        the unit is selected, since the art looks the same either way. */
-    live(on, dir) {
+    live(on) {
       const was = isLive;
       isLive = !!on;
       if (!isLive) return rest();
-      if (!was) settleIn(dir === 'up' ? 'up' : 'down', 1);
+      /* Always the same sideways sweep, whichever way focus arrived from.
+         Taking it vertically read as a jolt, because the layers fought the
+         lines of text they sit behind; across the card they glide. */
+      if (!was) settleIn('left', 1);
     },
 
     /* Moving between the two CTAs is the only other move that stays on the

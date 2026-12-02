@@ -152,20 +152,22 @@
    directions, so the thing reads as stacked glass rather than a flat picture.
 
    Two numbers drive all of it, --px and --py, each -1..1, and there are two
-   ways they move. Selecting the card throws the layers out of register and
-   lets them ease home: that settle is what says the unit has focus. After
-   that, sweeping a thumb across the remote's touch surface — the pointer,
-   here — drags them around directly. Only a focused card answers to either,
-   and it is perfectly square at rest. */
+   ways they move. Selecting the card offsets the layers sideways and lets
+   them glide home: that settle is what says the unit has focus. After that,
+   sweeping a thumb across the remote's touch surface — the pointer, here —
+   drags them around directly. Only a focused card answers to either, and it
+   is perfectly square at rest. */
 
-.ll { --px: 0; --py: 0;
+/* A long, flat-topped ease so the layers leave quickly and spend most of the
+   time drifting the last few pixels home. A snappier curve read as a jolt. */
+.ll { --px: 0; --py: 0; --settle: .85s cubic-bezier(.15, .85, .25, 1);
   transform: perspective(1500px) rotateY(calc(var(--px) * 2.4deg)) rotateX(calc(var(--py) * -2deg));
-  transition: transform .62s var(--ease); }
+  transition: transform var(--settle); }
 
 /* The text rides on .ll-quip and .ll-block rather than their .ll-text parent:
    the entry animation fills `both`, so it owns .ll-text's translate for good
    and would pin the text flat while every other layer moved. */
-.ll-bleed, .ll-art, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block { transition: translate .62s var(--ease); }
+.ll-bleed, .ll-art, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block { transition: translate var(--settle); }
 
 /* The displacement itself is not animated — only the return is. */
 .ll.instant, .ll.instant .ll-bleed, .ll.instant .ll-art, .ll.instant .ll-soft, .ll.instant .ll-tint,
