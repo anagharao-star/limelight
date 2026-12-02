@@ -47,7 +47,6 @@
   const body = s => {
     const c = s.card;
     return `
-     <div class="ll-motion">
       <div class="ll-bleed"></div>
       <div class="ll-card">
         <div class="ll-art"></div>
@@ -71,8 +70,7 @@
             </div>
           </div>
         </div>
-      </div>
-     </div>`;
+      </div>`;
   };
 
   /* ---------------- Parallax ----------------
@@ -88,29 +86,32 @@
     card.style.setProperty('--py', clamp(y).toFixed(3));
   }
 
-  const rest = () => { clearTimeout(settleT); card.classList.remove('tracking', 'pressing'); tilt(0, 0); };
+  const rest = () => { clearTimeout(settleT); card.classList.remove('tracking', 'swing'); tilt(0, 0); };
 
   /* The card's one gesture, used for every select state so the prototype has
-     a single motion language: the card gathers itself against the direction of
-     travel, carries through past rest, then springs home. 740 ms end to end,
-     one timeline — a shift and a separate return is what read as a nod.
-     `dir` is 'left' or 'right'; the whole motion mirrors. */
-  const PRESS_MS = 740;
-  function press(dir) {
+     a single motion language: the layers shift sideways and glide back, each
+     at its own speed, which is what gives the depth.
+
+     Purely horizontal and purely eased — no scale, no rotation, nothing on
+     the Y axis and no overshoot at either end. Both halves run the same curve
+     so the push and the return read as one continuous travel. */
+  const PUSH_MS = 260;
+  function press(dir, amount) {
     clearTimeout(settleT);
-    card.classList.remove('tracking', 'pressing');
-    tilt(0, 0);                              // hand the layers back from a sweep
-    card.style.setProperty('--dir', dir === 'left' ? '-1' : '1');
-    void card.offsetWidth;                   // restart the animation
-    card.classList.add('pressing');
-    settleT = setTimeout(() => card.classList.remove('pressing'), PRESS_MS);
+    card.classList.remove('tracking');
+    card.classList.add('swing');             // out…
+    tilt((dir === 'left' ? -1 : 1) * (amount || .8), 0);
+    settleT = setTimeout(() => {
+      card.classList.remove('swing');        // …and the long glide home
+      tilt(0, 0);
+    }, PUSH_MS);
   }
 
   /* Sweeping: the thumb moving on the remote's touch surface, which the
      pointer stands in for here. Only the focused card answers to it, the same
      way a touch surface only drives whatever currently has focus. */
   function onPointerMove(e) {
-    if (!isLive || card.classList.contains('pressing')) return;
+    if (!isLive || card.classList.contains('swing')) return;
     const r = card.getBoundingClientRect();
     card.classList.add('tracking');
     tilt((e.clientX - (r.left + r.width / 2)) / (r.width / 2),
@@ -165,20 +166,20 @@
       const was = isLive;
       isLive = !!on;
       if (!isLive) return rest();
-      if (!was) press('right');
+      if (!was) press('left', .9);
     },
 
     /* Moving between the two CTAs runs the same motion, mirrored to the way
        you moved: right to Remind Me, left back again. */
     nudge(dir) {
-      if (isLive) press(dir);
+      if (isLive) press(dir, .7);
     },
 
     /* OK on a CTA. Same motion again — one language for every select state. */
-    press(dir) { if (isLive) press(dir || 'right'); },
+    press(dir) { if (isLive) press(dir || 'right', .7); },
 
-    /* Where in the press the card is gliding, so a label can crossfade during
-       that glide rather than after it. */
-    glideAt: [100, 240]
+    /* The window while the card is still travelling, so a label can crossfade
+       inside the movement rather than after it. */
+    glideAt: [90, 220]
   };
 })();

@@ -58,7 +58,7 @@
    It sits over the glow, so the show's colour never washes the posters out,
    and under the feather, which is what keeps the top of the screen dark
    behind the nav. Page context, so it is not a focus target. */
-.ll-above { position: absolute; left: 160px; top: -54px; display: flex; gap: 34px; pointer-events: none; }
+.ll-above { position: absolute; left: 160px; top: -54px; display: flex; gap: 42px; pointer-events: none; }
 .ll-above i { flex: none; display: block; width: 252px; height: 142px; border-radius: 12px; }
 
 /* ================= THE CARD ================= */
@@ -132,16 +132,20 @@
 .ll-quip { position: absolute; left: 84px; top: 63px; width: 760px; font-size: 44px; font-weight: 300; line-height: 1.18; letter-spacing: -.005em; color: #fff; }
 
 /* Anchored at page y591 so the lockup, details and buttons never shift
-   between shows, however tall the logo art happens to be. */
-.ll-block { position: absolute; left: 84px; top: 421px; width: 588px; display: flex; flex-direction: column; align-items: flex-start; gap: 32px; }
+   between shows, however tall the logo art happens to be. The rhythm below it
+   is loose on purpose: at ten feet a tight stack reads as one grey mass, and
+   the gaps are what let the eye step down it. */
+.ll-block { position: absolute; left: 84px; top: 421px; width: 588px; display: flex; flex-direction: column; align-items: flex-start; gap: 38px; }
 .ll-logo { width: 380px; height: 126px; object-fit: contain; object-position: left bottom; }
 
-.ll-lower { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
-.ll-details { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.ll-lower { display: flex; flex-direction: column; align-items: flex-start; gap: 30px; }
+.ll-details { display: flex; flex-direction: column; align-items: flex-start; gap: 17px; }
 
-.ll-metarow { display: flex; align-items: center; gap: 15px; font-size: 18px; font-weight: 500; color: #fff; }
+.ll-metarow { display: flex; align-items: center; gap: 19px; font-size: 18px; font-weight: 500; color: #fff; }
 .ll-metarow b { font-weight: 500; }
-.ll-metarow s { text-decoration: none; opacity: .6; }
+/* The separators carry the spacing: dimmer than the values so they read as
+   punctuation, with the row's gap on either side of each one. */
+.ll-metarow s { text-decoration: none; opacity: .45; font-size: 15px; }
 /* The FOX mark: 37 × 16, with 22 px on top of the 15 px row gap to make the
    37 px the spec asks for between the mark and the first meta item. */
 .ll-net { width: 37px; height: 16px; margin-right: 22px; object-fit: contain; }
@@ -172,14 +176,9 @@
 
 /* A long, flat-topped ease so the layers leave quickly and spend most of the
    time drifting the last few pixels home. A snappier curve read as a jolt. */
-.ll { --px: 0; --py: 0; --dir: 1; --settle: .85s cubic-bezier(.15, .85, .25, 1);
+.ll { --px: 0; --py: 0; --settle: .85s cubic-bezier(.22, 1, .36, 1);
   transform: perspective(1500px) rotateY(calc(var(--px) * 2.4deg)) rotateX(calc(var(--py) * -2deg));
   transition: transform var(--settle); }
-
-/* The card body. Separate from .ll so the press motion below and the sweep
-   above can both run without overwriting each other's transform. Weighted at
-   the bottom edge, so a lean pivots from where the card sits. */
-.ll-motion { position: absolute; inset: 0; transform-origin: bottom center; }
 
 /* The text rides on .ll-quip and .ll-block rather than their .ll-text parent:
    the entry animation fills `both`, so it owns .ll-text's translate for good
@@ -205,57 +204,27 @@
 .ll-quip  { --k: 20;  translate: calc(var(--px) * 20px)  calc(var(--py) * 13px); }
 .ll-block { --k: 27;  translate: calc(var(--px) * 27px)  calc(var(--py) * 17px); }
 
-/* ---- Press: lean, glide, settle ----
-   One continuous 740 ms timeline rather than a shift and a return, which is
-   what made the old version read as a nod. The card gathers itself against
-   the direction of travel, carries through past rest, then springs home with
-   a soft overshoot. --dir flips the whole thing for a leftward move.
+/* The push out. Short and eased on the same curve as the glide home, so the
+   two halves read as one continuous horizontal travel. Purely sideways: no
+   scale, no rotation, nothing on the Y axis and no overshoot at either end. */
+.ll.swing, .ll.swing .ll-bleed, .ll.swing .ll-art, .ll.swing .ll-soft, .ll.swing .ll-tint,
+.ll.swing .ll-shade, .ll.swing .ll-scrim, .ll.swing .ll-quip, .ll.swing .ll-block {
+  transition-duration: .26s; transition-timing-function: cubic-bezier(.22, 1, .36, 1); }
 
-   The angles and the scale are a long way under the brief's -2…-3° and
-   .98/1.02: those read as premium on a poster tile, but this card is 1621 px
-   wide, where 2.6° throws the top corners nearly 40 px and the eye catches it
-   as a wobble. Same shape of motion, scaled to the object. */
-@keyframes ll-press {
-  0%   { transform: translateX(0) rotate(0deg) scale(1);
-         animation-timing-function: cubic-bezier(.22, .9, .3, 1); }
-  16%  { transform: translateX(calc(var(--dir) * -6px)) rotate(calc(var(--dir) * -1deg)) scale(.99);
-         animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
-  50%  { transform: translateX(calc(var(--dir) * 9px)) rotate(calc(var(--dir) * .35deg)) scale(1.012);
-         animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
-  100% { transform: translateX(0) rotate(0deg) scale(1); }
-}
-
-/* The layers run the same timeline, each scaled by its own --k, so they lead
-   and trail the card body instead of moving with it. */
-@keyframes ll-press-layer {
-  0%   { translate: 0;
-         animation-timing-function: cubic-bezier(.22, .9, .3, 1); }
-  16%  { translate: calc(var(--k) * var(--dir) * -.55px);
-         animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
-  50%  { translate: calc(var(--k) * var(--dir) * .8px);
-         animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
-  100% { translate: 0; }
-}
-
-.ll.pressing .ll-motion { animation: ll-press .74s both; }
-.ll.pressing .ll-bleed, .ll.pressing .ll-art, .ll.pressing .ll-soft, .ll.pressing .ll-tint,
-.ll.pressing .ll-shade, .ll.pressing .ll-scrim, .ll.pressing .ll-quip, .ll.pressing .ll-block {
-  animation: ll-press-layer .74s both; }
-
-/* A CTA changing state crossfades while the card is gliding, not after it. */
+/* A CTA changing state crossfades while the card is still moving. */
 .ll-btn .ico, .ll-btn > span { transition: opacity .22s var(--ease); }
 .ll-btn.swapping .ico, .ll-btn.swapping > span { opacity: 0; transition-duration: .12s; }
-
-@keyframes ll-press-fade { 50% { opacity: .78; } }
 
 @media (prefers-reduced-motion: reduce) {
   .ll { transform: none; }
   .ll-bleed, .ll-art, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block { translate: none; }
-  .ll.pressing .ll-motion { animation: ll-press-fade .3s ease; }
-  .ll.pressing .ll-bleed, .ll.pressing .ll-art, .ll.pressing .ll-soft, .ll.pressing .ll-tint,
-  .ll.pressing .ll-shade, .ll.pressing .ll-scrim, .ll.pressing .ll-quip, .ll.pressing .ll-block {
-    animation: none; }
 }
+
+/* ---- Carousel pitch, this prototype only ----
+   The rails are shared chrome, so widening .rail outright would move B and C
+   too. card.css is loaded by a-showcase.html alone, so scoping to the stage
+   keeps the other two directions on the comp's original 34 px. */
+.ll-anim .rail { gap: 42px; }
 
 /* ================= Entry ================= */
 @keyframes ll-rise { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
