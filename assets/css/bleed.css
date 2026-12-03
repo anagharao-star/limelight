@@ -88,15 +88,22 @@
    running, crossfading between them. Separate elements rather than one
    set of animated stops, because gradients with different stop counts do
    not interpolate and would step. */
-.fb-top, .fb-topv, .fb-wash { position: absolute; inset: 0; z-index: 2; }
+.fb-top, .fb-wash { position: absolute; inset: 0; z-index: 2; }
 .fb-bot, .fb-botv, .fb-glass, .fb-glow { position: absolute; inset: 0; z-index: 4; }
 .fb-over { z-index: 3; }
 
 /* Rest. Page colour at the very edge in both directions, so there is no
    line at which the art stops — it is the page by the time it gets there. */
+/* The top is one long airbrushed melt rather than a fade: a ten-stop
+   eased ramp from the page colour to nothing over 30 % of the picture.
+   Short and steep reads as a line under the nav however soft the stops
+   are, because the eye finds the place where the ramp runs out — the
+   distance is what hides it, not the smoothness. The same ramp carries
+   over the clip: there is no lighter version of this one to swap to. */
 .fb-top { background: linear-gradient(180deg,
-  var(--page) 0%, rgba(18,18,18,.97) 2%, rgba(18,18,18,.88) 4.5%, rgba(18,18,18,.68) 7%,
-  rgba(18,18,18,.42) 9.5%, rgba(18,18,18,.18) 11.5%, rgba(18,18,18,.05) 13%, var(--page-0) 14%); }
+  var(--page) 0%, rgba(18,18,18,.92) 3%, rgba(18,18,18,.82) 5%, rgba(18,18,18,.70) 7.5%,
+  rgba(18,18,18,.60) 10%, rgba(18,18,18,.40) 15%, rgba(18,18,18,.22) 20%,
+  rgba(18,18,18,.08) 25%, rgba(18,18,18,.03) 27.5%, var(--page-0) 30%); }
 
 .fb-bot { background: linear-gradient(180deg,
   var(--page-0) 72%, rgba(18,18,18,.05) 75%, rgba(18,18,18,.18) 79%, rgba(18,18,18,.42) 84%,
@@ -110,13 +117,6 @@
    it. The centre and the right are completely clear — no blur, no scrim,
    no tint — and the only legibility help is in the bottom-left corner
    where the cluster actually sits. */
-/* The very first pixel is still the page colour, because anything less
-   leaves the top of the picture as a line against it. The reach is what
-   makes this the light version: it is gone by a tenth of the height. */
-.fb-topv { opacity: 0; background: linear-gradient(180deg,
-  var(--page) 0%, rgba(18,18,18,.70) 1.2%, rgba(18,18,18,.56) 2.6%, rgba(18,18,18,.40) 4.2%,
-  rgba(18,18,18,.23) 6%, rgba(18,18,18,.10) 7.8%, rgba(18,18,18,.03) 9%, var(--page-0) 10%); }
-
 .fb-botv { opacity: 0; background: linear-gradient(180deg,
   var(--page-0) 80%, rgba(18,18,18,.05) 82.5%, rgba(18,18,18,.18) 85.5%, rgba(18,18,18,.42) 89%,
   rgba(18,18,18,.68) 92.5%, rgba(18,18,18,.88) 96%, rgba(18,18,18,.97) 98.5%, var(--page) 100%); }
@@ -237,8 +237,8 @@
 .fb-poster, .fb-shadow { transition: opacity var(--morph) var(--ease); }
 .fb-status span { transition: opacity var(--cross) var(--ease); }
 .fb-video, .fb-art, .fb-over,
-.fb-top, .fb-bot, .fb-wash,
-.fb-topv, .fb-botv, .fb-glow, .fb-glass { transition: opacity var(--cross) var(--ease); }
+.fb-bot, .fb-wash,
+.fb-botv, .fb-glow, .fb-glass { transition: opacity var(--cross) var(--ease); }
 
 /* Phase 1. The title melts into the poster: it fades where it stands,
    settling slightly inward and drifting toward the corner the box is
@@ -260,10 +260,9 @@
    if it lingered a frame it would read as a cutout floating on the video. */
 .fb.roll .fb-video { opacity: 1; }
 .fb.roll .fb-over  { opacity: 0; }
-.fb.roll .fb-top,
+/* The top melt is the same in both states and never fades. */
 .fb.roll .fb-bot,
 .fb.roll .fb-wash  { opacity: 0; }
-.fb.roll .fb-topv,
 .fb.roll .fb-botv,
 .fb.roll .fb-glow,
 .fb.roll .fb-glass { opacity: 1; }

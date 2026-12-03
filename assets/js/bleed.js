@@ -58,7 +58,6 @@
         <div class="fb-art"></div>
         <video class="fb-video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
         <div class="fb-top"></div>
-        <div class="fb-topv"></div>
         <div class="fb-wash"></div>
         ${over}
         <div class="fb-bot"></div>
