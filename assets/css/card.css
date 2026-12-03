@@ -204,7 +204,16 @@
 
    One number drives all of it: --px, -1..1, horizontal only. The card element
    itself never transforms — it holds the geometry and nothing else. */
-.ll { --px: 0; --ease: cubic-bezier(.22, 1, .36, 1); }
+.ll { --px: 0; --py: 0; --ix: 0px; --iy: 0px; --is: 1; --ease: cubic-bezier(.22, 1, .36, 1); }
+
+/* The idle drift lives on one wrapper around the picture layers, never on
+   the layers themselves, so the art and everything stacked on it can only
+   ever move as one piece. The text is a sibling of this, not a child, so
+   nothing in the copy is ever carried by it. A very slow sine loop — ±3 px
+   across, ±2 px down, 1.000 to 1.015 — under the pointer parallax, which
+   rides on the children and composes with it. */
+.ll-plate { position: absolute; inset: 0;
+  transform: translate(var(--ix), var(--iy)) scale(var(--is)); will-change: transform; }
 
 /* ONE transition per layer, on transform, and nowhere else in this file.
    600 ms on an ease-out with no control point outside 0..1, so the travel
@@ -225,19 +234,43 @@
 
    The text rides on .ll-quip and .ll-block rather than their .ll-text parent
    so each can take its own distance. */
-.ll-bleed { transform: translateX(calc(var(--px) * 4px)); }
-.ll-art   { transform: translateX(calc(var(--px) * 8px)); }
-.ll-video { transform: translateX(calc(var(--px) * 8px)); }
-.ll-soft  { transform: translateX(calc(var(--px) * 11px)); }
-.ll-tint  { transform: translateX(calc(var(--px) * 13px)); }
-.ll-shade { transform: translateX(calc(var(--px) * 15px)); }
-.ll-scrim { transform: translateX(calc(var(--px) * 17px)); }
+/* --py is the pointer's vertical axis and nothing else drives it: the
+   remote is left and right only, exactly as it was. It arrives already
+   scaled to 0.4 of the horizontal input, so the ramp below is what sets
+   the ceiling — 15 px on the art and 25 px on the scrim, which at full
+   deflection is the ±6 and ±10 the picture is allowed to travel.
+
+   The copy has no vertical component at all: the quip, the lockup, the
+   meta and the buttons never move down, in any state. */
+.ll-bleed { transform: translate(calc(var(--px) *  4px), calc(var(--py) *  9px)); }
+.ll-art   { transform: translate(calc(var(--px) *  8px), calc(var(--py) * 15px)); }
+.ll-video { transform: translate(calc(var(--px) *  8px), calc(var(--py) * 15px)); }
+.ll-soft  { transform: translate(calc(var(--px) * 11px), calc(var(--py) * 18px)); }
+.ll-tint  { transform: translate(calc(var(--px) * 13px), calc(var(--py) * 20px)); }
+.ll-shade { transform: translate(calc(var(--px) * 15px), calc(var(--py) * 22px)); }
+.ll-scrim { transform: translate(calc(var(--px) * 17px), calc(var(--py) * 25px)); }
 .ll-quip  { transform: translateX(calc(var(--px) * 23px)); }
 .ll-block { transform: translateX(calc(var(--px) * 29px)); }
+
+/* While the pointer is driving, the lerp in card.js is the smoothing — a
+   600 ms transition on top of it would only add lag — and when it leaves,
+   the layers ease back to the resting offset over 900 ms. The remote path
+   is untouched: it uses neither class, so it still runs on the single
+   600 ms transition declared above. */
+.ll.tracking .ll-bleed, .ll.tracking .ll-art, .ll.tracking .ll-video,
+.ll.tracking .ll-soft, .ll.tracking .ll-tint, .ll.tracking .ll-shade,
+.ll.tracking .ll-scrim, .ll.tracking .ll-quip, .ll.tracking .ll-block { transition: none; }
+
+.ll.returning .ll-bleed, .ll.returning .ll-art, .ll.returning .ll-video,
+.ll.returning .ll-soft, .ll.returning .ll-tint, .ll.returning .ll-shade,
+.ll.returning .ll-scrim, .ll.returning .ll-quip, .ll.returning .ll-block {
+  transition: transform 900ms var(--ease); }
 
 @media (prefers-reduced-motion: reduce) {
   .ll-bleed, .ll-art, .ll-video, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block {
     transform: none; }
+  /* No idle drift and no pointer parallax at all. */
+  .ll-plate { transform: none; }
 }
 
 /* ================= Autoplay =================

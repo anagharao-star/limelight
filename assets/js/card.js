@@ -28,7 +28,7 @@
      card wants the FOX mark on its own, without the ONE pill. */
   const NET_LOGO = 'assets/img/fox-logo.png';
 
-  let host = null, show = null, card = null, stack = null;
+  let host = null, show = null, card = null, stack = null, plate = null;
 
   const vars = s => ({
     '--key': url(s.img.hero),
@@ -50,12 +50,14 @@
     return `
       <div class="ll-bleed"></div>
       <div class="ll-card">
-        <div class="ll-art"></div>
-        <video class="ll-video" muted playsinline loop preload="auto" aria-hidden="true" tabindex="-1"></video>
-        <div class="ll-softwrap"><div class="ll-soft"></div></div>
-        <div class="ll-tint"></div>
-        <div class="ll-shade"></div>
-        <div class="ll-scrim"></div>
+        <div class="ll-plate">
+          <div class="ll-art"></div>
+          <video class="ll-video" muted playsinline loop preload="auto" aria-hidden="true" tabindex="-1"></video>
+          <div class="ll-softwrap"><div class="ll-soft"></div></div>
+          <div class="ll-tint"></div>
+          <div class="ll-shade"></div>
+          <div class="ll-scrim"></div>
+        </div>
         <div class="ll-text">
           <h1 class="ll-quip">${c.quip.map(esc).join('<br>')}</h1>
           <div class="ll-block">
@@ -187,19 +189,85 @@
 
   let isLive = false, restX = 0;
 
-  /* The single number the whole parallax runs on. Horizontal only. */
+  /* The single number the whole remote parallax runs on. Horizontal only —
+     the remote never drives the vertical axis. */
   function offset(x) {
     if (card) card.style.setProperty('--px', clamp(x).toFixed(3));
   }
 
-  /* Sweeping: the thumb moving on the remote's touch surface, which the
-     pointer stands in for here. Only the focused card answers to it, the same
-     way a touch surface only drives whatever currently has focus. It feeds
-     the same offset, so it runs the same single transition. */
+  /* ---------------- Pointer follow ----------------
+     The remote path above is untouched. This is the mouse, and it adds a
+     second axis on top: x as before, y at 0.4 of it, so the picture leans
+     into the pointer without the copy ever moving.
+
+     It is smoothed by a lerp on every frame rather than by a transition —
+     current += (target - current) * 0.08 — so it glides and can never
+     snap, and the CSS transition is off while it is running because a
+     600 ms ease on top of a per-frame lerp is just lag. Leaving the card
+     hands it back to a 900 ms ease to the resting offset. */
+  const EASE_IN = 0.08, Y_GAIN = 0.4, BACK = 900;
+
+  let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, tracking = false, backT = 0;
+
   function onPointerMove(e) {
-    if (!isLive) return;
+    if (!isLive || still.matches) return;
     const r = card.getBoundingClientRect();
-    offset((e.clientX - (r.left + r.width / 2)) / (r.width / 2));
+    tx = clamp((e.clientX - (r.left + r.width / 2)) / (r.width / 2));
+    ty = clamp((e.clientY - (r.top + r.height / 2)) / (r.height / 2)) * Y_GAIN;
+    if (!tracking) {
+      tracking = true;
+      clearTimeout(backT);
+      card.classList.remove('returning');
+      card.classList.add('tracking');
+      cx = parseFloat(card.style.getPropertyValue('--px')) || 0;
+      cy = 0;
+    }
+  }
+
+  /* Back to where the remote says it rests, on an ease rather than a lerp,
+     and the vertical axis back to dead centre. */
+  function releasePointer() {
+    if (!tracking) return;
+    tracking = false;
+    card.classList.remove('tracking');
+    card.classList.add('returning');
+    card.style.setProperty('--px', restX.toFixed(3));
+    card.style.setProperty('--py', '0');
+    clearTimeout(backT);
+    backT = setTimeout(() => card.classList.remove('returning'), BACK);
+  }
+
+  /* ---------------- Idle drift ----------------
+     So the card is never quite still. One sine loop on the plate — which
+     is the whole picture and nothing else — ±3 px across, ±2 px down and
+     1.000 to 1.015, over 14 s and 17 s so the two axes never line up and
+     the loop has no seam. It sits under the pointer parallax, which rides
+     on the plate's children, and the two compose. */
+  const IDLE = { x: 3, y: 2, s: 0.015, tx: 14000, ty: 17000, ts: 23000 };
+
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    if (!card) return;
+
+    if (tracking) {
+      cx += (tx - cx) * EASE_IN;
+      cy += (ty - cy) * EASE_IN;
+      card.style.setProperty('--px', cx.toFixed(4));
+      card.style.setProperty('--py', cy.toFixed(4));
+    }
+
+    /* Paused while the trailer is up: the clip is the motion then. */
+    if (plate && !card.classList.contains('collapsed')) {
+      const k = Math.PI * 2;
+      plate.style.setProperty('--ix', (Math.sin(now / IDLE.tx * k) * IDLE.x).toFixed(3) + 'px');
+      plate.style.setProperty('--iy', (Math.sin(now / IDLE.ty * k) * IDLE.y).toFixed(3) + 'px');
+      plate.style.setProperty('--is', (1 + (Math.sin(now / IDLE.ts * k) * .5 + .5) * IDLE.s).toFixed(5));
+    }
+  }
+
+  function startIdle() {
+    if (raf || still.matches) return;
+    raf = requestAnimationFrame(frame);
   }
 
   window.LimelightCard = {
@@ -227,8 +295,8 @@
       stack = host.querySelector('.ll-stack');
       card = host.querySelector('.ll');
       card.addEventListener('pointermove', onPointerMove);
-      /* The sweep ends where the thing that has focus rests, not at centre. */
-      card.addEventListener('pointerleave', () => { if (isLive) offset(restX); });
+      card.addEventListener('pointerleave', releasePointer);
+      startIdle();
 
       /* Real DOM focus, not just the engine's class.
 
@@ -279,6 +347,7 @@
       /* Muted and playsinline are set on the element as well as in the markup,
          because both are what let a clip start without a gesture and neither
          should depend on the attribute surviving a re-render. */
+      plate = card.querySelector('.ll-plate');
       video = card.querySelector('.ll-video');
       video.muted = true;
       video.playsInline = true;
@@ -289,7 +358,7 @@
        This drives the parallax only — autoplay is bound to one button. */
     live(on) {
       isLive = !!on;
-      if (!isLive) { restX = 0; offset(0); }
+      if (!isLive) { restX = 0; releasePointer(); offset(0); card.style.setProperty('--py', '0'); }
     },
 
     /* Where the layers come to rest for the thing that now has focus. The
