@@ -66,23 +66,39 @@
         <div class="fb-glass"></div>
         <div class="fb-glow"></div>
       </div>
-      <div class="fb-shadow"></div>
-      <div class="fb-morph">
-        <img class="fb-poster" src="${TV.root}${s.img.poster}" alt="">
-        <div class="fb-group">
-          <div class="fb-logobox"><img class="fb-logo" src="${TV.root}${s.img.logo}" alt="${esc(s.title)}"></div>
-          <div class="fb-meta">${metaRow(c)}</div>
+      <div class="fb-ui">
+        <div class="fb-shadow"></div>
+        <div class="fb-morph">
+          <img class="fb-poster" src="${TV.root}${s.img.poster}" alt="">
+          <div class="fb-group">
+            <div class="fb-logobox"><img class="fb-logo" src="${TV.root}${s.img.logo}" alt="${esc(s.title)}"></div>
+            <div class="fb-meta">${metaRow(c)}</div>
+          </div>
         </div>
-      </div>
-      <div class="fb-status">
-        <span class="fb-s0">${esc(c.tagline)}</span>
-        <span class="fb-s1">${esc(ROLLING)}</span>
-      </div>
-      <div class="fb-ctas">
-        <div class="fb-btn" role="button" tabindex="0" data-f="cta-add" data-group="cta" data-label="Add to My Stuff" data-sub="Adds the title to My Stuff">${TV.icon('plus')}<span id="fb-add">Add to My Stuff</span></div>
-        <div class="fb-btn" role="button" tabindex="0" data-f="cta-remind" data-group="cta" data-label="Remind Me" data-sub="Sets a reminder for the premiere">${TV.icon('bellplus')}<span id="fb-remind">Remind Me</span></div>
+        <div class="fb-status">
+          <span class="fb-s0">${esc(c.tagline)}</span>
+          <span class="fb-s1">${esc(ROLLING)}</span>
+        </div>
+        <div class="fb-ctas">
+          <div class="fb-btn" role="button" tabindex="0" data-f="cta-add" data-group="cta" data-label="Add to My Stuff" data-sub="Adds the title to My Stuff">${TV.icon('plus')}<span id="fb-add">Add to My Stuff</span></div>
+          <div class="fb-btn" role="button" tabindex="0" data-f="cta-remind" data-group="cta" data-label="Remind Me" data-sub="Sets a reminder for the premiere">${TV.icon('bellplus')}<span id="fb-remind">Remind Me</span></div>
+        </div>
       </div>`;
   };
+
+  /* ---------------- The text column ----------------
+     The unit's left edge is the My Watchlist heading's, read off that
+     element rather than written down here, so the two stay aligned if the
+     shelf ever moves. Both states use it, so rest and playing are the same
+     column. Falls back to the canvas safe margin if the shelf has not been
+     rendered yet. */
+  function alignLeft() {
+    const h2 = document.querySelector('.shelf h2');
+    if (!h2) return;
+    const cs = getComputedStyle(h2);
+    const left = h2.offsetLeft + parseFloat(cs.paddingLeft || 0);
+    if (left > 0) root.style.setProperty('--ui-left', left + 'px');
+  }
 
   /* ---------------- Logo fit ----------------
      Constant optical area rather than a constant bounding box, so a
@@ -256,6 +272,9 @@
       });
 
       this.set(s);
+      /* The shelves are rendered by tv.init, which runs after mount. */
+      requestAnimationFrame(alignLeft);
+      window.addEventListener('resize', alignLeft);
     },
 
     set(s) {
@@ -271,6 +290,7 @@
 
       meta = root.querySelector('.fb-meta');
       meta.addEventListener('transitionend', onMetaEnd);
+      alignLeft();
 
       /* Muted and playsinline are set on the element as well as in the
          markup: both are what let a clip start without a gesture, and

@@ -10,13 +10,18 @@
    nothing in the unit ever reflows and the morph never touches layout:
 
      media      x0 y96, 1920 × 908
-     text       x244 — the Showcase column, identical to A
-     logo box   y591, 380 × 126
-     meta row   y755
-     green line y794
-     buttons    y848, 60 tall
-     poster     x56 y515, 200 × 300, radius 12
-     cluster    left 56, bottom 56 — poster, 28, green line, 20, buttons
+
+   Rest and playing share one anchored container, .fb-ui. Its left edge is
+   read off the My Watchlist heading below the unit at runtime, so the two
+   columns line up whatever that row does, and the button row sits at the
+   same y in both states — the buttons never move at all. Only what is
+   inside the container changes:
+
+     buttons    y848, 60 tall          both states, never moves
+     green line y803                   both states, never moves
+     meta row   y765                   rest only, collapses
+     logo box   y601, 380 × 126        rest only, becomes the poster
+     poster     y479, 200 × 300, r12   playing only, 24 above the green line
 
    Per-show values arrive as custom properties set by bleed.js:
      --key      url() of the key art
@@ -60,7 +65,7 @@
    be above the overlay — would also paint over the poster, the green line
    and the buttons. Scoped here, they are above the overlay and below
    everything that comes after .fb-media in the markup. */
-.fb-media { position: absolute; left: 0; right: 0; top: 96px; bottom: 0; overflow: hidden; isolation: isolate; }
+.fb-media { position: absolute; left: 0; right: 0; top: 96px; bottom: 0; overflow: hidden; isolation: isolate; z-index: 0; }
 
 /* z1. Brightness is the whole of the emphasis — no vignette, no scrim,
    nothing positioned over a face. The overlay carries the identical
@@ -89,45 +94,67 @@
 
 /* Rest. Page colour at the very edge in both directions, so there is no
    line at which the art stops — it is the page by the time it gets there. */
-.fb-top  { background: linear-gradient(180deg, var(--page) 0%, var(--page-0) 14%); }
-.fb-bot  { background: linear-gradient(180deg, var(--page-0) 72%, var(--page) 100%); }
-.fb-wash { background: linear-gradient(90deg, rgba(18,18,18,.85) 0%, var(--page-0) 45%); }
+.fb-top { background: linear-gradient(180deg,
+  var(--page) 0%, rgba(18,18,18,.97) 2%, rgba(18,18,18,.88) 4.5%, rgba(18,18,18,.68) 7%,
+  rgba(18,18,18,.42) 9.5%, rgba(18,18,18,.18) 11.5%, rgba(18,18,18,.05) 13%, var(--page-0) 14%); }
+
+.fb-bot { background: linear-gradient(180deg,
+  var(--page-0) 72%, rgba(18,18,18,.05) 75%, rgba(18,18,18,.18) 79%, rgba(18,18,18,.42) 84%,
+  rgba(18,18,18,.68) 89%, rgba(18,18,18,.88) 94%, rgba(18,18,18,.97) 97.5%, var(--page) 100%); }
+
+.fb-wash { background: linear-gradient(90deg,
+  rgba(18,18,18,.85) 0%, rgba(18,18,18,.80) 8%, rgba(18,18,18,.66) 17%, rgba(18,18,18,.46) 26%,
+  rgba(18,18,18,.26) 34%, rgba(18,18,18,.10) 40%, rgba(18,18,18,.02) 43%, var(--page-0) 45%); }
 
 /* Playing. Much lighter: the clip is the thing now, so the fog comes off
    it. The centre and the right are completely clear — no blur, no scrim,
    no tint — and the only legibility help is in the bottom-left corner
    where the cluster actually sits. */
-.fb-topv { background: linear-gradient(180deg, rgba(18,18,18,.7) 0%, var(--page-0) 10%); opacity: 0; }
-.fb-botv { background: linear-gradient(180deg, var(--page-0) 80%, var(--page) 100%); opacity: 0; }
+/* The very first pixel is still the page colour, because anything less
+   leaves the top of the picture as a line against it. The reach is what
+   makes this the light version: it is gone by a tenth of the height. */
+.fb-topv { opacity: 0; background: linear-gradient(180deg,
+  var(--page) 0%, rgba(18,18,18,.70) 1.2%, rgba(18,18,18,.56) 2.6%, rgba(18,18,18,.40) 4.2%,
+  rgba(18,18,18,.23) 6%, rgba(18,18,18,.10) 7.8%, rgba(18,18,18,.03) 9%, var(--page-0) 10%); }
+
+.fb-botv { opacity: 0; background: linear-gradient(180deg,
+  var(--page-0) 80%, rgba(18,18,18,.05) 82.5%, rgba(18,18,18,.18) 85.5%, rgba(18,18,18,.42) 89%,
+  rgba(18,18,18,.68) 92.5%, rgba(18,18,18,.88) 96%, rgba(18,18,18,.97) 98.5%, var(--page) 100%); }
 
 /* A rake up from the bottom-left corner, gone well before the middle of
    the frame. A gradient across the corner, never a shape sitting on it. */
 .fb-glow { opacity: 0; background: linear-gradient(30deg,
-  rgba(18,18,18,.75) 0%, rgba(18,18,18,.58) 12%, rgba(18,18,18,.34) 24%,
-  rgba(18,18,18,.14) 34%, rgba(18,18,18,.04) 40%, var(--page-0) 45%); }
+  rgba(18,18,18,.75) 0%, rgba(18,18,18,.66) 8%, rgba(18,18,18,.50) 16%, rgba(18,18,18,.32) 24%,
+  rgba(18,18,18,.16) 31%, rgba(18,18,18,.06) 37%, rgba(18,18,18,.01) 42%, var(--page-0) 46%); }
 
 /* The same corner, lifted off the picture by a little blur. Masked on the
    same rake so its own edge is a gradient and never a line, and never a
    circle. Nothing outside this corner is touched. */
 .fb-glass { opacity: 0; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  -webkit-mask-image: linear-gradient(30deg, #000 0%, rgba(0,0,0,.82) 14%, rgba(0,0,0,.45) 26%, rgba(0,0,0,.15) 36%, transparent 44%);
-          mask-image: linear-gradient(30deg, #000 0%, rgba(0,0,0,.82) 14%, rgba(0,0,0,.45) 26%, rgba(0,0,0,.15) 36%, transparent 44%); }
+  -webkit-mask-image: var(--rake); mask-image: var(--rake); }
+/* The blur ramps away across 46 % of the frame — a tenth of a frame would
+   read as an edge however soft the stops were. Nothing anywhere near its
+   rectangular boundary is still blurred. */
+.fb { --rake: linear-gradient(30deg, #000 0%, rgba(0,0,0,.92) 7%, rgba(0,0,0,.78) 14%,
+  rgba(0,0,0,.56) 21%, rgba(0,0,0,.34) 28%, rgba(0,0,0,.16) 34%, rgba(0,0,0,.05) 40%, transparent 46%); }
 
 /* ================= TEXT, POSTER, BUTTONS =================
-   Above the media rather than inside it, so the media's overflow cannot
-   clip the poster's shadow. Each piece is placed absolutely at its own
-   coordinate, so none of them is in anyone else's flow and the whole
-   sequence can run without a single reflow. */
+   One layer, above everything. No fade, wash, mask or blur is ever above
+   it or is its parent, in either state or anywhere in between, so nothing
+   here is ever dimmed or softened by the treatments under it.
 
-.fb-status { position: absolute; left: 244px; top: 794px; display: grid;
-  font-size: 20px; line-height: 24.5px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: .045em; color: var(--accent, #3CFF8A); }
-/* Two lines of copy in one grid cell: they cross over each other in place,
-   so the text can change without anything moving. */
-.fb-status span { grid-area: 1 / 1; }
-.fb-status .fb-s1 { opacity: 0; }
+   Rest and playing are the same anchored container at the same left edge
+   and the same floor. --ui-left is read off the My Watchlist heading below
+   the unit by bleed.js rather than hardcoded, so this column and that row
+   stay aligned whatever the shelf does. Each piece is placed absolutely,
+   so none of them is in anyone else's flow and the whole sequence runs
+   without a single reflow. */
+.fb-ui { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.fb-ui > * { pointer-events: auto; }
 
-.fb-ctas { position: absolute; left: 244px; top: 848px; display: flex; gap: 13px; }
+/* The button row is the fixed point of the whole unit: same x, same y, in
+   both states, never animated, never moved. */
+.fb-ctas { position: absolute; left: var(--ui-left, 160px); top: 848px; display: flex; gap: 13px; }
 .fb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; height: 60px;
   padding: 0 32px; border-radius: 12px; font-size: 24px; line-height: 32px; font-weight: 600; white-space: nowrap;
   background: rgba(255,255,255,.16); color: #F3F3F3;
@@ -139,32 +166,42 @@
    noise, and these are real focus targets. */
 .fb-btn:focus, .fb-btn:focus-visible { outline: none; }
 
+/* 20 px above the buttons, in both states. Two lines of copy in one grid
+   cell: they cross over each other in place, so the text can change
+   without anything moving. */
+.fb-status { position: absolute; left: var(--ui-left, 160px); top: 803px; display: grid;
+  font-size: 20px; line-height: 24.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .045em; color: var(--accent, #3CFF8A); }
+.fb-status span { grid-area: 1 / 1; }
+.fb-status .fb-s1 { opacity: 0; }
+
 /* ================= THE MORPH =================
    One box that is the title and meta at rest and the poster while the
    trailer runs. The poster does not appear beside the title, it replaces
-   it, and the box travels from one place to the other.
+   it, in the same column and on the same floor.
 
-   The box is the union of both frames — 776 × 300 at x56 y515 — and what
-   you see of it is a clip. At rest the clip is the title block's frame,
-   square and flush, up at the text column; while playing it is the
-   poster's, 200 × 300 with a 12 px radius, down in the bottom-left
-   corner. Animating the clip moves all four edges and the corner radius
-   at once, touches no layout at all, and does not distort its children
-   the way scaling a 588-wide box down to 200 would. */
-.fb-morph { position: absolute; left: 56px; top: 515px; width: 776px; height: 300px;
-  -webkit-clip-path: inset(76px 0px 39px 188px round 0px);
-          clip-path: inset(76px 0px 39px 188px round 0px); }
+   The box is the union of both frames — 588 × 307 — and what you see of it
+   is a clip. At rest the clip is the title block's frame, square and
+   flush; while playing it is the poster's, 200 × 300 with a 12 px radius,
+   24 px above the green line. Animating the clip moves all four edges and
+   the corner radius at once, touches no layout at all, and does not
+   distort its children the way scaling a 588-wide box down to 200 would. */
+.fb-morph { position: absolute; left: var(--ui-left, 160px); top: 479px; width: 588px; height: 307px;
+  -webkit-clip-path: inset(122px 0px 0px 0px round 0px);
+          clip-path: inset(122px 0px 0px 0px round 0px); }
 
-.fb-poster { position: absolute; left: 0; top: 0; width: 200px; height: 300px;
+/* Every title gets the identical frame: one width, one ratio, one fit, one
+   radius, one shadow. Nothing here is ever set per show. */
+.fb-poster { position: absolute; left: 0; top: 0; width: 200px; aspect-ratio: 2 / 3;
   object-fit: cover; border-radius: 12px; opacity: 0; }
 
 /* The shadow cannot live on the poster: the clip that gives the poster its
    shape would cut the shadow off at the same edge. It sits behind the
    morph on its own, at the poster's frame, and fades up with it. */
-.fb-shadow { position: absolute; left: 56px; top: 515px; width: 200px; height: 300px;
+.fb-shadow { position: absolute; left: var(--ui-left, 160px); top: 479px; width: 200px; aspect-ratio: 2 / 3;
   border-radius: 12px; opacity: 0; box-shadow: 0 22px 54px rgba(0,0,0,.5), 0 5px 16px rgba(0,0,0,.32); }
 
-.fb-group { position: absolute; left: 188px; top: 76px; width: 588px; transform-origin: 0 100%; }
+.fb-group { position: absolute; left: 0; top: 122px; width: 588px; transform-origin: 0 100%; }
 .fb-logobox { width: 380px; height: 126px; display: flex; align-items: flex-end; }
 .fb-logo { display: block; max-width: 380px; max-height: 126px; }
 
@@ -198,7 +235,6 @@
 .fb-group { transition: opacity var(--morph) var(--ease), transform var(--morph) var(--ease); }
 .fb-meta  { transition: height var(--morph) var(--ease), margin-top var(--morph) var(--ease), opacity var(--morph) var(--ease); }
 .fb-poster, .fb-shadow { transition: opacity var(--morph) var(--ease); }
-.fb-status, .fb-ctas { transition: transform var(--morph) var(--ease); }
 .fb-status span { transition: opacity var(--cross) var(--ease); }
 .fb-video, .fb-art, .fb-over,
 .fb-top, .fb-bot, .fb-wash,
@@ -207,17 +243,15 @@
 /* Phase 1. The title melts into the poster: it fades where it stands,
    settling slightly inward and drifting toward the corner the box is
    travelling to, so it reads as being absorbed rather than switched off. */
-.fb.morph .fb-morph { -webkit-clip-path: inset(0px 576px 0px 0px round 12px);
-                              clip-path: inset(0px 576px 0px 0px round 12px); }
+.fb.morph .fb-morph { -webkit-clip-path: inset(0px 388px 7px 0px round 12px);
+                              clip-path: inset(0px 388px 7px 0px round 12px); }
 .fb.morph .fb-group { opacity: 0; transform: translate(-48px, 12px) scale(.94); }
 .fb.morph .fb-meta { opacity: 0; }
 .fb.morph .fb-poster,
 .fb.morph .fb-shadow { opacity: 1; }
 
-/* The green line and the buttons travel to the cluster. Transform only —
-   their boxes never move, so nothing reflows and nothing else notices. */
-.fb.morph .fb-status { transform: translate(-188px, 49px); }
-.fb.morph .fb-ctas   { transform: translate(-188px, 40px); }
+/* The green line and the buttons do not move at all — only the words in
+   the green line change, and they cross over in place. */
 .fb.morph .fb-status .fb-s0 { opacity: 0; }
 .fb.morph .fb-status .fb-s1 { opacity: 1; }
 
@@ -255,7 +289,6 @@
   .fb-morph { transition: none; }
   .fb-group { transition: opacity var(--morph) linear; }
   .fb.morph .fb-group { transform: none; }
-  .fb-status, .fb-ctas { transition: none; }
   .fb-meta { transition: opacity var(--morph) linear; }
   .fb.morph .fb-meta { height: auto !important; margin-top: 38px !important; }
 }

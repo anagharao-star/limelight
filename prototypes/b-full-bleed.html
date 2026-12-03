@@ -31,10 +31,10 @@
 
   <h3>Resting state</h3>
   <ul>
-    <li><b>No edges anywhere.</b> The art runs the full width and both fades land on the page's own colour — #121212, the same hex <code>.stage</code> is painted in — so there is no tone for it to melt into that is a shade off the page it sits in. Top fade: page colour at 0 % to clear by 14 % of the height. Bottom: clear at 72 % to page colour at 100 %.</li>
+    <li><b>No edges anywhere.</b> The art runs the full width and both fades land on the page's own colour — #121212, the same hex <code>.stage</code> is painted in — so there is no tone for it to melt into that is a shade off the page it sits in. Top fade: page colour at 0 % to clear by 14 % of the height. Bottom: clear at 72 % to page colour at 100 %. Checked over bright and dark frames at 1280, 1440 and 1600: no band, no seam, no line.</li>
     <li>A left wash behind the text, 85 % at the edge and gone by 45 % across. A gradient flowing in from the side, never a shape sitting on the frame.</li>
     <li><b>Emphasis without a cutout and without a scrim.</b> No vignette, nothing positioned over a face — just <code>brightness(1.04)</code> on the picture. The character overlay carries the identical filter, because it is the same photograph cut in two: 4 % on one half and not the other would draw the cut as a line.</li>
-    <li>The text block is Showcase's, to the pixel: column at x244, logo box y591, meta y755, green line y794, buttons y848.</li>
+    <li>The text column's left edge is the <b>My Watchlist</b> heading's, read off that element at runtime rather than written down, so the unit and the row below it line up whatever the shelf does.</li>
   </ul>
 
   <h3>Character-safe overlay</h3>
@@ -51,9 +51,11 @@
     <li><b>Roll, 800 ms.</b> The key art and the overlay crossfade into the clip, and the fog comes off: the top fade drops to 0.7 and clears by 10 %, the bottom holds back to 80 %, and the only legibility help left is a rake up from the bottom-left corner — a wash plus 12 px of blur, masked on the same rake so its own edge is a gradient and never a line. The centre and the right of the picture are completely clear: no blur, no scrim, no tint.</li>
   </ul>
 
-  <h3>The cluster</h3>
+  <h3>One position, two states</h3>
   <ul>
-    <li>Anchored to the bottom-left corner at 56 / 56. Poster, 28 px, green line, 20 px, buttons. Measured at 1280, 1600 and 3840 wide — scale 0.61, 0.83 and 1.95 — and identical at all three, because the canvas is a fixed 1920 that is scaled, not reflowed. Nothing in it touches anything else.</li>
+    <li>Rest and playing are the <b>same anchored container</b> at the same left edge and the same floor. The button row is the fixed point of the whole unit — same x, same y, never animated, never moved — and the green line sits 20 px above it in both states. Only what is inside the container changes.</li>
+    <li>Playing: poster, 24 px, green line, 20 px, buttons. Measured at 1280, 1440, 1600 and 3840 wide, and identical at all of them, because the canvas is a fixed 1920 that is scaled, not reflowed.</li>
+    <li><b>All of it is one layer above everything.</b> No fade, wash, mask or blur is ever above the UI or is its parent, at rest, while playing or anywhere in between, so nothing here is ever dimmed or softened by the treatments under it. Hit-tested mid-playback: the topmost thing over the poster, the green line and both buttons is the UI itself.</li>
     <li>While the clip runs that is the whole of the interface: a poster, a line of green, and the two buttons. No controls, no sound icon, no progress.</li>
   </ul>
 
@@ -67,9 +69,10 @@
 
   <h3>Spec</h3>
   <ul>
-    <li>Media x0 y96, 1920 × 908. Fades are painted in the page's own colour rather than masked, because the bottom one has to sit above the character overlay.</li>
+    <li>Media x0 y96, 1920 × 908. Fades are painted in the page's own colour rather than masked, because the bottom one has to sit above the character overlay. Every one of them is an eased eight-stop ramp landing exactly on #121212 — a two-stop linear fade bands visibly on a flat sky — and the blur's mask ramps away across 46 % of the frame, so its own rectangular boundary is nowhere near anything still blurred.</li>
     <li>Text x160. Logo box y523, 380 × 126, every treatment scaled to the same optical area inside it. Meta y687, status y726, buttons y780 × 60 tall.</li>
-    <li>Poster 200 × 300 (2:3) at x56 y515, radius 12 — the same size for every title. Supplied posters normalised by a centred cover crop, never stretched.</li>
+    <li>Buttons y848 and green line y803 in both states. Rest adds a meta row at y765 and a logo box at y601; playing replaces those with the poster at y479.</li>
+    <li>Poster 200 wide, aspect-ratio 2/3, object-fit cover, radius 12, one shadow — <b>identical for every title</b>, never set per show. Each uses its own dedicated 2:3 poster file, never a crop of the background art.</li>
     <li>Every transition is cubic-bezier(.22, 1, .36, 1): 600 ms to change shape or position, 800 ms to fade anything into anything, 300 ms for a focus state. Nothing else, anywhere.</li>
     <li>Everything absolute, so nothing in the unit ever reflows and the morph never touches layout.</li>
     <li>Best Medicine runs on the new 3840 × 2160 master, in Showcase as well as here; its poster is a 2:3 window cut from the same file.</li>
