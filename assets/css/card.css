@@ -73,17 +73,19 @@
 .ll-card { position: absolute; inset: 0; border-radius: 35px; overflow: hidden; }
 
 /* 7 — the key art. Crisp: cover-fit, full opacity, no filter, no grain.
-   Overhangs 16 px left and right — not scaled — so the parallax can slide it
-   without ever pulling the art away from the card edge. Vertical inset stays
-   at 0 so the framing set by --focal is exactly what you see. */
-.ll-art { position: absolute; top: 0; bottom: 0; left: -16px; right: -16px; background-color: var(--seed, #0b0b0d);
+   Overhangs 24 px on every side — not scaled — so the parallax can slide it
+   in either axis without ever pulling the art away from a card edge. The
+   vertical overhang covers the largest vertical travel any picture layer
+   has (10 px on the scrim) with 14 px to spare, and the idle drift's ±2 px
+   and 1.5 % scale on top of that. */
+.ll-art { position: absolute; inset: -24px; background-color: var(--seed, #0b0b0d);
   background-image: var(--key); background-size: cover; background-position: var(--focal, 50% 50%); }
 
 /* 7b — the trailer. Same box and the same overhang as the key art, because it
    replaces it: when autoplay is running it crossfades in on top and takes the
    art's place in the parallax ramp, so nothing about the movement changes. */
-.ll-video { position: absolute; top: 0; bottom: 0; left: -16px; right: -16px;
-  width: calc(100% + 32px); height: 100%; object-fit: cover; opacity: 0; }
+.ll-video { position: absolute; inset: -24px;
+  width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; opacity: 0; }
 
 /* ============ ON TOP OF THE CARD (clipped to radius 35) ============ */
 
@@ -234,23 +236,42 @@
 
    The text rides on .ll-quip and .ll-block rather than their .ll-text parent
    so each can take its own distance. */
-/* --py is the pointer's vertical axis and nothing else drives it: the
-   remote is left and right only, exactly as it was. It arrives already
-   scaled to 0.4 of the horizontal input, so the ramp below is what sets
-   the ceiling — 15 px on the art and 25 px on the scrim, which at full
-   deflection is the ±6 and ±10 the picture is allowed to travel.
+/* Two numbers now, --px and --py, both -1..1, on one transform and one
+   transition per layer. The vertical ramp is a little over half the
+   horizontal one at every step, so the card leans rather than slides:
+   4/3, 8/5, 11/7, 13/8, 15/9, 17/10, 23/14, 29/18.
 
-   The copy has no vertical component at all: the quip, the lockup, the
-   meta and the buttons never move down, in any state. */
-.ll-bleed { transform: translate(calc(var(--px) *  4px), calc(var(--py) *  9px)); }
-.ll-art   { transform: translate(calc(var(--px) *  8px), calc(var(--py) * 15px)); }
-.ll-video { transform: translate(calc(var(--px) *  8px), calc(var(--py) * 15px)); }
-.ll-soft  { transform: translate(calc(var(--px) * 11px), calc(var(--py) * 18px)); }
-.ll-tint  { transform: translate(calc(var(--px) * 13px), calc(var(--py) * 20px)); }
-.ll-shade { transform: translate(calc(var(--px) * 15px), calc(var(--py) * 22px)); }
-.ll-scrim { transform: translate(calc(var(--px) * 17px), calc(var(--py) * 25px)); }
-.ll-quip  { transform: translateX(calc(var(--px) * 23px)); }
-.ll-block { transform: translateX(calc(var(--px) * 29px)); }
+   The remote drives --px only, exactly as before. --py is the pointer,
+   plus the one-off lean that arriving with ▼ or ▲ glides out of. */
+.ll-bleed { transform: translate(calc(var(--px) *  4px), calc(var(--py) *  3px)); }
+.ll-art   { transform: translate(calc(var(--px) *  8px), calc(var(--py) *  5px)); }
+.ll-video { transform: translate(calc(var(--px) *  8px), calc(var(--py) *  5px)); }
+.ll-soft  { transform: translate(calc(var(--px) * 11px), calc(var(--py) *  7px)); }
+.ll-tint  { transform: translate(calc(var(--px) * 13px), calc(var(--py) *  8px)); }
+.ll-shade { transform: translate(calc(var(--px) * 15px), calc(var(--py) *  9px)); }
+.ll-scrim { transform: translate(calc(var(--px) * 17px), calc(var(--py) * 10px)); }
+.ll-quip  { transform: translate(calc(var(--px) * 23px), calc(var(--py) * 14px)); }
+.ll-block { transform: translate(calc(var(--px) * 29px), calc(var(--py) * 18px)); }
+
+/* ---- Variant: still ----
+   Same card, same depth, with the lockup taken out of it. The words,
+   the meta and the buttons are nailed down and only the picture and the
+   quip move, so the thing the eye is reading never drifts under it.
+
+   And the first movement after focus arrives is the quip on its own: one
+   line of type shifting while everything else holds is what says the card
+   has woken up. From the second movement the picture joins in. The cue
+   is re-armed every time focus re-enters the card. */
+.ll.still .ll-block { transform: none; }
+.ll.still.cue .ll-bleed, .ll.still.cue .ll-art, .ll.still.cue .ll-video,
+.ll.still.cue .ll-soft, .ll.still.cue .ll-tint, .ll.still.cue .ll-shade,
+.ll.still.cue .ll-scrim { transform: none; }
+
+/* Arriving with ▼ or ▲ sets --py for one frame with no transition, so the
+   lean is in place before the glide back to centre starts. */
+.ll.jump .ll-bleed, .ll.jump .ll-art, .ll.jump .ll-video, .ll.jump .ll-soft,
+.ll.jump .ll-tint, .ll.jump .ll-shade, .ll.jump .ll-scrim,
+.ll.jump .ll-quip, .ll.jump .ll-block { transition: none; }
 
 /* While the pointer is driving, the lerp in card.js is the smoothing — a
    600 ms transition on top of it would only add lag — and when it leaves,

@@ -28,13 +28,13 @@ window.PROTOS = [
   },
   {
     id: 'c',
-    file: 'c-live-now.html',
-    name: 'C · Live Now',
-    pattern: 'Live-first split layout',
-    blurb: 'For live events: a large live tile with start-over, and a column of actions. The rest of the day’s slate sits underneath.',
-    path: 'Nav ▼ Live tile ▶ Actions ▼ Also on ▼ My Watchlist',
-    strengths: 'Puts live and sports first. 2D routing between tile and actions.',
-    risks: 'Needs a live data feed and a fallback when nothing is live.'
+    file: 'c-cutout.html',
+    name: 'C · Cutout',
+    pattern: 'Cutout card, characters out of frame',
+    blurb: 'A card a little shorter than Showcase, lit from behind by a wide field of the show’s own colour, with the cast cut out and standing up through the top edge. Resting on it steps them back into their own trailer.',
+    path: 'Nav ▼ Add to My Stuff ▼ My Watchlist',
+    strengths: 'Depth and a show colour with no scrim and no fog. The breakout is the only thing that leaves the card, so the page still reads as a page.',
+    risks: 'Needs a clean full-figure cutout per title, and the plate behind it is the same photograph.'
   }
 ];
 
@@ -57,6 +57,25 @@ window.PROTOS = [
 
    bg   dominant tone, painted under the image so there is no flash on load.
    pos  background-position for the hero.
+
+   `cut` is the whole per-show contract for prototype C, the same idea one
+   layer up: the colour of the light behind the figures, how strong it is,
+   and where the cutout stands.
+     cutout   the characters trimmed to their own bounds rather than left
+              on the full canvas, so C can stand them anywhere at any size
+     ar       that file's own aspect, so the width follows the height
+     glow     "r, g, b" the field behind the figures
+     core     "r, g, b" a hotter centre stop, where the show has one
+     glowOp   how strong that field is for this title
+     gradeOp  how much of the same colour is graded back over the art
+     x        where the cutout stands, % of the card width
+     h        its height as a % of the card — informational: `out` is what
+              actually sets it, since the bottom is flush with the card
+     out      how far the tallest head rises above the card top, LR
+     outM     the same on the phone
+     face     the face line as a fraction of the cutout's own height — the
+              point the autoplay push grows from
+     tbd      placeholder art, flagged on canvas under ?debug=1
 
    `card` holds everything the Limelight promo card needs on top of that. It is
    the whole per-show contract for the component — swap this object and the card
@@ -88,6 +107,14 @@ window.SHOWS = {
          Held near the top of the frame to keep the cast's heads well clear of
          the card edge; the bottom of this one carries nothing. */
       focal: '50% 6%'
+    },
+    /* The brightest of the set: a golden backdrop with the most light in
+       it, and the only cutout with room for the full 96 px of breakout. */
+    cut: {
+      cutout: 'assets/content/doc/cutout.png', ar: 588 / 1053,
+      glow: '242, 166, 90', glowOp: .60, gradeOp: .40,
+      x: 66, h: 115, out: 96, outM: 90, face: .28,
+      focal: '50% 18%'
     }
   },
   accused: {
@@ -104,6 +131,15 @@ window.SHOWS = {
       tagline: 'Season 2 now streaming on FOX One',
       accent: '#FFB14E',
       tint: '200, 100, 42', shade: '26, 12, 4',
+      focal: '50% 46%'
+    },
+    /* High contrast and deep shadows, with a hotter core in the middle of
+       the field. All four stand as one group, so the cutout is the four
+       of them together and `x` is the group's centre. */
+    cut: {
+      cutout: 'assets/content/accused/cutout.png', ar: 883 / 887,
+      glow: '255, 138, 61', core: '255, 177, 78', glowOp: .55, gradeOp: .35,
+      x: 71, h: 108, out: 56, outM: 50, face: .13,
       focal: '50% 46%'
     }
   },
@@ -122,6 +158,15 @@ window.SHOWS = {
       accent: '#3CFF8A',
       tint: '14, 42, 26', shade: '3, 27, 15',
       focal: '50% 44%'
+    },
+    /* A cool moonlit backdrop with warm skin. The teal is in the field
+       and in the grade over the plate — never on the cutout, which sits
+       above both of them, so the faces stay the colour they were shot. */
+    cut: {
+      cutout: 'assets/content/murder-small-town/cutout.png', ar: 552 / 874,
+      glow: '79, 179, 191', glowOp: .50, gradeOp: .35,
+      x: 68, h: 112, out: 72, outM: 64, face: .07,
+      focal: '50% 40%'
     }
   },
   bestmed: {
@@ -155,29 +200,24 @@ window.SHOWS = {
       accent: '#FFD166',
       tint: '140, 24, 18', shade: '30, 5, 4',
       focal: '50% 40%'
+    },
+    /* PLACEHOLDER. New Baywatch art is coming and this is the only place
+       it lands: swap the two paths on the line below — the plate and the
+       cutout — and nothing else in C changes. Flagged on canvas under
+       ?debug=1 so nobody reviews it as finished. */
+    cut: {
+      art: 'assets/content/baywatch/hero.jpg', cutout: 'assets/content/baywatch/cutout.png',
+      ar: 1066 / 1200, tbd: true,
+      glow: '255, 90, 60', core: '255, 209, 102', glowOp: .55, gradeOp: .35,
+      x: 68, h: 110, out: 80, outM: 72, face: .08,
+      focal: '50% 30%'
     }
   }
 };
 
-/* Live event used by prototype C. */
-window.LIVE = {
-  main: {
-    title: 'Eagles at Cowboys', league: 'NFL on FOX', slot: 'Sunday Night Football',
-    home: { code: 'DAL', score: 14 }, away: { code: 'PHI', score: 17 },
-    clock: 'Q3 · 8:42', progress: 0.58,
-    art: { c0: '#040a0c', c1: '#1d6d78', c2: '#0e3a2a', c3: '#274a8a', x1: '50%', y1: '26%', x2: '10%', y2: '100%', bx: '50%' }
-  },
-  /* The also-on row carries the five supplied titles, so the real key art is
-     present in this concept too. None of them are live, so each states that
-     explicitly rather than the renderer guessing from the note text. */
-  more: [
-    { show: 'accused',  note: 'New season', live: false },
-    { show: 'murder',   note: 'Streaming now', live: false },
-    { show: 'bestmed',  note: 'New season', live: false },
-    { show: 'baywatch', note: 'Coming soon', live: false },
-    { show: 'doc',      note: 'New episode Tuesday', live: false }
-  ]
-};
+/* The slate prototype C runs. Best Medicine is not in it: there is no
+   full-figure cutout for that title yet, and C is nothing without one. */
+window.CUT_ORDER = ['murder', 'doc', 'accused', 'baywatch'];
 
 /* Rails below the Limelight. A card's second value is either a SHOWS key, which
    draws the real tile art, or a gradient sampled from the comp for the titles we

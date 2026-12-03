@@ -14,7 +14,10 @@
 (() => {
   'use strict';
 
-  const W = 1920, H = 1080;
+  /* The canvas. 1920 × 1080 unless a prototype asks for another one —
+     C ships a 390 × 844 phone variant of the same unit, and everything
+     that measures the canvas reads these rather than a literal. */
+  let W = 1920, H = 1080;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const h = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
@@ -87,8 +90,16 @@
   ---------------------------------------------------------------- */
   TV.init = function (cfg) {
     TV.cfg = cfg;
+    /* A prototype may author on another canvas. Set before anything
+       measures it, so fit(), the focus map and the rail clamps all agree. */
+    if (cfg.canvas) {
+      W = cfg.canvas.w; H = cfg.canvas.h;
+      TV.W = W; TV.H = H;
+      document.documentElement.style.setProperty('--canvas-w', W + 'px');
+      document.documentElement.style.setProperty('--canvas-h', H + 'px');
+    }
     stage = $('.stage'); page = $('.page');
-    if (!$('.nav')) TV.shell({ selected: cfg.selectedTab });
+    if (cfg.shell !== false && !$('.nav')) TV.shell({ selected: cfg.selectedTab });
 
     // Default routes for the shell, then prototype routes on top.
     const base = { '@nav': { up: null, down: () => cfg.primary }, '@shelf-0': { up: () => cfg.primary } };
@@ -128,7 +139,11 @@
     if (k) { e.preventDefault(); input(k, e.repeat); return; }
     const flag = { s: 'safe', f: 'map', c: 'ref', n: 'notes' }[e.key.toLowerCase()];
     if (flag) return toggle(flag);
-    if (TV.cfg.pick && /^[1-9]$/.test(e.key)) { e.preventDefault(); TV.pick(+e.key - 1); }
+    /* A prototype's own review keys — P flips A's parallax variant, M flips
+       C between the TV canvas and the phone. Claimed here so they can never
+       collide with the remote keys or the overlay flags above. */
+    if (TV.cfg.onKey && TV.cfg.onKey(e) === true) { e.preventDefault(); return; }
+    if (pickers().length && /^[1-9]$/.test(e.key)) { e.preventDefault(); TV.pick(+e.key - 1); }
   }
 
   function input(k, repeat) {
@@ -217,7 +232,8 @@
     const rail = el.closest('.rail');
     if (rail && !rail.hasAttribute('data-fixed')) {
       let tx = +rail.dataset.tx || 0;
-      const left = el.offsetLeft, minL = 160, maxL = W - 160 - el.offsetWidth;
+      const pad = TV.cfg.railPad != null ? TV.cfg.railPad : 160;
+      const left = el.offsetLeft, minL = pad, maxL = W - pad - el.offsetWidth;
       if (left + tx > maxL) tx = maxL - left; else if (left + tx < minL) tx = minL - left;
       tx = Math.min(0, tx);
       rail.dataset.tx = tx; rail.style.transform = `translateX(${tx}px)`;
@@ -298,27 +314,29 @@
   /* ---------------------------------------------------------------
      Review bar (outside the 1920×1080 canvas)
   ---------------------------------------------------------------- */
-  /* An optional per-prototype picker, declared as cfg.pick. It lives in the
-     review bar, outside the 1920 × 1080 canvas, so a prototype can offer a way
-     to flip through content without putting a control into the design. */
+  /* Optional per-prototype pickers, declared as cfg.pick — one object or an
+     array of them. They live in the review bar, outside the canvas, so a
+     prototype can offer a way to flip through content or switch a variant
+     without putting a control into the design. The first one is the one the
+     number keys drive; the rest are clicked, or driven by a prototype key. */
+  const pickers = () => [].concat(TV.cfg.pick || []);
+
   function pickGroup() {
-    const p = TV.cfg.pick;
-    if (!p) return '';
-    return `<div class="grp" title="${p.title || ''}">
+    return pickers().map((p, i) => `<div class="grp" title="${p.title || ''}">
       <span class="label">${p.label}</span>
-      <button data-pick-step="-1" aria-label="Previous ${p.label}">‹</button>
-      <span class="name pick-name">${p.options[p.value || 0]}</span>
-      <button data-pick-step="1" aria-label="Next ${p.label}">›</button>
-    </div>`;
+      <button data-pick="${i}" data-pick-step="-1" aria-label="Previous ${p.label}">‹</button>
+      <span class="name pick-name" data-pick-name="${i}">${p.options[p.value || 0]}</span>
+      <button data-pick="${i}" data-pick-step="1" aria-label="Next ${p.label}">›</button>
+    </div>`).join('');
   }
 
-  /* Selects the nth option of cfg.pick, from the bar, a number key or script. */
-  TV.pick = function (n) {
-    const p = TV.cfg.pick;
+  /* Selects the nth option of picker `i`, from the bar, a number key or script. */
+  TV.pick = function (n, i) {
+    const p = pickers()[i || 0];
     if (!p) return;
     n = (n + p.options.length) % p.options.length;
     p.value = n;
-    const name = $('.review-bar .pick-name');
+    const name = $(`.review-bar [data-pick-name="${i || 0}"]`);
     if (name) name.textContent = p.options[n];
     p.onPick(n);
   };
@@ -354,7 +372,10 @@
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.k) input(b.dataset.k);
       else if (b.dataset.flag) toggle(b.dataset.flag);
-      else if (b.dataset.pickStep) TV.pick((TV.cfg.pick.value || 0) + +b.dataset.pickStep);
+      else if (b.dataset.pickStep) {
+        const i = +b.dataset.pick || 0, p = pickers()[i];
+        TV.pick((p.value || 0) + +b.dataset.pickStep, i);
+      }
       b.blur();
     });
     const tpl = $('#notes');

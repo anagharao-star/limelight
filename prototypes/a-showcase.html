@@ -116,6 +116,13 @@
 
   const inCard = el => el && el.dataset.group === 'cta';
 
+  /* Parallax variant. ?parallax=still opens in it, P flips it live, and the
+     review bar carries the label — review chrome, outside the canvas. */
+  const VARIANTS = ['full', 'still'];
+  const qs = new URLSearchParams(location.search);
+  let vIdx = Math.max(0, VARIANTS.indexOf((qs.get('parallax') || 'full').toLowerCase()));
+  LimelightCard.setVariant(VARIANTS[vIdx]);
+
   /* Every focus position on the card has a resting offset for the parallax,
      and the layers glide to it and stop. Nothing pushes out and springs back,
      so there is no end to bounce at — moving between the CTAs is one travel
@@ -131,17 +138,34 @@
     routes: {
       '@cta': { up: 'nav-home', down: 's0-0' }
     },
-    pick: {
-      label: 'Title', title: 'Show this card with another title',
-      options: ORDER.map(k => SHOWS[k].title), value: 0, onPick: setShow
+    pick: [
+      {
+        label: 'Title', title: 'Show this card with another title',
+        options: ORDER.map(k => SHOWS[k].title), value: 0, onPick: setShow
+      },
+      {
+        label: 'Parallax', title: 'full · every layer follows the pointer. still · the lockup never moves, and the first movement is the quip alone. Press P.',
+        options: VARIANTS, value: vIdx,
+        onPick(n) { vIdx = n; LimelightCard.setVariant(VARIANTS[n]); }
+      }
+    ],
+    onKey(e) {
+      if (e.key.toLowerCase() !== 'p') return false;
+      TV.pick(vIdx + 1, 1);
+      return true;
     },
     /* The parallax only runs while the remote is on the card. Arriving glides
        the layers to that CTA's resting offset, which is what says the unit
        has focus; leaving takes them back to centre. */
-    onFocus(el) {
+    onFocus(el, prev, via) {
       const f = el.dataset.f;
+      const arriving = inCard(el) && !inCard(prev);
       LimelightCard.live(inCard(el));
       LimelightCard.restAt(REST[f] || 0);
+      /* ▼ onto the card leans it away from where the remote came from and
+         glides that lean out; ▲ from the rails leans it the other way.
+         ◀ ▶ along the row never touch the vertical axis. */
+      if (arriving) LimelightCard.enterFrom(via);
       /* Autoplay is bound to the primary button, not to the card: holding
          there is what says the unit is selected. Anything else leaves. */
       LimelightCard.autoplay(f === 'cta-add', inCard(el) ? el : null);

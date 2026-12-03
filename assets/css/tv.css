@@ -5,6 +5,11 @@
    ================================================================== */
 
 :root {
+  /* The authoring canvas. Every prototype is drawn at this size and scaled
+     to the window, never reflowed. C overrides it for its phone variant —
+     tv.js sets both custom properties from cfg.canvas. */
+  --canvas-w: 1920px;
+  --canvas-h: 1080px;
   --bg: #121212;
   --fg: #fff;
   --fg-2: rgba(255, 255, 255, .74);
@@ -23,11 +28,11 @@ html.embed { --bar-h: 0px; }
 html, body { height: 100%; background: #050505; color: var(--fg); font-family: var(--font); overflow: hidden; -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none; }
 
 .viewport { position: fixed; left: 0; top: 0; right: 0; bottom: var(--bar-h); overflow: hidden; }
-.stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: var(--bg); overflow: hidden; isolation: isolate; }
-.page { position: absolute; left: 0; top: 0; width: 1920px; transition: transform .55s var(--ease); will-change: transform; }
+.stage { position: absolute; left: 0; top: 0; width: var(--canvas-w); height: var(--canvas-h); transform-origin: 0 0; background: var(--bg); overflow: hidden; isolation: isolate; }
+.page { position: absolute; left: 0; top: 0; width: var(--canvas-w); transition: transform .55s var(--ease); will-change: transform; }
 
 /* ---------- Top navigation (matches the comp: 1920 px grid) ---------- */
-.nav { position: absolute; left: 0; top: 0; width: 1920px; height: 140px; z-index: 30; }
+.nav { position: absolute; left: 0; top: 0; width: var(--canvas-w); height: 140px; z-index: 30; }
 .nav::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18,18,18,.84) 0%, rgba(18,18,18,.5) 56%, rgba(18,18,18,0) 100%); transition: background .3s; }
 .stage.scrolled .nav::before { background: rgba(18,18,18,.94); height: 132px; -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); }
 .nav .logo { position: absolute; left: 120px; top: 46px; width: 182px; height: 40px; }
@@ -116,8 +121,8 @@ html, body { height: 100%; background: #050505; color: var(--fg); font-family: v
 
 .guide-safe { position: absolute; inset: 54px 96px; border: 2px dashed rgba(255, 214, 10, .85); z-index: 80; pointer-events: none; display: none; }
 .guide-safe::after { content: "Title-safe 5%"; position: absolute; right: 0; bottom: 100%; padding: 4px 10px; font-size: 16px; font-weight: 600; color: #111; background: rgba(255,214,10,.95); }
-.guide-ref { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 75; opacity: .55; pointer-events: none; display: none; }
-.map { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 85; pointer-events: none; display: none; }
+.guide-ref { position: absolute; inset: 0; width: var(--canvas-w); height: var(--canvas-h); z-index: 75; opacity: .55; pointer-events: none; display: none; }
+.map { position: absolute; inset: 0; width: var(--canvas-w); height: var(--canvas-h); z-index: 85; pointer-events: none; display: none; }
 .stage.show-safe .guide-safe, .stage.show-ref .guide-ref, .stage.show-map .map { display: block; }
 .stage.show-map [data-f] { outline: 2px dashed rgba(93, 255, 197, .55); outline-offset: 4px; }
 .map text { font: 600 18px var(--font); fill: #07140f; paint-order: stroke; stroke: #5dffc5; stroke-width: 6px; stroke-linejoin: round; }

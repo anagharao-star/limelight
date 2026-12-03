@@ -189,23 +189,48 @@
 
   let isLive = false, restX = 0;
 
-  /* The single number the whole remote parallax runs on. Horizontal only —
-     the remote never drives the vertical axis. */
+  /* The single number the remote parallax runs on. Horizontal only — ◀ ▶
+     are the only keys that set a resting offset. */
   function offset(x) {
     if (card) card.style.setProperty('--px', clamp(x).toFixed(3));
   }
 
+  /* ---------------- Variant ----------------
+     full   every layer follows the pointer, the lockup included
+     still  the lockup, meta and buttons are nailed down, and the first
+            movement after focus arrives is the quip on its own
+
+     ?parallax=still picks it on load, P flips it live. The class lives on
+     .ll, which outlives a show swap, so flipping mid-session holds. */
+  let variant = 'full', moves = 0;
+
+  function applyVariant() {
+    if (!card) return;
+    card.classList.toggle('still', variant === 'still');
+    card.classList.toggle('cue', variant === 'still' && moves === 1);
+  }
+
+  /* One "movement" is one discrete thing that changes where the layers are
+     headed: arriving on a CTA, stepping to the other one, or the pointer
+     picking the card up. The cue is only ever the first of them. */
+  function movement() {
+    moves += 1;
+    applyVariant();
+  }
+
   /* ---------------- Pointer follow ----------------
-     The remote path above is untouched. This is the mouse, and it adds a
-     second axis on top: x as before, y at 0.4 of it, so the picture leans
-     into the pointer without the copy ever moving.
+     The remote path above is untouched. This is the mouse — the stand-in
+     for a thumb on the remote's touch surface — and it drives both axes
+     off the same measurement: the pointer's distance from the centre of
+     the card as a fraction of half its width and half its height.
 
      It is smoothed by a lerp on every frame rather than by a transition —
      current += (target - current) * 0.08 — so it glides and can never
      snap, and the CSS transition is off while it is running because a
      600 ms ease on top of a per-frame lerp is just lag. Leaving the card
-     hands it back to a 900 ms ease to the resting offset. */
-  const EASE_IN = 0.08, Y_GAIN = 0.4, BACK = 900;
+     hands it back to a 900 ms ease to the resting offset, vertical to
+     dead centre. */
+  const EASE_IN = 0.08, BACK = 900;
 
   let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, tracking = false, backT = 0;
 
@@ -213,14 +238,15 @@
     if (!isLive || still.matches) return;
     const r = card.getBoundingClientRect();
     tx = clamp((e.clientX - (r.left + r.width / 2)) / (r.width / 2));
-    ty = clamp((e.clientY - (r.top + r.height / 2)) / (r.height / 2)) * Y_GAIN;
+    ty = clamp((e.clientY - (r.top + r.height / 2)) / (r.height / 2));
     if (!tracking) {
       tracking = true;
       clearTimeout(backT);
       card.classList.remove('returning');
       card.classList.add('tracking');
       cx = parseFloat(card.style.getPropertyValue('--px')) || 0;
-      cy = 0;
+      cy = parseFloat(card.style.getPropertyValue('--py')) || 0;
+      movement();
     }
   }
 
@@ -296,6 +322,7 @@
       card = host.querySelector('.ll');
       card.addEventListener('pointermove', onPointerMove);
       card.addEventListener('pointerleave', releasePointer);
+      applyVariant();
       startIdle();
 
       /* Real DOM focus, not just the engine's class.
@@ -355,16 +382,53 @@
     },
 
     /* True while the remote is anywhere on the card; off means dead square.
-       This drives the parallax only — autoplay is bound to one button. */
+       This drives the parallax only — autoplay is bound to one button.
+       Leaving takes both axes back to 0 and re-arms the still variant's
+       cue, so the next arrival starts with the quip on its own again. */
     live(on) {
+      const was = isLive;
       isLive = !!on;
-      if (!isLive) { restX = 0; releasePointer(); offset(0); card.style.setProperty('--py', '0'); }
+      if (!isLive) {
+        restX = 0; releasePointer(); offset(0);
+        card.style.setProperty('--py', '0');
+        moves = 0; applyVariant();
+      } else if (!was) { moves = 0; applyVariant(); }
     },
 
     /* Where the layers come to rest for the thing that now has focus. The
        card glides there and stops: there is no push-out and no return, so
        there is no end for it to bounce at. Off the card, rest is dead centre. */
-    restAt(x) { restX = isLive ? x : 0; offset(restX); },
+    restAt(x) {
+      const to = isLive ? x : 0;
+      if (isLive && to !== restX) movement();
+      restX = to; offset(restX);
+    },
+
+    /* Arriving on the card with ▼ or ▲ leans it the way the remote came
+       from and glides that lean out: -0.6 from above, +0.6 from below, to
+       0 on the card's own 600 ms ease. The lean is set with the transition
+       off for one frame, so it is in place before the glide starts and
+       nothing snaps into it. ◀ ▶ never touch this axis. */
+    enterFrom(dir) {
+      if (!card || still.matches) return;
+      const py = dir === 'down' ? -0.6 : dir === 'up' ? 0.6 : null;
+      if (py === null) return;
+      card.classList.add('jump');
+      card.style.setProperty('--py', String(py));
+      void card.offsetWidth;
+      card.classList.remove('jump');
+      /* Released on the next frame, so the lean is painted before the glide
+         starts. The timeout is the backstop: rAF does not run in a
+         background tab, and without it the card would sit leaned until the
+         tab came back. */
+      const release = () => { if (!tracking) card.style.setProperty('--py', '0'); };
+      requestAnimationFrame(release);
+      setTimeout(release, 60);
+    },
+
+    /* full | still — see applyVariant. */
+    get variant() { return variant; },
+    setVariant(v) { variant = v === 'still' ? 'still' : 'full'; applyVariant(); return variant; },
 
     /* Autoplay is tied to one target: the primary button. Holding there is
        what "the unit is selected" means, and three seconds of it is the cue.

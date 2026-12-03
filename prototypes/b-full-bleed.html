@@ -137,11 +137,14 @@
       label: 'Title', title: 'Show this unit with another title',
       options: ORDER.map(k => SHOWS[k].title), value: 0, onPick: setShow
     },
+    /* The review bar's own D-pad buttons never touch the keyboard, so the
+       engine hands every input here and the unit treats it as one. */
+    onInput() { FullBleed.kick(); },
     onFocus(el) {
-      const f = el.dataset.f;
-      /* Autoplay is bound to the primary button, not to the unit: holding
-         there is what says it is selected. Anything else leaves. */
-      FullBleed.autoplay(f === 'cta-add', inUnit(el) ? el : null);
+      /* Armed on either button: the preview is what happens when the
+         remote stops moving, not what happens on one particular button.
+         Anything outside the unit leaves. */
+      FullBleed.autoplay(inUnit(el), inUnit(el) ? el : null);
     },
     onSelect(el) {
       const f = el.dataset.f, k = ORDER[idx], s = SHOWS[k];

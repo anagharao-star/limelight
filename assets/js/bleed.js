@@ -110,14 +110,31 @@
      starts, and the same two reversed on the way out. These are the
      durations in bleed.css; both directions read them, so the way out is
      the way in backwards. */
-  const DWELL = 3000;
   const PHASE = ['morph', 'roll'];
   const MS = { morph: 600, roll: 800 };
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  /* ---------------- The idle model ----------------
+     The preview is not a one-shot on arrival. It is what happens whenever
+     the remote stops moving: focus on either button plus IDLE_MS of
+     nothing starts it, and every input — a key, a pointer move, stepping
+     between the two buttons — clears that timer and starts it again from
+     zero. So ◀ ▶ ◀ ▶ and then a pause plays it once, IDLE_MS after the
+     last move, however many times you do it.
+
+     The same applies while it is up: any input reverses it, and the timer
+     starts again the moment it is back at rest, so pausing again replays
+     it. With AUTO_REPLAY off it needs one input before it will re-arm,
+     which is the "play once per visit" reading of the same machine. */
+  const IDLE_MS = Math.max(400, +new URLSearchParams(location.search).get('idle') || 3000);
+  const AUTO_REPLAY = true;
+
   /* `at` is the index of the last phase applied: -1 is at rest, 1 is fully
      running, and the classes on .fb are always exactly PHASE[0..at]. */
   let dwellT = 0, stepT = 0, at = -1, unwinding = false;
+  /* armed: focus is on one of this unit's buttons.
+     needInput: the machine is holding until one input arrives (AUTO_REPLAY off). */
+  let armed = false, needInput = false;
 
   function clearTimers() { clearTimeout(dwellT); clearTimeout(stepT); dwellT = stepT = 0; }
 
@@ -141,16 +158,26 @@
     if (e.propertyName === 'height' && at < 0) meta.style.height = '';
   }
 
-  /* Focus landing on the primary button arms the dwell; anything else
-     unwinds. Coming back part-way through an unwind picks up from wherever
-     it got to rather than starting over. */
-  function arm() {
+  /* Focus on either button arms the machine; leaving the unit disarms it
+     and puts away whatever is up. */
+  function arm() { armed = true; needInput = false; kick(); }
+  function disarm() { armed = false; clearTimeout(dwellT); dwellT = 0; unwind(); }
+
+  /* One input. At rest it restarts the dwell from zero; with the preview up
+     or on its way up it reverses it, and the dwell starts again by itself
+     once that has landed. */
+  function kick() {
+    if (!armed) return;
+    needInput = false;
+    if (at >= 0 || unwinding) { unwind(); return; }
+    dwell();
+  }
+
+  function dwell() {
+    clearTimeout(dwellT); dwellT = 0;
+    if (!armed || needInput || at >= 0 || unwinding) return;
     if (!video || !video.src) return;
-    clearTimers();
-    unwinding = false;
-    if (at >= PHASE.length - 1) return;
-    if (at >= 0) { stepUp(); return; }
-    dwellT = setTimeout(() => { dwellT = 0; stepUp(); }, DWELL);
+    dwellT = setTimeout(() => { dwellT = 0; stepUp(); }, IDLE_MS);
   }
 
   function stepUp() {
@@ -182,8 +209,11 @@
     if (p === 'roll') stopVideo();
     if (p === 'morph') collapse(false);
     at -= 1;
-    if (at >= 0) stepT = setTimeout(stepDown, still.matches ? 0 : MS[p]);
-    else { stepT = 0; unwinding = false; }
+    if (at >= 0) { stepT = setTimeout(stepDown, still.matches ? 0 : MS[p]); return; }
+    stepT = 0; unwinding = false;
+    /* Back at rest. The dwell starts again at once, so standing still here
+       plays it again; with AUTO_REPLAY off it waits for one input first. */
+    if (AUTO_REPLAY) dwell(); else needInput = true;
   }
 
   function play() {
@@ -204,15 +234,19 @@
     setTimeout(() => { if (v && at < PHASE.length - 1) v.pause(); }, MS.roll);
   }
 
-  /* Any key while the sequence is up puts it away. Select is swallowed, so
-     the first press only exits and does not also toggle My Stuff, and it
-     hands focus back to the primary button. A direction is let through, so
-     it both exits and moves where it was going. */
+  /* Every key is an input: at rest it restarts the dwell, and while the
+     sequence is up it puts it away. Select is swallowed in that second
+     case, so the first press only exits and does not also toggle My Stuff,
+     and it hands focus back to the primary button. A direction is let
+     through, so it both exits and moves where it was going. */
   function onKey(e) {
-    if (at < 0) return;
-    const sel = e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar';
-    unwind();
-    if (sel) { e.preventDefault(); e.stopPropagation(); rest(); }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const up = at >= 0 || unwinding;
+    kick();
+    if (!up) return;
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+      e.preventDefault(); e.stopPropagation(); rest();
+    }
   }
 
   function rest() { TV.focusById('cta-add', 'script'); }
@@ -251,6 +285,12 @@
         const b = e.target.closest && e.target.closest('.fb-btn');
         if (b && TV.current !== b) TV.focusById(b.dataset.f, 'hover');
       });
+
+      /* A pointer move is an input too — the stand-in for a thumb on the
+         remote's touch surface. Moving the mouse restarts the dwell and
+         puts a running preview away; a hand off the remote is what makes
+         it play. */
+      document.addEventListener('pointermove', kick);
 
       document.addEventListener('keydown', onKey, true);
 
@@ -293,14 +333,20 @@
       if (s.img.clip) video.src = TV.root + s.img.clip;
     },
 
-    /* Autoplay is tied to the primary button: holding there is what says
-       the unit is selected. `el` is the element the engine just focused —
-       mirroring DOM focus onto it is what makes focusin and Tab work. */
+    /* Focus is on one of this unit's buttons, or it is not. Either one is
+       armed: the preview is what happens when the remote stops, not what
+       happens on one particular button. `el` is the element the engine
+       just focused — mirroring DOM focus onto it is what makes focusin and
+       Tab work. */
     autoplay(on, el) {
       if (el && el.focus && document.activeElement !== el) {
         try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
       }
-      on ? arm() : unwind();
-    }
+      on ? arm() : disarm();
+    },
+
+    /* Any input the engine knows about but the DOM does not — the review
+       bar's own D-pad buttons call TV.input directly. */
+    kick
   };
 })();

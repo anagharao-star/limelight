@@ -23,7 +23,7 @@ The site is plain HTML, CSS and JS. There is no build step. Pages on a private r
 |---|---|---|
 | **A · Showcase** | A single promo card sitting in the page | Nav ▼ Add to My Stuff ▼ My Watchlist |
 | **B · Full Bleed** | Edge to edge, no container; title and meta morph into the poster as the trailer rolls | Nav ▼ Add to My Stuff ▼ My Watchlist |
-| **C · Live Now** | Live tile + action column + the rest of the day's slate | Nav ▼ Live tile ▶ Actions ▼ Also on ▼ My Watchlist |
+| **C · Cutout** | A shorter card lit from behind, with the cast cut out and breaking its top edge | Nav ▼ Add to My Stuff ▼ My Watchlist |
 
 Each prototype has a **Notes** panel (press `N`) with its routing table, behaviour, spec numbers and open questions.
 
@@ -38,7 +38,9 @@ Each prototype has a **Notes** panel (press `N`) with its routing table, behavio
 | `S` | Title-safe area (5% overscan) |
 | `C` | Overlay the original comp at 55% |
 | `N` | Design notes |
-| `1`–`5` | Prototype A only: re-skin the card with another title |
+| `1`–`5` | A, B and C: re-skin the unit with another title |
+| `P` | Prototype A only: flip the parallax variant, full ↔ still |
+| `M` | Prototype C only: flip the canvas, television ↔ phone |
 
 The bar at the bottom of each prototype has an on-screen remote for mouse and touch.
 
@@ -61,19 +63,21 @@ Routes are declared in one place per prototype, in its `TV.init({ routes: {...} 
     prototypes/
       a-showcase.html
       b-full-bleed.html
-      c-live-now.html
+      c-cutout.html
     assets/
       css/tv.css                   canvas, nav, buttons, rails, focus states
       css/card.css                 the Limelight promo card (prototype A)
       css/bleed.css                the full-bleed Limelight (prototype B)
+      css/cutout.css               the cutout card, both canvases (prototype C)
       js/tv.js                     scaling, focus engine, review chrome
       js/card.js                   renders the promo card from one SHOWS entry
       js/bleed.js                  renders the full-bleed unit, and its autoplay
+      js/cutout.js                 renders the cutout card, and its step-in
       js/data.js                   the title slate, focal points, rails
       img/foxone-logo.png          cut from the comp (white on transparent)
       img/reference-comp.png       the comp at 1920 × 1080, for the Compare overlay
       content/<slug>/              web-sized assets per title
-                                   (hero, tile, logo, poster, clip)
+                                   (hero, tile, logo, poster, clip, cutout)
     Content/                       the supplied originals, untouched
 
 ## Adding a prototype

@@ -269,7 +269,9 @@
    is one of the three above and every one of them is on the same curve,
    so nothing can overshoot and nothing runs to a different rhythm. */
 
-.fb-morph { transition: clip-path var(--morph) var(--ease), -webkit-clip-path var(--morph) var(--ease); }
+/* One entry, not two. -webkit-clip-path is an alias for the same property
+   here, and naming it twice can leave the reverse stuck at the end value. */
+.fb-morph { transition: clip-path var(--morph) var(--ease); }
 .fb-group { transition: opacity var(--morph) var(--ease), transform var(--morph) var(--ease), visibility 0s; }
 .fb-meta  { transition: height var(--morph) var(--ease), margin-top var(--morph) var(--ease), opacity var(--morph) var(--ease); }
 .fb-poster, .fb-shadow { transition: opacity var(--morph) var(--ease); }
