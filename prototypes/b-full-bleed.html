@@ -39,16 +39,17 @@
 
   <h3>Autoplay — the cinema moment</h3>
   <ul>
-    <li>Three seconds on <b>Add to My Stuff</b> — holding there is what says the unit is selected — then three phases, each allowed to settle before the next starts, which is what makes it read as one move rather than three.</li>
-    <li><b>Clear, 450 ms.</b> The buttons, the status line and the left wash fade off.</li>
-    <li><b>Morph, 850 ms.</b> The title and meta <i>become</i> the poster. It is one box, not two things crossfading in two places: the box is the union of both frames and what you see of it is a clip, square and flush at the text's frame, 220 wide with a 14 px radius at the poster's. Animating the clip moves all four edges and the corner radius at once, touches no layout at all, and does not distort its children the way scaling a 588-wide box down to 220 would. Inside it the text fades and settles slightly inward as the poster fades up, so it melts rather than switching off.</li>
+    <li>Three seconds on <b>Add to My Stuff</b> — holding there is what says the unit is selected — then two phases, the first allowed to settle before the second starts, which is what makes it read as one move rather than two.</li>
+    <li><b>Morph, 850 ms.</b> The poster <i>replaces</i> the title. It is one box, not two things crossfading in two places: the box is the union of both frames and what you see of it is a clip, square and flush at the title's frame, 260 wide with a 16 px radius at the poster's, bottom-left and sitting just above the status line and the buttons. Animating the clip moves all four edges and the corner radius at once, touches no layout at all, and does not distort its children the way scaling a 588-wide box down to 260 would. The title fades and settles slightly inward as the poster fades up, so it melts rather than switching off, and the meta collapses — its height and its 38 px of air go together, so the space closes rather than being left behind.</li>
+    <li>In the same move the status line crosses over to <b>TRAILER PLAYING</b>: same green, same size, same place, the two lines simply fading through each other in one grid cell, so nothing moves and nothing reflows. It crosses back on exit.</li>
     <li><b>Roll, 1300 ms.</b> The key art dissolves into the running clip. No cut, no flash.</li>
-    <li>While it runs, the only thing on screen is the poster over a full-bleed picture. No title, no meta, no buttons, no controls, no sound icon, no progress.</li>
+    <li>The buttons and the status line stay visible and exactly where they are the whole way through, and so does the wash behind them — what changes is that the title has become a poster and the picture has started moving.</li>
   </ul>
 
   <h3>Exit</h3>
   <ul>
     <li>The clip plays once and the unit puts itself away. No looping.</li>
+    <li>The pointer resting on a button focuses it, the same as the remote arriving there, so the unit behaves when it is driven with a mouse rather than a D-pad. tv.js has no hover model at all — it focuses on click, which also selects.</li>
     <li>Moving focus off the button, pressing Back, pressing OK or pressing any direction does the same thing at once.</li>
     <li>It reverses in the opposite order on the same curve and the same durations: the clip dissolves back to the key art, the poster morphs back into the title and meta, then the buttons, status line and wash fade back in. Leaving part-way through unwinds from wherever it got to, and coming back part-way through an unwind picks up from there rather than starting over.</li>
     <li>OK is swallowed while the trailer is up, so the first press only exits — it must not also toggle My Stuff — and hands focus back to Add to My Stuff. A direction is let through, so it both exits and moves where it was going.</li>
@@ -56,9 +57,9 @@
 
   <h3>Spec</h3>
   <ul>
-    <li>Media x0 y96, 1920 × 908, masked ~178 px top and ~186 px bottom.</li>
+    <li>Media x0 y96, 1920 × 908, masked ~300 px top and ~320 px bottom on an eased ramp. Nothing is painted behind it: the art fades to transparent and what comes through is the page itself, so the colour it melts into is the page's own by construction and cannot drift from it.</li>
     <li>Text x160. Logo box y523, 380 × 126, every treatment scaled to the same optical area inside it. Meta y687, status y726, buttons y780 × 60 tall.</li>
-    <li>Poster 220 × 330 (2:3) at x160 y379, radius 14, bottom-aligned with the meta row. Supplied posters normalised by a centred cover crop — never stretched.</li>
+    <li>Poster 260 × 390 (2:3) at x160 y319, radius 16 — bottom-left, its floor at y709, just above the status line and the buttons. Supplied posters normalised by a centred cover crop — never stretched.</li>
     <li>Everything absolute, so nothing in the unit ever reflows and the morph never touches layout.</li>
   </ul>
 

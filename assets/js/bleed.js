@@ -21,8 +21,13 @@
 
   const NET_LOGO = 'assets/img/fox-logo.png';
 
+  /* What the status line says while the clip runs. Set in the same green,
+     the same size and the same place as the availability line it crosses
+     over with — the row is set in uppercase, so this is written plainly. */
+  const ROLLING = 'Trailer playing';
+
   let host = null, show = null, root = null;
-  let video = null, poster = null;
+  let video = null, meta = null;
 
   const vars = s => ({
     '--key': url(s.img.hero),
@@ -41,7 +46,6 @@
   const body = s => {
     const c = s.card;
     return `
-      <div class="fb-base"></div>
       <div class="fb-above" aria-hidden="true">${aboveRow()}</div>
       <div class="fb-media">
         <div class="fb-art"></div>
@@ -55,10 +59,13 @@
         <img class="fb-poster" src="${TV.root}${s.img.poster}" alt="">
         <div class="fb-group">
           <div class="fb-logobox"><img class="fb-logo" src="${TV.root}${s.img.logo}" alt="${esc(s.title)}"></div>
-          ${metaRow(c)}
+          <div class="fb-meta">${metaRow(c)}</div>
         </div>
       </div>
-      <div class="fb-status">${esc(c.tagline)}</div>
+      <div class="fb-status">
+        <span class="fb-s0">${esc(c.tagline)}</span>
+        <span class="fb-s1">${esc(ROLLING)}</span>
+      </div>
       <div class="fb-ctas">
         <div class="fb-btn" role="button" tabindex="0" data-f="cta-add" data-group="cta" data-label="Add to My Stuff" data-sub="Adds the title to My Stuff">${TV.icon('plus')}<span id="fb-add">Add to My Stuff</span></div>
         <div class="fb-btn" role="button" tabindex="0" data-f="cta-remind" data-group="cta" data-label="Remind Me" data-sub="Sets a reminder for the premiere">${TV.icon('bellplus')}<span id="fb-remind">Remind Me</span></div>
@@ -88,9 +95,32 @@
      the transition durations in bleed.css; they are listed once and both
      directions read them, so the way out is the way in backwards. */
   const DWELL = 3000;
-  const PHASE = ['clear', 'morph', 'roll'];
-  const MS = { clear: 450, morph: 850, roll: 1300 };
+  const PHASE = ['morph', 'roll'];
+  const MS = { morph: 850, roll: 1300 };
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* The meta's height, pinned so it can be transitioned. Reading
+     scrollHeight on a collapsed box gives the content height back, so
+     expanding never needs the value cached. Nothing is positioned under
+     the meta — the status line and the buttons are placed off the unit,
+     not stacked below it — so this closes the space without moving them
+     and there is nothing that can jump. */
+  function collapse(on) {
+    if (!meta || still.matches) return;
+    if (on) {
+      meta.style.height = meta.scrollHeight + 'px';
+      meta.getBoundingClientRect();
+      meta.style.height = '0px';
+      meta.style.marginTop = '0px';
+    } else {
+      meta.style.height = meta.scrollHeight + 'px';
+      meta.style.marginTop = '';
+    }
+  }
+
+  function onMetaEnd(e) {
+    if (e.propertyName === 'height' && at < 0) meta.style.height = '';
+  }
 
   /* `at` is the index of the last phase applied: -1 is at rest, 2 is fully
      running, and the classes on .fb are always exactly PHASE[0..at]. */
@@ -114,6 +144,7 @@
     at += 1;
     const p = PHASE[at];
     root.classList.add(p);
+    if (p === 'morph') collapse(true);
     if (p === 'roll') play();
     if (at < PHASE.length - 1) {
       stepT = setTimeout(() => { stepT = 0; stepUp(); }, still.matches ? 0 : MS[p]);
@@ -136,6 +167,7 @@
     const p = PHASE[at];
     root.classList.remove(p);
     if (p === 'roll') stopVideo();
+    if (p === 'morph') collapse(false);
     at -= 1;
     if (at >= 0) stepT = setTimeout(stepDown, still.matches ? 0 : MS[p]);
     else { stepT = 0; unwinding = false; }
@@ -187,10 +219,25 @@
         const b = e.target.closest && e.target.closest('.fb-btn');
         if (b && TV.current !== b) TV.focusById(b.dataset.f, 'focus');
       });
+      /* Only a genuine move to something else outside the unit counts as
+         leaving. A null relatedTarget is the window itself losing focus —
+         clicking away from the preview, switching app — and that must not
+         cancel a dwell or unwind a running clip, which was exactly what
+         stopped it ever starting while the page was being watched rather
+         than typed into. The remote has not gone anywhere; the window has. */
       root.addEventListener('focusout', e => {
-        if (!e.relatedTarget || !root.contains(e.relatedTarget)) unwind();
+        if (e.relatedTarget && !root.contains(e.relatedTarget)) unwind();
       });
       document.addEventListener('keydown', onKey, true);
+
+      /* Review convenience: the pointer resting on a button focuses it, the
+         same as the remote arriving there, so the unit behaves when it is
+         being driven with a mouse rather than a D-pad. tv.js has no hover
+         model at all — it focuses on click, which also selects. */
+      root.addEventListener('pointerover', e => {
+        const b = e.target.closest && e.target.closest('.fb-btn');
+        if (b && TV.current !== b) TV.focusById(b.dataset.f, 'hover');
+      });
 
       /* Only ever pauses the picture: a unit that still has focus when you
          come back should still be running. */
@@ -206,15 +253,17 @@
     set(s) {
       show = s;
       clearTimers();
-      at = -1;
-      root.classList.remove('clear', 'morph', 'roll');
+      at = -1; unwinding = false;
+      root.classList.remove('morph', 'roll');
       apply(root, vars(s));
       root.innerHTML = body(s);
 
       const img = root.querySelector('.fb-logo');
       img.complete ? fitLogo(img) : img.addEventListener('load', () => fitLogo(img), { once: true });
 
-      poster = root.querySelector('.fb-poster');
+      meta = root.querySelector('.fb-meta');
+      meta.addEventListener('transitionend', onMetaEnd);
+
       video = root.querySelector('.fb-video');
       video.muted = true;
       video.playsInline = true;
