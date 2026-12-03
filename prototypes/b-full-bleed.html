@@ -31,36 +31,48 @@
 
   <h3>Resting state</h3>
   <ul>
-    <li><b>No edges anywhere.</b> The art is masked top and bottom with a long eased falloff, so it dissolves into the rows either side rather than stopping at a line. The stops are a ramp rather than two points — a straight linear fade over a band that deep shows banding on a flat sky.</li>
-    <li><b>Cinematic lighting, not a cutout.</b> Two layers lift the lead out of the frame without touching the lead at all: a wide soft-light wash centred on them, which brightens what is already there, and a very broad vignette that lets everything around them sit back. Both are larger than the subject and both fade to nothing well before any edge, so there is no halo, no outline and nowhere for a rim to appear. Where the light falls is per show — <code>bleed.lift</code> in the content file.</li>
-    <li>A left wash sits behind the text, only as dark as the text needs, flowing in from the edge and gone by about half way. A gradient across the frame, never a shape sitting on it.</li>
-    <li>Same content and order as Showcase, minus the quip: lockup, meta, status line, buttons. Both buttons rest in the same glass state and the white fill <i>is</i> focus.</li>
+    <li><b>No edges anywhere.</b> The art runs the full width and both fades land on the page's own colour — #121212, the same hex <code>.stage</code> is painted in — so there is no tone for it to melt into that is a shade off the page it sits in. Top fade: page colour at 0 % to clear by 14 % of the height. Bottom: clear at 72 % to page colour at 100 %.</li>
+    <li>A left wash behind the text, 85 % at the edge and gone by 45 % across. A gradient flowing in from the side, never a shape sitting on the frame.</li>
+    <li><b>Emphasis without a cutout and without a scrim.</b> No vignette, nothing positioned over a face — just <code>brightness(1.04)</code> on the picture. The character overlay carries the identical filter, because it is the same photograph cut in two: 4 % on one half and not the other would draw the cut as a line.</li>
+    <li>The text block is Showcase's, to the pixel: column at x244, logo box y591, meta y755, green line y794, buttons y848.</li>
   </ul>
 
-  <h3>Autoplay — the cinema moment</h3>
+  <h3>Character-safe overlay</h3>
   <ul>
-    <li>Three seconds on <b>Add to My Stuff</b> — holding there is what says the unit is selected — then two phases, the first allowed to settle before the second starts, which is what makes it read as one move rather than two.</li>
-    <li><b>Morph, 850 ms.</b> The poster <i>replaces</i> the title. It is one box, not two things crossfading in two places: the box is the union of both frames and what you see of it is a clip, square and flush at the title's frame, 260 wide with a 16 px radius at the poster's, bottom-left and sitting just above the status line and the buttons. Animating the clip moves all four edges and the corner radius at once, touches no layout at all, and does not distort its children the way scaling a 588-wide box down to 260 would. The title fades and settles slightly inward as the poster fades up, so it melts rather than switching off, and the meta collapses — its height and its 38 px of air go together, so the space closes rather than being left behind.</li>
-    <li>In the same move the status line crosses over to <b>TRAILER PLAYING</b>: same green, same size, same place, the two lines simply fading through each other in one grid cell, so nothing moves and nothing reflows. It crosses back on exit.</li>
-    <li><b>Roll, 1300 ms.</b> The key art dissolves into the running clip. No cut, no flash.</li>
-    <li>The buttons and the status line stay visible and exactly where they are the whole way through, and so does the wash behind them — what changes is that the title has become a poster and the picture has started moving.</li>
+    <li>The order inside the media wrapper is the whole point. <b>z1</b> key art and clip · <b>z2</b> top fade and left wash · <b>z3</b> the characters, cut out on the same canvas · <b>z4</b> bottom fade and the clip's own washes · then text, poster and buttons above all of it. The characters sit above the top fade and the left wash, so neither can darken a face, and below the bottom fade, so the art still melts into the page at the floor.</li>
+    <li>Art and overlay share one rule for fit, position and filter, so they can only ever be in register, and they fade on exactly the same 800 ms, so the overlay can never linger a frame and read as a cutout floating on the video. No shadow, glow, blur or outline on it — it is a photograph, not an effect.</li>
+    <li><b>Accused is the only title with one.</b> Its overlay is a full 3840 × 2160 canvas cut from the series-detail master, so Full Bleed puts that master underneath it — <code>img.bleed</code> in the content file — while Showcase keeps its own art untouched. The other four cutouts supplied are each exactly as tall as that show's poster, so they were cut from the posters and cannot sit on the full-bleed art; those titles simply have no z3, which is a quieter unit, not an error.</li>
+  </ul>
+
+  <h3>Autoplay</h3>
+  <ul>
+    <li>Three seconds on <b>Add to My Stuff</b> — holding there is what says the unit is selected — then two phases, the first allowed to settle before the second starts.</li>
+    <li><b>Morph, 600 ms.</b> The poster <i>replaces</i> the title. One box, not two things crossfading in two places: the box is the union of both frames and what you see of it is a clip, square and flush at the title block's frame up in the text column, 200 × 300 with a 12 px radius down in the bottom-left corner. The clip moves all four edges and the corner radius at once, touches no layout at all, and does not distort its children the way scaling a 588-wide box down to 200 would. The title fades and drifts toward the corner the box is travelling to, and the meta collapses — height and its 38 px of air together. In the same move the green line crosses over to <b>TRAILER PLAYING</b>, two spans in one grid cell fading through each other so the text changes without anything moving, and the green line and the buttons travel to the cluster on transform alone.</li>
+    <li><b>Roll, 800 ms.</b> The key art and the overlay crossfade into the clip, and the fog comes off: the top fade drops to 0.7 and clears by 10 %, the bottom holds back to 80 %, and the only legibility help left is a rake up from the bottom-left corner — a wash plus 12 px of blur, masked on the same rake so its own edge is a gradient and never a line. The centre and the right of the picture are completely clear: no blur, no scrim, no tint.</li>
+  </ul>
+
+  <h3>The cluster</h3>
+  <ul>
+    <li>Anchored to the bottom-left corner at 56 / 56. Poster, 28 px, green line, 20 px, buttons. Measured at 1280, 1600 and 3840 wide — scale 0.61, 0.83 and 1.95 — and identical at all three, because the canvas is a fixed 1920 that is scaled, not reflowed. Nothing in it touches anything else.</li>
+    <li>While the clip runs that is the whole of the interface: a poster, a line of green, and the two buttons. No controls, no sound icon, no progress.</li>
   </ul>
 
   <h3>Exit</h3>
   <ul>
     <li>The clip plays once and the unit puts itself away. No looping.</li>
-    <li>The pointer resting on a button focuses it, the same as the remote arriving there, so the unit behaves when it is driven with a mouse rather than a D-pad. tv.js has no hover model at all — it focuses on click, which also selects.</li>
-    <li>Moving focus off the button, pressing Back, pressing OK or pressing any direction does the same thing at once.</li>
-    <li>It reverses in the opposite order on the same curve and the same durations: the clip dissolves back to the key art, the poster morphs back into the title and meta, then the buttons, status line and wash fade back in. Leaving part-way through unwinds from wherever it got to, and coming back part-way through an unwind picks up from there rather than starting over.</li>
-    <li>OK is swallowed while the trailer is up, so the first press only exits — it must not also toggle My Stuff — and hands focus back to Add to My Stuff. A direction is let through, so it both exits and moves where it was going.</li>
+    <li>Moving focus off the button, pressing Back, pressing OK or pressing any direction does the same thing at once, and it reverses in the opposite order on the same curve and the same durations. Leaving part-way through unwinds from wherever it got to, and coming back part-way through an unwind picks up from there rather than starting over.</li>
+    <li>OK is swallowed while the clip is up, so the first press only exits — it must not also toggle My Stuff — and hands focus back to Add to My Stuff. A direction is let through, so it both exits and moves where it was going.</li>
+    <li>The pointer resting on a button focuses it, the same as the remote arriving there, so the unit behaves when it is driven with a mouse. tv.js has no hover model at all — it focuses on click, which also selects.</li>
   </ul>
 
   <h3>Spec</h3>
   <ul>
-    <li>Media x0 y96, 1920 × 908, masked ~300 px top and ~320 px bottom on an eased ramp. Nothing is painted behind it: the art fades to transparent and what comes through is the page itself, so the colour it melts into is the page's own by construction and cannot drift from it.</li>
+    <li>Media x0 y96, 1920 × 908. Fades are painted in the page's own colour rather than masked, because the bottom one has to sit above the character overlay.</li>
     <li>Text x160. Logo box y523, 380 × 126, every treatment scaled to the same optical area inside it. Meta y687, status y726, buttons y780 × 60 tall.</li>
-    <li>Poster 260 × 390 (2:3) at x160 y319, radius 16 — bottom-left, its floor at y709, just above the status line and the buttons. Supplied posters normalised by a centred cover crop — never stretched.</li>
+    <li>Poster 200 × 300 (2:3) at x56 y515, radius 12 — the same size for every title. Supplied posters normalised by a centred cover crop, never stretched.</li>
+    <li>Every transition is cubic-bezier(.22, 1, .36, 1): 600 ms to change shape or position, 800 ms to fade anything into anything, 300 ms for a focus state. Nothing else, anywhere.</li>
     <li>Everything absolute, so nothing in the unit ever reflows and the morph never touches layout.</li>
+    <li>Best Medicine runs on the new 3840 × 2160 master, in Showcase as well as here; its poster is a 2:3 window cut from the same file.</li>
   </ul>
 
   <h3>Questions for review</h3>

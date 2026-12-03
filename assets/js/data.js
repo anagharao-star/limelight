@@ -49,6 +49,11 @@ window.PROTOS = [
             the supplied masters in Content/ and capped at 12 s
      poster 440×660 — the supplied poster, normalised to 2:3 by a centred
             cover crop, never stretched. Full Bleed morphs into this.
+     bleed  optional — a different 1920×1080 master for Full Bleed, where
+            that prototype needs one the card does not.
+     overlay optional — the characters cut out of that same master on the
+            same canvas, so Full Bleed can put the top fade and the left
+            wash under them and keep the shadows off their faces.
 
    bg   dominant tone, painted under the image so there is no flash on load.
    pos  background-position for the hero.
@@ -82,16 +87,15 @@ window.SHOWS = {
          Held near the top of the frame to keep the cast's heads well clear of
          the card edge; the bottom of this one carries nothing. */
       focal: '50% 6%'
-    },
-    /* Full Bleed: where the light falls — the lead, in screen coordinates. */
-    bleed: { lift: '68% 42%' }
+    }
   },
   accused: {
     title: 'Accused', treat: 't-impact',
     eyebrow: 'New season',
     meta: ['Anthology', 'Season 2'], rating: 'TV-14',
     synopsis: 'Every hour opens in the defendant’s chair. The crime, and whether they did it, comes out as the trial does.',
-    img: { hero: 'assets/content/accused/hero.jpg', tile: 'assets/content/accused/tile.jpg', logo: 'assets/content/accused/logo.png', clip: 'assets/content/accused/clip.mp4', poster: 'assets/content/accused/poster.jpg' },
+    img: { hero: 'assets/content/accused/hero.jpg', tile: 'assets/content/accused/tile.jpg', logo: 'assets/content/accused/logo.png', clip: 'assets/content/accused/clip.mp4', poster: 'assets/content/accused/poster.jpg',
+          bleed: 'assets/content/accused/bleed.jpg', overlay: 'assets/content/accused/overlay.png' },
     bg: '#1b1008', pos: '63% 50%',
     card: {
       quip: ['Every hour opens', 'in the defendant’s chair.'],
@@ -100,9 +104,7 @@ window.SHOWS = {
       accent: '#FFB14E',
       tint: '200, 100, 42', shade: '26, 12, 4',
       focal: '50% 46%'
-    },
-    /* Full Bleed: where the light falls — the lead, in screen coordinates. */
-    bleed: { lift: '66% 42%' }
+    }
   },
   murder: {
     title: 'Murder in a Small Town', treat: 't-serif',
@@ -118,9 +120,7 @@ window.SHOWS = {
       accent: '#3CFF8A',
       tint: '14, 42, 26', shade: '3, 27, 15',
       focal: '50% 44%'
-    },
-    /* Full Bleed: where the light falls — the lead, in screen coordinates. */
-    bleed: { lift: '60% 52%' }
+    }
   },
   bestmed: {
     title: 'Best Medicine', treat: 't-light',
@@ -136,9 +136,7 @@ window.SHOWS = {
       accent: '#7FD8FF',
       tint: '18, 58, 84', shade: '4, 16, 26',
       focal: '50% 16%'
-    },
-    /* Full Bleed: where the light falls — the lead, in screen coordinates. */
-    bleed: { lift: '56% 50%' }
+    }
   },
   baywatch: {
     title: 'Baywatch', treat: 't-impact',
@@ -154,9 +152,7 @@ window.SHOWS = {
       accent: '#FFD166',
       tint: '140, 24, 18', shade: '30, 5, 4',
       focal: '50% 40%'
-    },
-    /* Full Bleed: where the light falls — the lead, in screen coordinates. */
-    bleed: { lift: '53% 42%' }
+    }
   }
 };
 
