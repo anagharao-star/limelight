@@ -67,12 +67,12 @@
       </div>
       <div class="fb-ui">
         <div class="fb-shadow"></div>
+        <div class="fb-group">
+          <div class="fb-logobox"><img class="fb-logo" src="${TV.root}${s.img.logo}" alt="${esc(s.title)}"></div>
+          <div class="fb-meta">${metaRow(c)}</div>
+        </div>
         <div class="fb-morph">
           <img class="fb-poster" src="${TV.root}${s.img.poster}" alt="">
-          <div class="fb-group">
-            <div class="fb-logobox"><img class="fb-logo" src="${TV.root}${s.img.logo}" alt="${esc(s.title)}"></div>
-            <div class="fb-meta">${metaRow(c)}</div>
-          </div>
         </div>
         <div class="fb-status">
           <span class="fb-s0">${esc(c.tagline)}</span>
@@ -290,6 +290,7 @@
       meta = root.querySelector('.fb-meta');
       meta.addEventListener('transitionend', onMetaEnd);
       alignLeft();
+
 
       /* Muted and playsinline are set on the element as well as in the
          markup: both are what let a clip start without a gesture, and

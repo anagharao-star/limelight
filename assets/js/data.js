@@ -75,7 +75,8 @@ window.SHOWS = {
     eyebrow: 'New season',
     meta: ['Medical drama', 'Season 3'], rating: 'TV-14',
     synopsis: 'A chief of medicine loses eight years of memory after a crash, and has to rebuild a life she cannot remember choosing.',
-    img: { hero: 'assets/content/doc/hero.jpg', tile: 'assets/content/doc/tile.jpg', logo: 'assets/content/doc/logo.png', clip: 'assets/content/doc/clip.mp4', poster: 'assets/content/doc/poster.jpg' },
+    img: { hero: 'assets/content/doc/hero.jpg', tile: 'assets/content/doc/tile.jpg', logo: 'assets/content/doc/logo.png', clip: 'assets/content/doc/clip.mp4', poster: 'assets/content/doc/poster.jpg',
+          overlay: 'assets/content/doc/overlay.png' },
     bg: '#2b2724', pos: '50% 50%',
     card: {
       quip: ['Eight years are missing.', 'The instinct is not.'],
@@ -111,7 +112,8 @@ window.SHOWS = {
     eyebrow: 'Streaming now',
     meta: ['Mystery', 'Season 1'], rating: 'TV-14',
     synopsis: 'A detective trades the city for a quiet harbour town, and finds the quiet is doing a lot of work.',
-    img: { hero: 'assets/content/murder-small-town/hero.jpg', tile: 'assets/content/murder-small-town/tile.jpg', logo: 'assets/content/murder-small-town/logo.png', clip: 'assets/content/murder-small-town/clip.mp4', poster: 'assets/content/murder-small-town/poster.jpg' },
+    img: { hero: 'assets/content/murder-small-town/hero.jpg', tile: 'assets/content/murder-small-town/tile.jpg', logo: 'assets/content/murder-small-town/logo.png', clip: 'assets/content/murder-small-town/clip.mp4', poster: 'assets/content/murder-small-town/poster.jpg',
+          bleed: 'assets/content/murder-small-town/bleed.jpg', overlay: 'assets/content/murder-small-town/overlay.png' },
     bg: '#2b3f45', pos: '62% 50%',
     card: {
       quip: ['Everyone knows everyone.', 'That’s the problem.'],
@@ -127,7 +129,8 @@ window.SHOWS = {
     eyebrow: 'New season',
     meta: ['Comedy drama', 'Season 2'], rating: 'TV-PG',
     synopsis: 'A big-city doctor restarts his practice in a harbour town where everyone already knows his name, and his business.',
-    img: { hero: 'assets/content/best-medicine/hero.jpg', tile: 'assets/content/best-medicine/tile.jpg', logo: 'assets/content/best-medicine/logo.png', clip: 'assets/content/best-medicine/clip.mp4', poster: 'assets/content/best-medicine/poster.jpg' },
+    img: { hero: 'assets/content/best-medicine/hero.jpg', tile: 'assets/content/best-medicine/tile.jpg', logo: 'assets/content/best-medicine/logo.png', clip: 'assets/content/best-medicine/clip.mp4', poster: 'assets/content/best-medicine/poster.jpg',
+          overlay: 'assets/content/best-medicine/overlay.png' },
     bg: '#4d7d9c', pos: '64% 50%',
     card: {
       quip: ['A big-city doctor.', 'A town with opinions.'],

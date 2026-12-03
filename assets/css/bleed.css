@@ -176,16 +176,18 @@
 .fb-status .fb-s1 { opacity: 0; }
 
 /* ================= THE MORPH =================
-   One box that is the title and meta at rest and the poster while the
-   trailer runs. The poster does not appear beside the title, it replaces
-   it, in the same column and on the same floor.
+   The poster grows out of the title block's footprint and lands in the
+   poster frame: one box whose clip travels, 588 × 307 at rest down to
+   200 × 300 with a 12 px radius, all four edges and the corner radius
+   moving at once, touching no layout.
 
-   The box is the union of both frames — 588 × 307 — and what you see of it
-   is a clip. At rest the clip is the title block's frame, square and
-   flush; while playing it is the poster's, 200 × 300 with a 12 px radius,
-   24 px above the green line. Animating the clip moves all four edges and
-   the corner radius at once, touches no layout at all, and does not
-   distort its children the way scaling a 588-wide box down to 200 would. */
+   The title is NOT inside that clip. It was, and the clip sliced it: the
+   box narrows to 200 px while a wordmark like Baywatch is 349 px wide, so
+   the title got cut off from the right as it faded rather than fading.
+   It sits beside the clipped box now, at its own coordinate, and simply
+   fades and settles — nothing can crop it at any point in the travel.
+   The poster paints over it as it arrives, so the title is handed off
+   rather than swapped. */
 .fb-morph { position: absolute; left: var(--ui-left, 160px); top: 479px; width: 588px; height: 307px;
   -webkit-clip-path: inset(122px 0px 0px 0px round 0px);
           clip-path: inset(122px 0px 0px 0px round 0px); }
@@ -201,7 +203,11 @@
 .fb-shadow { position: absolute; left: var(--ui-left, 160px); top: 479px; width: 200px; aspect-ratio: 2 / 3;
   border-radius: 12px; opacity: 0; box-shadow: 0 22px 54px rgba(0,0,0,.5), 0 5px 16px rgba(0,0,0,.32); }
 
-.fb-group { position: absolute; left: 0; top: 122px; width: 588px; transform-origin: 0 100%; }
+/* Unclipped, at the same left edge as everything else. It shrinks toward
+   its own top-left — which is where the poster is — so it reads as being
+   drawn into it rather than switched off, and it cannot travel outside
+   anything. */
+.fb-group { position: absolute; left: var(--ui-left, 160px); top: 601px; width: 588px; transform-origin: 0 0; }
 .fb-logobox { width: 380px; height: 126px; display: flex; align-items: flex-end; }
 .fb-logo { display: block; max-width: 380px; max-height: 126px; }
 
@@ -245,7 +251,7 @@
    travelling to, so it reads as being absorbed rather than switched off. */
 .fb.morph .fb-morph { -webkit-clip-path: inset(0px 388px 7px 0px round 12px);
                               clip-path: inset(0px 388px 7px 0px round 12px); }
-.fb.morph .fb-group { opacity: 0; transform: translate(-48px, 12px) scale(.94); }
+.fb.morph .fb-group { opacity: 0; transform: scale(.96); }
 .fb.morph .fb-meta { opacity: 0; }
 .fb.morph .fb-poster,
 .fb.morph .fb-shadow { opacity: 1; }
