@@ -33,6 +33,8 @@
        what has to be underneath it. Everything else uses the same hero. */
     '--key': url(s.img.bleed || s.img.hero),
     '--focal': s.card.focal || s.pos || '50% 50%',
+    /* The overlay's own alpha, feathered 60 px — see .fb-halo. */
+    '--halo': s.img.overlay ? url(s.img.overlay.replace(/overlay\.png$/, 'halo.png')) : 'none',
     '--seed': s.bg,
     '--accent': s.card.accent
   });
@@ -52,6 +54,8 @@
        stack cares, so a show without one is a quieter unit, not an error. */
     const over = s.img.overlay
       ? `<img class="fb-over" src="${TV.root}${s.img.overlay}" alt="" aria-hidden="true">` : '';
+    /* The lift only exists where there is a silhouette to soften. */
+    const halo = s.img.overlay ? '<div class="fb-halo"></div>' : '';
     return `
       <div class="fb-above" aria-hidden="true">${aboveRow()}</div>
       <div class="fb-media">
@@ -59,6 +63,7 @@
         <video class="fb-video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
         <div class="fb-top"></div>
         <div class="fb-wash"></div>
+        ${halo}
         ${over}
         <div class="fb-bot"></div>
         <div class="fb-botv"></div>
@@ -82,7 +87,8 @@
           <div class="fb-btn" role="button" tabindex="0" data-f="cta-add" data-group="cta" data-label="Add to My Stuff" data-sub="Adds the title to My Stuff">${TV.icon('plus')}<span id="fb-add">Add to My Stuff</span></div>
           <div class="fb-btn" role="button" tabindex="0" data-f="cta-remind" data-group="cta" data-label="Remind Me" data-sub="Sets a reminder for the premiere">${TV.icon('bellplus')}<span id="fb-remind">Remind Me</span></div>
         </div>
-      </div>`;
+      </div>
+      <div class="fb-seal"></div>`;
   };
 
   /* ---------------- The text column ----------------
@@ -97,20 +103,6 @@
     const cs = getComputedStyle(h2);
     const left = h2.offsetLeft + parseFloat(cs.paddingLeft || 0);
     if (left > 0) root.style.setProperty('--ui-left', left + 'px');
-  }
-
-  /* ---------------- Logo fit ----------------
-     Constant optical area rather than a constant bounding box, so a
-     one-line wordmark and a two-line lockup read at the same weight. The
-     box is still a hard clamp and this only ever scales. */
-  const LOGO = { w: 380, h: 126, area: 30000 };
-
-  function fitLogo(img) {
-    const w = img.naturalWidth, h = img.naturalHeight;
-    if (!w || !h) return;
-    const k = Math.min(Math.sqrt(LOGO.area / (w * h)), LOGO.w / w, LOGO.h / h);
-    img.style.width = (w * k).toFixed(1) + 'px';
-    img.style.height = (h * k).toFixed(1) + 'px';
   }
 
   /* ---------------- The sequence ----------------
@@ -283,9 +275,6 @@
       root.classList.remove('morph', 'roll');
       apply(root, vars(s));
       root.innerHTML = body(s);
-
-      const img = root.querySelector('.fb-logo');
-      img.complete ? fitLogo(img) : img.addEventListener('load', () => fitLogo(img), { once: true });
 
       meta = root.querySelector('.fb-meta');
       meta.addEventListener('transitionend', onMetaEnd);

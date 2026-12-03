@@ -77,24 +77,6 @@
       </div>`;
   };
 
-  /* ---------------- Logo fit ----------------
-     Every treatment gets the same optical weight rather than the same
-     bounding box. Fitting to the box — object-fit: contain — runs a one-line
-     wordmark out to the full 380 px while a two-line lockup caps at 126, so
-     the slate reads unevenly and the wide ones sit hard against the edge of
-     the text column. Matching area instead puts them all in the same visual
-     register, and the box is still a hard clamp, so nothing can escape the
-     safe area and nothing is ever cropped — this only ever scales. */
-  const LOGO = { w: 380, h: 126, area: 30000 };
-
-  function fitLogo(img) {
-    const w = img.naturalWidth, h = img.naturalHeight;
-    if (!w || !h) return;
-    const s = Math.min(Math.sqrt(LOGO.area / (w * h)), LOGO.w / w, LOGO.h / h);
-    img.style.width = (w * s).toFixed(1) + 'px';
-    img.style.height = (h * s).toFixed(1) + 'px';
-  }
-
   /* ---------------- Autoplay ----------------
      Hold the remote on Add to My Stuff for DWELL and the trailer takes over,
      in two phases rather than one:
@@ -290,9 +272,6 @@
       apply(stack, v);
       apply(card, v);
       card.innerHTML = body(s);
-
-      const img = card.querySelector('.ll-logo');
-      img.complete ? fitLogo(img) : img.addEventListener('load', () => fitLogo(img), { once: true });
 
       meta = card.querySelector('.ll-meta');
       meta.addEventListener('transitionend', onMetaEnd);

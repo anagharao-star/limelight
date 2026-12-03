@@ -29,7 +29,7 @@
      --accent   green line colour
    ================================================================== */
 
-.fb { position: absolute; left: 0; top: 0; width: 1920px; height: 1004px;
+.fb { position: absolute; left: 0; top: 0; width: 1920px; height: 1004px; background: var(--page);
   --ease: cubic-bezier(.22, 1, .36, 1);
   --morph: 600ms;    /* shape and position            */
   --cross: 800ms;    /* anything fading into anything */
@@ -78,6 +78,25 @@
 
 .fb-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
 
+/* The lift. A cutout with a hard alpha edge laid over a darkened picture
+   draws its own outline: the characters are at full brightness and the
+   pixel beside them is not, so the silhouette reads as a stroke even
+   though nothing is stroked.
+
+   This is a copy of the clean art, masked by the overlay's own alpha
+   feathered 60 px and held at 40 %, sitting between the top shadow and
+   the characters. It gives back part of what the shadow took, only near
+   the silhouette and only gradually, so the brightness steps down over
+   60 px instead of at one pixel. Nothing is drawn on the overlay itself —
+   no stroke, no glow, no shadow; the edge stops being visible because
+   there is no longer a step for it to be visible at. */
+.fb-halo { opacity: .4; background-color: var(--seed, #0b0b0d);
+  background-image: var(--key); background-size: cover; background-position: var(--focal, 50% 50%);
+  filter: brightness(1.04);
+  -webkit-mask-image: var(--halo); mask-image: var(--halo);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+
 /* z3. Identical box, identical fit, identical object-position to the art,
    so the two can only ever be in register. No shadow, glow, blur or
    outline — it is a photograph, not an effect. */
@@ -89,8 +108,9 @@
    set of animated stops, because gradients with different stop counts do
    not interpolate and would step. */
 .fb-top, .fb-wash { position: absolute; inset: 0; z-index: 2; }
-.fb-bot, .fb-botv, .fb-glass, .fb-glow { position: absolute; inset: 0; z-index: 4; }
-.fb-over { z-index: 3; }
+.fb-halo { position: absolute; inset: 0; z-index: 3; }
+.fb-bot, .fb-botv, .fb-glass, .fb-glow { position: absolute; inset: 0; z-index: 5; }
+.fb-over { z-index: 4; }
 
 /* Rest. Page colour at the very edge in both directions, so there is no
    line at which the art stops — it is the page by the time it gets there. */
@@ -173,7 +193,15 @@
   font-size: 20px; line-height: 24.5px; font-weight: 700; text-transform: uppercase;
   letter-spacing: .045em; color: var(--accent, #3CFF8A); }
 .fb-status span { grid-area: 1 / 1; }
-.fb-status .fb-s1 { opacity: 0; }
+/* One leaves before the other arrives. Two 800 ms fades crossing in the
+   same cell sat both lines at half opacity through the middle of it, and
+   two lines of uppercase green on top of each other read as a smear. The
+   outgoing one goes first in 200 ms, the incoming one starts when it is
+   already at zero, so they are never both legible. */
+.fb-status .fb-s0 { opacity: 1; transition: opacity 300ms var(--ease) 200ms; }
+.fb-status .fb-s1 { opacity: 0; transition: opacity 200ms var(--ease); }
+.fb.morph .fb-status .fb-s0 { opacity: 0; transition: opacity 200ms var(--ease); }
+.fb.morph .fb-status .fb-s1 { opacity: 1; transition: opacity 300ms var(--ease) 200ms; }
 
 /* ================= THE MORPH =================
    The poster grows out of the title block's footprint and lands in the
@@ -189,8 +217,8 @@
    The poster paints over it as it arrives, so the title is handed off
    rather than swapped. */
 .fb-morph { position: absolute; left: var(--ui-left, 160px); top: 479px; width: 588px; height: 307px;
-  -webkit-clip-path: inset(122px 0px 0px 0px round 0px);
-          clip-path: inset(122px 0px 0px 0px round 0px); }
+  -webkit-clip-path: inset(68px 0px 0px 0px round 0px);
+          clip-path: inset(68px 0px 0px 0px round 0px); }
 
 /* Every title gets the identical frame: one width, one ratio, one fit, one
    radius, one shadow. Nothing here is ever set per show. */
@@ -207,9 +235,13 @@
    its own top-left — which is where the poster is — so it reads as being
    drawn into it rather than switched off, and it cannot travel outside
    anything. */
-.fb-group { position: absolute; left: var(--ui-left, 160px); top: 601px; width: 588px; transform-origin: 0 0; }
-.fb-logobox { width: 380px; height: 126px; display: flex; align-items: flex-end; }
-.fb-logo { display: block; max-width: 380px; max-height: 126px; }
+.fb-group { position: absolute; left: var(--ui-left, 160px); top: 547px; width: 588px; transform-origin: 0 0; }
+/* 520 x 180, contained, bottom-left. Nothing clips it: the box is big
+   enough for the widest wordmark at full height, object-fit does the
+   fitting, and there is no overflow rule on it or on anything above it. */
+.fb-logobox { width: 520px; height: 180px; }
+.fb-logo { display: block; width: 100%; height: 100%;
+  object-fit: contain; object-position: left bottom; }
 
 /* The meta genuinely collapses rather than only fading, and its 38 px of
    air goes with it. Nothing is positioned under it — the green line and
@@ -238,11 +270,10 @@
    so nothing can overshoot and nothing runs to a different rhythm. */
 
 .fb-morph { transition: clip-path var(--morph) var(--ease), -webkit-clip-path var(--morph) var(--ease); }
-.fb-group { transition: opacity var(--morph) var(--ease), transform var(--morph) var(--ease); }
+.fb-group { transition: opacity var(--morph) var(--ease), transform var(--morph) var(--ease), visibility 0s; }
 .fb-meta  { transition: height var(--morph) var(--ease), margin-top var(--morph) var(--ease), opacity var(--morph) var(--ease); }
 .fb-poster, .fb-shadow { transition: opacity var(--morph) var(--ease); }
-.fb-status span { transition: opacity var(--cross) var(--ease); }
-.fb-video, .fb-art, .fb-over,
+.fb-video, .fb-art, .fb-over, .fb-halo,
 .fb-bot, .fb-wash,
 .fb-botv, .fb-glow, .fb-glass { transition: opacity var(--cross) var(--ease); }
 
@@ -251,21 +282,25 @@
    travelling to, so it reads as being absorbed rather than switched off. */
 .fb.morph .fb-morph { -webkit-clip-path: inset(0px 388px 7px 0px round 12px);
                               clip-path: inset(0px 388px 7px 0px round 12px); }
-.fb.morph .fb-group { opacity: 0; transform: scale(.96); }
+/* visibility steps to hidden the instant the fade lands, so there is
+   nothing left of the title to catch a sub-pixel or a stale composite
+   layer beside the poster. It steps back on the first frame of the
+   return, so the fade in is not delayed. */
+.fb.morph .fb-group { opacity: 0; transform: scale(.96); visibility: hidden;
+  transition: opacity var(--morph) var(--ease), transform var(--morph) var(--ease), visibility 0s var(--morph); }
 .fb.morph .fb-meta { opacity: 0; }
 .fb.morph .fb-poster,
 .fb.morph .fb-shadow { opacity: 1; }
 
 /* The green line and the buttons do not move at all — only the words in
    the green line change, and they cross over in place. */
-.fb.morph .fb-status .fb-s0 { opacity: 0; }
-.fb.morph .fb-status .fb-s1 { opacity: 1; }
 
 /* Phase 2. The clip comes up and the fog comes off. The overlay goes with
    the art on exactly the same timing, because it is the same photograph:
    if it lingered a frame it would read as a cutout floating on the video. */
 .fb.roll .fb-video { opacity: 1; }
 .fb.roll .fb-over  { opacity: 0; }
+.fb.roll .fb-halo  { opacity: 0; }
 /* The top melt is the same in both states and never fades. */
 .fb.roll .fb-bot,
 .fb.roll .fb-wash  { opacity: 0; }
@@ -276,6 +311,18 @@
 /* ---- Shared chrome, overridden for this prototype only ----
    bleed.css is loaded by b-full-bleed.html alone, so scoping to the stage
    leaves A and C exactly as they were. */
+
+/* Everything behind and below the unit is the same hex, so a sub-pixel
+   gap at a fractional scale can only ever expose more of the same colour
+   and never a line. */
+.fb-anim .limelight, .fb-anim .shelf, .fb-anim .page { background: #121212; }
+.fb-anim .limelight { border: 0; outline: 0; box-shadow: none; }
+
+/* And the last 4 px of the unit are flat page colour rather than the tail
+   of a gradient, which is where a rounded stop can band into a hairline.
+   It overlaps the shelf's first pixels in effect, since both are #121212. */
+.fb-seal { position: absolute; left: 0; right: 0; bottom: -2px; height: 6px;
+  background: var(--page); z-index: 10; pointer-events: none; }
 
 .fb-anim .rail { gap: 42px; }
 

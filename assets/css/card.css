@@ -155,18 +155,14 @@
    once the block is 317 px tall. */
 .ll-block { position: absolute; left: 84px; bottom: 66px; width: 588px; display: flex; flex-direction: column; align-items: flex-start; gap: 38px; }
 
-/* The logo safe area. Fixed at 380 × 126 so the lockup's baseline and
-   everything under it land in the same place whatever the treatment is, and
-   bottom-aligned so that baseline is the box floor.
-
-   Nothing is ever cropped: card.js scales each logo inside this box to a
-   constant optical area and clamps it to the box, so a one-line wordmark and
-   a two-line stacked one read at the same weight. Fitting them to the box
-   instead — which is what object-fit: contain does — runs every wide logo to
-   the full 380 and caps every tall one at 126, so Baywatch ended up hard
-   against the right edge while Best Medicine towered over it. */
-.ll-logobox { width: 380px; height: 126px; display: flex; align-items: flex-end; }
-.ll-logo { display: block; max-width: 380px; max-height: 126px; }
+/* The logo safe area. 520 x 180, contained, bottom-left, so the baseline
+   and everything under it land in the same place whatever the treatment
+   is. Nothing clips it: the box is big enough for the widest wordmark at
+   full height, object-fit does the fitting, and there is no overflow rule
+   on it or on anything above it. */
+.ll-logobox { width: 520px; height: 180px; }
+.ll-logo { display: block; width: 100%; height: 100%;
+  object-fit: contain; object-position: left bottom; }
 
 /* The 30 px above the buttons rides on .ll-meta rather than on this gap, so
    that when the meta collapses for autoplay the space goes with it and the
