@@ -1,12 +1,18 @@
 /* ==================================================================
-   Cutout — renderer and the step-in sequence.
+   Cutout — renderer and the expand.
 
    One show in, one unit out, the same contract as the other two:
    everything that differs between titles lives in SHOWS[key] and this
    file only decides how those values become markup and properties.
 
+   The whole prototype turns on one number per show. The cutout was cut
+   from the key art, so the two are the same pixels; this file works out
+   one transform that frames the art in the card, writes it to one custom
+   property, and both the art and the cutout are drawn by it. There is no
+   second calculation that could disagree with the first.
+
    Usage:
-     Cutout.mount(document.getElementById('unit'), SHOWS.murder, 'm');
+     Cutout.mount(document.getElementById('unit'), SHOWS.murder);
      Cutout.set(SHOWS.doc);        // swap the show
      Cutout.autoplay(on, el);      // focus landed on / left the buttons
      Cutout.kick();                // any input
@@ -17,35 +23,20 @@
   'use strict';
 
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  const url = p => `url('${TV.root}${p}')`;
   const QS = new URLSearchParams(location.search);
 
   const NET_LOGO = 'assets/img/fox-logo.png';
 
-  /* Phone or television. Only the numbers differ — see the bottom of
-     cutout.css — so this is one class and one table of geometry. */
-  const PHONE = { w: 358, h: 444 };
-  const TVC   = { w: 1621, h: 640 };
+  /* The canvas and the card, the two fixed things in here. */
+  const W = 1920, H = 1080;
+  const CARD = { x: 160, y: 200, w: 1621, h: 724 };
+  /* A plain cover fit of the card: the scale at which the full-width art
+     exactly spans it. Every show starts here and zooms in only as far as
+     its own cutout needs to clear the card's top edge. */
+  const COVER = CARD.w / W;
 
-  let host = null, show = null, root = null, phone = false;
-  let video = null, logobox = null, meta = null, lock = null;
-
-  const geo = () => (phone ? PHONE : TVC);
-
-  const vars = s => {
-    const c = s.cut;
-    return {
-      '--key': url(c.art || s.img.hero),
-      '--focal': c.focal || s.card.focal || s.pos || '50% 50%',
-      '--seed': s.bg,
-      '--glow': c.glow,
-      '--core': c.core || c.glow,
-      '--glow-op': String(c.glowOp),
-      '--grade-op': String(c.gradeOp != null ? c.gradeOp : .35),
-      '--shade': s.card.shade,
-      '--accent': s.card.accent
-    };
-  };
+  let host = null, show = null, root = null, stage = null;
+  let video = null, meta = null, lock = null, logobox = null;
 
   const apply = (el, v) => { for (const k in v) el.style.setProperty(k, v[k]); };
 
@@ -55,79 +46,93 @@
   const aboveRow = () => ((window.SHELVES && SHELVES[1] && SHELVES[1].items) || [])
     .slice(0, 7).map(([, bg]) => `<i style="${TV.cardBg(bg)}"></i>`).join('');
 
-  const body = s => {
-    const c = s.card;
-    return `
-      ${phone ? '' : `<div class="cu-above" aria-hidden="true">${aboveRow()}</div>`}
-      <div class="cu-glow" aria-hidden="true"></div>
-      <div class="cu-card">
-        <div class="cu-plate">
-          <div class="cu-art"></div>
-          <video class="cu-video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
-          <div class="cu-grade"></div>
-          <div class="cu-light"></div>
-        </div>
-        <div class="cu-quipshade"></div>
-        <div class="cu-botshade"></div>
+  /* Two windows on one plate. The plate is written out twice because the
+     two windows clip differently — the card on all four sides, the cutout
+     with its top side open — but both copies are the same element with
+     the same rule and the same three properties, so they resolve to the
+     same matrix every frame. */
+  const body = s => `
+    <div class="cu-topclip" aria-hidden="true"><div class="cu-above">${aboveRow()}</div></div>
+    <div class="cu-glow" aria-hidden="true"></div>
+    <div class="cu-win">
+      <div class="cu-plate">
+        <img class="cu-art" src="${TV.root}${s.img.hero}" alt="">
+        <video class="cu-video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
       </div>
-      <div class="cu-cutclip" aria-hidden="true"><div class="cu-cutscale">
-        <img class="cu-cut" src="${TV.root}${s.cut.cutout}" alt="">
-      </div></div>
-      <div class="cu-ui">
-        <h1 class="cu-quip">${c.quip.map(esc).join('<br>')}</h1>
-        <div class="cu-lock">
-          <div class="cu-logobox"><img class="cu-logo" src="${TV.root}${s.img.logo}" alt="${esc(s.title)}"></div>
-          <div class="cu-meta">
-            ${metaRow(c)}
-            <div class="cu-tagline">${esc(c.tagline)}</div>
-          </div>
-          <div class="cu-ctas">
-            <div class="cu-btn" role="button" tabindex="0" data-f="cta-add" data-group="cta" data-label="Add to My Stuff" data-sub="Adds the title to My Stuff">${TV.icon('plus')}<span id="cu-add">Add to My Stuff</span></div>
-            <div class="cu-btn" role="button" tabindex="0" data-f="cta-remind" data-group="cta" data-label="Remind Me" data-sub="Sets a reminder for the premiere">${TV.icon('bellplus')}<span id="cu-remind">Remind Me</span></div>
-          </div>
+      <div class="cu-grade"></div>
+      <div class="cu-light"></div>
+      <div class="cu-bot"></div>
+    </div>
+    <div class="cu-cutwin" aria-hidden="true">
+      <div class="cu-plate"><img class="cu-cut" src="${TV.root}${s.cut.cut}" alt=""></div>
+    </div>
+    <div class="cu-ui">
+      <div class="cu-lock">
+        <div class="cu-logobox"><img class="cu-logo" src="${TV.root}${s.img.logo}" alt="${esc(s.title)}"></div>
+        <div class="cu-meta">
+          ${metaRow(s.card)}
+          <div class="cu-tagline">${esc(s.card.tagline)}</div>
+        </div>
+        <div class="cu-ctas">
+          <div class="cu-btn" role="button" tabindex="0" data-f="cta-add" data-group="cta" data-label="Add to My Stuff" data-sub="Adds the title to My Stuff">${TV.icon('plus')}<span id="cu-add">Add to My Stuff</span></div>
+          <div class="cu-btn" role="button" tabindex="0" data-f="cta-remind" data-group="cta" data-label="Remind Me" data-sub="Sets a reminder for the premiere">${TV.icon('bellplus')}<span id="cu-remind">Remind Me</span></div>
         </div>
       </div>
-      ${s.cut.tbd ? '<div class="cu-tbd">ART TBD</div>' : ''}`;
-  };
+    </div>`;
 
-  /* ---------------- Placement ----------------
-     The cutout is placed by two numbers and nothing else: where it
-     stands across the card, and how far it rises above the card top.
-     Its height follows from the second of those — bottom flush with the
-     card floor, top --out above the card ceiling — and its width from
-     the picture's own aspect, so the figures are never stretched.
+  /* ---------------- The plate ----------------
+     Two numbers describe the resting frame: how far the show's tallest
+     head should rise above the card, and how much the art is allowed to
+     be zoomed past a plain cover fit to let it. Everything else follows.
 
-     The push scales the plate and the cutout from the same point in
-     space: the face line of the cutout, written per show as a fraction
-     of the cutout's own height. The two boxes are different sizes and
-     sit at different origins, so the point is resolved in pixels for
-     each of them rather than shared as a percentage. */
-  function place(s) {
-    const g = geo(), c = s.cut;
-    const out = phone ? c.outM : c.out;
-    const h = g.h + out;
-    const w = h * (c.ar || 1);
-    const x = g.w * c.x / 100;
+       y of the ink on screen   = ty + s * ink
+       the breakout             = cardTop - that
+     so                      ty = cardTop - breakout - s * ink
 
-    root.style.setProperty('--out', out + 'px');
-    root.style.setProperty('--cut-w', w.toFixed(1) + 'px');
-    root.style.setProperty('--cut-x', x.toFixed(1) + 'px');
+     and the art has to keep covering the card, which is the floor:
+       ty + H*s >= cardBottom   and   ty <= cardTop
 
-    /* The face, in page terms: down from the cutout's top edge, which is
-       `out` above the card top. */
-    const faceY = -out + h * (c.face || .1);
-    const el = root.querySelector('.cu-cutscale');
-    const plate = root.querySelector('.cu-plate');
-    /* The clip box starts --room above the card, so the cutout's own
-       origin is measured from there. */
-    const room = phone ? 90 : 96;
-    if (el) el.style.transformOrigin = `${x.toFixed(1)}px ${(faceY + room).toFixed(1)}px`;
-    if (plate) plate.style.transformOrigin = `${x.toFixed(1)}px ${faceY.toFixed(1)}px`;
+     The horizontal is centred on the card rather than on the canvas,
+     because at a cover fit the art is exactly the card's width and has
+     nothing to spare on either side. */
+  function frame(s) {
+    const c = s.cut;
+    const sc = Math.max(COVER, c.s || COVER);
+    const ty = CARD.y - (c.out || 0) - sc * (c.ink || 0);
+    const tx = CARD.x + (CARD.w - W * sc) / 2;
+    /* If a show ever asks for more breakout than its scale can pay for,
+       the art would lift off the card floor. Say so rather than shipping
+       a hairline of page colour under the picture. */
+    const floor = ty + H * sc;
+    if (floor < CARD.y + CARD.h - 0.5 || ty > CARD.y + 0.5) {
+      console.warn('[limelight] cutout: the frame does not cover the card for',
+        s.title, { scale: sc, ty, floor, needs: CARD.y + CARD.h });
+    }
+    return {
+      '--tx': tx.toFixed(2) + 'px',
+      '--ty': ty.toFixed(2) + 'px',
+      '--s': sc.toFixed(5),
+      /* The light behind the card is centred on the cutout rather than on
+         the card, so it reads as coming from behind the figures. Taken
+         through the same transform as everything else, so it follows them
+         if the frame is ever retuned. */
+      '--glow-x': (tx + sc * (c.inkX || W / 2) - CARD.x).toFixed(1) + 'px'
+    };
   }
 
-  /* How far the title has to travel to land on the button row: the meta's
-     own height plus the gap that goes with it. Measured rather than
-     written down, because the meta is two lines of real copy. */
+  const vars = s => Object.assign({
+    '--glow': s.cut.glow,
+    '--core': s.cut.core || s.cut.glow,
+    '--glow-op': String(s.cut.glowOp),
+    '--grade-op': String(s.cut.gradeOp != null ? s.cut.gradeOp : .35),
+    '--shade': s.card.shade,
+    '--accent': s.card.accent
+  }, frame(s));
+
+  /* How far the title has to travel to sit just above the buttons: the
+     meta's own height plus the gap that goes with it. Measured, because
+     the meta is two lines of real copy and the logos are all different
+     shapes. */
   function measure() {
     if (!meta || !lock) return;
     const gap = parseFloat(getComputedStyle(lock).rowGap) || 0;
@@ -135,80 +140,45 @@
   }
 
   /* ---------------- The sequence ----------------
-     Three rungs, because clear and push start together:
-
-       0   clear 450 + push 700      700
-       1   wipe                      900
-       2   step                      500
-
-     Each is allowed to land before the next begins, which is what makes
-     it read as one move. Out is the same ladder downwards on the same
-     durations, so the way out is the way in backwards. */
-  const RUNG = [['clear', 'push'], ['wipe'], ['step']];
-  const MS = [700, 900, 500];
+     One class and one continuous motion. The staging lives in the CSS
+     delays — 0 for the title, 300 for the card — so there is nothing
+     here to keep in step with it; this only decides when it starts and
+     how long to wait before the clip is paused on the way out. */
+  const MOTION = 900;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  /* The idle model, identical to Full Bleed's: focus on either button
-     plus IDLE_MS of nothing starts it, every input clears that timer and
-     starts it again from zero, and it re-arms itself at rest, so it
-     plays as many times as you let it. */
+  /* Idle-triggered, and it re-arms. Focus on either button plus IDLE_MS
+     of nothing starts it; every input — a key, a pointer move, stepping
+     between the buttons — clears that timer and starts it again from
+     zero; any input while it is up reverses it; and the timer starts
+     again the moment it is back at rest, so pausing again replays it. */
   const IDLE_MS = Math.max(400, +QS.get('idle') || 3000);
-  const AUTO_REPLAY = true;
 
-  let dwellT = 0, stepT = 0, at = -1, unwinding = false;
-  let armed = false, needInput = false;
+  let dwellT = 0, outT = 0, playing = false, armed = false;
 
-  function clearTimers() { clearTimeout(dwellT); clearTimeout(stepT); dwellT = stepT = 0; }
+  function clearTimers() { clearTimeout(dwellT); clearTimeout(outT); dwellT = outT = 0; }
 
-  function arm() { armed = true; needInput = false; kick(); }
-  function disarm() { armed = false; clearTimeout(dwellT); dwellT = 0; unwind(); }
+  function arm() { armed = true; kick(); }
+  function disarm() { armed = false; clearTimeout(dwellT); dwellT = 0; stop(); }
 
   function kick() {
     if (!armed) return;
-    needInput = false;
-    if (at >= 0 || unwinding) { unwind(); return; }
+    if (playing) { stop(); return; }
     dwell();
   }
 
   function dwell() {
     clearTimeout(dwellT); dwellT = 0;
-    if (!armed || needInput || at >= 0 || unwinding) return;
-    if (!video || !video.src) return;
-    dwellT = setTimeout(() => { dwellT = 0; stepUp(); }, IDLE_MS);
+    if (!armed || playing || !video || !video.src) return;
+    dwellT = setTimeout(() => { dwellT = 0; start(); }, IDLE_MS);
   }
 
-  function stepUp() {
-    at += 1;
-    RUNG[at].forEach(k => root.classList.add(k));
-    if (at === 1) play();
-    if (at < RUNG.length - 1) {
-      stepT = setTimeout(() => { stepT = 0; stepUp(); }, still.matches ? 0 : MS[at]);
-    }
-  }
-
-  /* Leaving, from wherever it got to. Guarded because several things can
-     ask for it at once — a key press also moves focus, and both arrive
-     here — and an unwind already in flight must keep its staging rather
-     than be stepped twice in one frame. */
-  function unwind() {
-    if (at < 0) { clearTimers(); return; }
-    if (unwinding) return;
-    clearTimers();
-    unwinding = true;
-    stepDown();
-  }
-
-  function stepDown() {
-    const i = at;
-    RUNG[i].forEach(k => root.classList.remove(k));
-    if (i === 1) stopVideo();
-    at -= 1;
-    if (at >= 0) { stepT = setTimeout(stepDown, still.matches ? 0 : MS[i]); return; }
-    stepT = 0; unwinding = false;
-    if (AUTO_REPLAY) dwell(); else needInput = true;
-  }
-
-  function play() {
+  function start() {
+    if (playing) return;
+    playing = true;
+    clearTimeout(outT); outT = 0;
+    root.classList.add('play');
+    stage.classList.add('playing');
     try { video.currentTime = 0; } catch (e) {}
     const p = video.play();
     if (p && p.catch) p.catch(err => {
@@ -216,41 +186,47 @@
     });
   }
 
-  /* The clip keeps running all the way down its own reverse wipe —
-     pausing it on the first frame of a 900 ms reveal freezes the picture
-     mid-shot, which reads as a stall rather than a hand-back. */
-  function stopVideo() {
-    const v = video;
-    setTimeout(() => { if (v && at < RUNG.length - 1) v.pause(); }, MS[1]);
+  /* The same motion mirrored. The clip keeps running the whole way down —
+     pausing it on the first frame of a 600 ms close freezes the picture
+     mid-shot, which reads as a stall rather than a hand-back — and the
+     dwell starts again as soon as the card is a card again. */
+  function stop() {
+    if (!playing) return;
+    playing = false;
+    root.classList.remove('play');
+    stage.classList.remove('playing');
+    clearTimeout(outT);
+    outT = setTimeout(() => {
+      outT = 0;
+      if (!playing && video) video.pause();
+      dwell();
+    }, still.matches ? 0 : MOTION);
   }
 
-  /* Every key is an input. At rest that restarts the dwell; with the
-     sequence up it puts it away, and OK and Back are both swallowed so
-     the first press only exits — it must not also toggle My Stuff or
-     take the page back. A direction is let through, so it both exits and
-     moves where it was going. */
+  /* Every key is an input. At rest it restarts the dwell; with the card
+     open it closes it, and OK and Back are both swallowed in that case,
+     so the first press only returns — it must not also toggle My Stuff
+     or take the page back. A direction is let through, so it both
+     returns and moves where it was going. */
   function onKey(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const up = at >= 0 || unwinding;
+    const open = playing;
     kick();
-    if (!up) return;
+    if (!open) return;
     const swallow = e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'
       || e.key === 'Escape' || e.key === 'Backspace';
-    if (swallow) { e.preventDefault(); e.stopPropagation(); rest(); }
+    if (swallow) { e.preventDefault(); e.stopPropagation(); TV.focusById('cta-add', 'script'); }
   }
-
-  function rest() { TV.focusById('cta-add', 'script'); }
 
   window.Cutout = {
     get show() { return show; },
-    get phone() { return phone; },
+    get playing() { return playing; },
 
-    mount(container, s, mode) {
+    mount(container, s) {
       host = container;
-      phone = mode === 'phone';
-      host.insertAdjacentHTML('afterbegin', `<div class="cu${phone ? ' m' : ''}" id="cu"></div>`);
+      stage = document.querySelector('.stage');
+      host.insertAdjacentHTML('afterbegin', '<div class="cu" id="cu"></div>');
       root = host.querySelector('.cu');
-      if (QS.get('debug')) root.classList.add('debug');
 
       /* tv.js moves focus with a class and never calls focus(), so nothing
          on this site fires a focus event and nothing can be driven by Tab.
@@ -261,7 +237,7 @@
         if (b && TV.current !== b) TV.focusById(b.dataset.f, 'focus');
       });
 
-      /* Only a genuine move to something else outside the unit counts as
+      /* Only a genuine move to something outside the unit counts as
          leaving. A null relatedTarget is the window itself losing focus —
          clicking away, switching app — and that must not disarm. */
       root.addEventListener('focusout', e => {
@@ -280,7 +256,7 @@
       document.addEventListener('visibilitychange', () => {
         if (!video) return;
         if (document.hidden) video.pause();
-        else if (at >= RUNG.length - 1) video.play().catch(() => {});
+        else if (playing) video.play().catch(() => {});
       });
 
       this.set(s);
@@ -290,24 +266,24 @@
     set(s) {
       show = s;
       clearTimers();
-      at = -1; unwinding = false; needInput = false;
-      root.classList.remove('clear', 'push', 'wipe', 'step');
+      playing = false;
+      root.classList.remove('play');
+      stage.classList.remove('playing');
       apply(root, vars(s));
       root.innerHTML = body(s);
 
-      logobox = root.querySelector('.cu-logobox');
       meta = root.querySelector('.cu-meta');
       lock = root.querySelector('.cu-lock');
+      logobox = root.querySelector('.cu-logobox');
 
       video = root.querySelector('.cu-video');
       video.muted = true;
       video.playsInline = true;
-      /* No loop. The clip plays once and the unit puts itself away. */
+      /* No loop. The clip plays once and the card puts itself back. */
       video.loop = false;
-      video.addEventListener('ended', () => { unwind(); rest(); });
+      video.addEventListener('ended', () => { stop(); TV.focusById('cta-add', 'script'); });
       if (s.img.clip) video.src = TV.root + s.img.clip;
 
-      place(s);
       measure();
       /* The logo decides the lockup's height, so the drop is only right
          once it has arrived. */

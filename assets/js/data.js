@@ -31,10 +31,10 @@ window.PROTOS = [
     file: 'c-cutout.html',
     name: 'C · Cutout',
     pattern: 'Cutout card, characters out of frame',
-    blurb: 'A card a little shorter than Showcase, lit from behind by a wide field of the show’s own colour, with the cast cut out and standing up through the top edge. Resting on it steps them back into their own trailer.',
+    blurb: 'A card thinner than Showcase, lit from behind by a wide field of the show’s own colour, with the cast standing up out of its top edge — the key art’s own pixels, in register, so the only new thing on screen is what the card was cropping off. Resting on it opens the card into the trailer.',
     path: 'Nav ▼ Add to My Stuff ▼ My Watchlist',
-    strengths: 'Depth and a show colour with no scrim and no fog. The breakout is the only thing that leaves the card, so the page still reads as a page.',
-    risks: 'Needs a clean full-figure cutout per title, and the plate behind it is the same photograph.'
+    strengths: 'Depth with no scrim and no fog, and the breakout is the only thing that leaves the card. The expand is one move: the card becomes the screen and the picture grows with it.',
+    risks: 'Needs a cutout taken from the key art itself. A figure sitting low in the frame has to be zoomed over the card edge.'
   }
 ];
 
@@ -58,24 +58,26 @@ window.PROTOS = [
    bg   dominant tone, painted under the image so there is no flash on load.
    pos  background-position for the hero.
 
-   `cut` is the whole per-show contract for prototype C, the same idea one
-   layer up: the colour of the light behind the figures, how strong it is,
-   and where the cutout stands.
-     cutout   the characters trimmed to their own bounds rather than left
-              on the full canvas, so C can stand them anywhere at any size
-     ar       that file's own aspect, so the width follows the height
-     glow     "r, g, b" the field behind the figures
+   `cut` is the whole per-show contract for prototype C. The cutout there
+   is not a separate picture: it is the characters lifted out of that
+   show's own key art, on the same 1920 x 1080 canvas and at the same
+   scale, so laying one over the other is a no-op inside the card and the
+   only new thing on screen is whatever the card was cropping off the top.
+   The three supplied as tight crops were located in the key art by
+   matching them against it — all five land within an RMSE of about 3 of
+   the art underneath, which is JPEG noise — and composited back onto the
+   full canvas untouched.
+     cut      that registered 1920 x 1080 cutout
+     ink      the top of its ink on that canvas, in pixels
+     inkX     the middle of its ink across that canvas
+     out      how far the top of it should rise above the card's top edge
+     s        the plate's scale at rest; defaults to a plain cover fit of
+              the card, and is only raised where a show's figure starts
+              too low in the frame to clear the card edge at cover
+     glow     "r, g, b" the light behind the card
      core     "r, g, b" a hotter centre stop, where the show has one
-     glowOp   how strong that field is for this title
+     glowOp   how strong that light is for this title
      gradeOp  how much of the same colour is graded back over the art
-     x        where the cutout stands, % of the card width
-     h        its height as a % of the card — informational: `out` is what
-              actually sets it, since the bottom is flush with the card
-     out      how far the tallest head rises above the card top, LR
-     outM     the same on the phone
-     face     the face line as a fraction of the cutout's own height — the
-              point the autoplay push grows from
-     tbd      placeholder art, flagged on canvas under ?debug=1
 
    `card` holds everything the Limelight promo card needs on top of that. It is
    the whole per-show contract for the component — swap this object and the card
@@ -110,11 +112,13 @@ window.SHOWS = {
     },
     /* The brightest of the set: a golden backdrop with the most light in
        it, and the only cutout with room for the full 96 px of breakout. */
+    /* The brightest of the set. The supplied cutout is the face cluster,
+       cut from this key art, so it goes back exactly where it came from:
+       1044 wide at (850, 19) on the 1920 canvas. */
     cut: {
-      cutout: 'assets/content/doc/cutout.png', ar: 588 / 1053,
-      glow: '242, 166, 90', glowOp: .60, gradeOp: .40,
-      x: 66, h: 115, out: 96, outM: 90, face: .28,
-      focal: '50% 18%'
+      cut: 'assets/content/doc/cut.png', ink: 19, inkX: 1371,
+      out: 63,
+      glow: '242, 166, 90', glowOp: .74, gradeOp: .40
     }
   },
   accused: {
@@ -136,11 +140,14 @@ window.SHOWS = {
     /* High contrast and deep shadows, with a hotter core in the middle of
        the field. All four stand as one group, so the cutout is the four
        of them together and `x` is the group's centre. */
+    /* One figure, the middle of the three, cut from this key art at
+       177 wide and put back at (1047, 250). She starts low enough in the
+       frame that a plain cover fit cannot lift her over the card edge, so
+       the art is zoomed 9 % past cover to buy the 33 px she needs. */
     cut: {
-      cutout: 'assets/content/accused/cutout.png', ar: 883 / 887,
-      glow: '255, 138, 61', core: '255, 177, 78', glowOp: .55, gradeOp: .35,
-      x: 71, h: 108, out: 56, outM: 50, face: .13,
-      focal: '50% 46%'
+      cut: 'assets/content/accused/cut.png', ink: 250, inkX: 1135,
+      s: .92, out: 33,
+      glow: '255, 138, 61', core: '255, 177, 78', glowOp: .68, gradeOp: .35
     }
   },
   murder: {
@@ -162,11 +169,13 @@ window.SHOWS = {
     /* A cool moonlit backdrop with warm skin. The teal is in the field
        and in the grade over the plate — never on the cutout, which sits
        above both of them, so the faces stay the colour they were shot. */
+    /* The man alone — the woman beside him never leaves the card. Cut
+       from this key art at 332 wide and put back at (1200, 142), with a
+       3 % zoom past cover so his head clears the top by 67. */
     cut: {
-      cutout: 'assets/content/murder-small-town/cutout.png', ar: 552 / 874,
-      glow: '79, 179, 191', glowOp: .50, gradeOp: .35,
-      x: 68, h: 112, out: 72, outM: 64, face: .07,
-      focal: '50% 40%'
+      cut: 'assets/content/murder-small-town/cut.png', ink: 142, inkX: 1365,
+      s: .87, out: 67,
+      glow: '79, 179, 191', glowOp: .62, gradeOp: .35
     }
   },
   bestmed: {
@@ -184,6 +193,14 @@ window.SHOWS = {
       accent: '#7FD8FF',
       tint: '18, 58, 84', shade: '4, 16, 26',
       focal: '50% 16%'
+    },
+    /* The full-canvas cut of this key art, so it is already in register
+       with it; nothing had to be placed. A bright blue-sky plate, so the
+       grade sits back further than the rest. */
+    cut: {
+      cut: 'assets/content/best-medicine/cut.png', ink: 78, inkX: 1063,
+      out: 76,
+      glow: '122, 192, 232', core: '168, 219, 245', glowOp: .62, gradeOp: .28
     }
   },
   baywatch: {
@@ -205,19 +222,19 @@ window.SHOWS = {
        it lands: swap the two paths on the line below — the plate and the
        cutout — and nothing else in C changes. Flagged on canvas under
        ?debug=1 so nobody reviews it as finished. */
+    /* The tallest breakout in the set: her arm and the fabric reach the
+       very top of the key art, so the cutout rises 190 above the card.
+       Cut from this art at 975 wide and put back at (802, -1). */
     cut: {
-      art: 'assets/content/baywatch/hero.jpg', cutout: 'assets/content/baywatch/cutout.png',
-      ar: 1066 / 1200, tbd: true,
-      glow: '255, 90, 60', core: '255, 209, 102', glowOp: .55, gradeOp: .35,
-      x: 68, h: 110, out: 80, outM: 72, face: .08,
-      focal: '50% 30%'
+      cut: 'assets/content/baywatch/cut.png', ink: 0, inkX: 1289,
+      s: .90, out: 190,
+      glow: '255, 90, 60', core: '255, 209, 102', glowOp: .68, gradeOp: .35
     }
   }
 };
 
-/* The slate prototype C runs. Best Medicine is not in it: there is no
-   full-figure cutout for that title yet, and C is nothing without one. */
-window.CUT_ORDER = ['murder', 'doc', 'accused', 'baywatch'];
+/* The slate prototype C runs, in order. */
+window.CUT_ORDER = ['murder', 'doc', 'accused', 'bestmed', 'baywatch'];
 
 /* Rails below the Limelight. A card's second value is either a SHOWS key, which
    draws the real tile art, or a gradient sampled from the comp for the titles we

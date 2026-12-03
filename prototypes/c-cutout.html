@@ -18,70 +18,55 @@
 
 <template id="notes">
   <h3>C · Cutout</h3>
-  <p>A card that sits in the page, a little shorter than Showcase, with the cast cut out and standing up through its top edge. The depth is not a frame or a scrim — it is a wide field of the show's own colour sitting behind the figures and spilling into the space above the card, and figures that are a touch brighter than the plate they stand on.</p>
+  <p>A card that sits in the page, thinner than Showcase, with the cast standing up out of its top edge. No quip — the picture and the lockup carry it. Rest on it and the card opens into the trailer.</p>
 
   <h3>D-pad routing</h3>
   <table>
     <tr><th>Nav tabs</th><td>Where focus starts. ▼ moves on to the card, landing on <b>Add to My Stuff</b>. ◀ ▶ move between tabs.</td></tr>
-    <tr><th>Add to My Stuff · Remind Me</th><td>◀ ▶ move along the row, and each move restarts the idle timer. ▲ goes back to the Home tab. ▼ goes to the first My Watchlist item. Both leave the unit, and both cancel or reverse the step-in.</td></tr>
+    <tr><th>Add to My Stuff · Remind Me</th><td>◀ ▶ move along the row, and each move restarts the idle timer. ▲ goes to the nav, ▼ to the first My Watchlist item; both leave the unit, and both cancel or reverse the expand.</td></tr>
     <tr><th>My Watchlist</th><td>▲ always returns to Add to My Stuff.</td></tr>
-    <tr><th>OK</th><td>Add toggles to an added state. Remind Me toggles a reminder. During the step-in the first OK only exits — it is swallowed, so it cannot also toggle My Stuff.</td></tr>
-    <tr><th>Back</th><td>During the step-in it reverses to rest and lands on Add to My Stuff, and nothing else happens. At rest it is the normal page back: rails → Add to My Stuff → Home tab → exit prompt.</td></tr>
+    <tr><th>OK</th><td>Add toggles to an added state. Remind Me toggles a reminder. While the card is open the first OK only returns — it is swallowed, so it cannot also toggle My Stuff.</td></tr>
+    <tr><th>Back</th><td>While the card is open it returns to the card and lands on Add to My Stuff, and nothing else happens. At rest it is the normal page back.</td></tr>
   </table>
 
-  <h3>The layer stack</h3>
-  <p>Five layers, bottom to top. Nothing is stroked and nothing is frosted.</p>
-  <ol>
-    <li><b>Page</b> — #121212, the stage's own colour.</li>
-    <li><b>Glow field</b> — one ellipse of the show's colour, 973 × 224 before a 120 px blur, centred on the cutout's own x and on the card's top line, so half of it is behind the figures and half is in the open space above the card. Past 4:1, so it can never read as a circle, and it is a field rather than a shape: it never hugs a silhouette.</li>
-    <li><b>Card</b> — key art cover-fit on a per-show focal, then the grade (the glow colour again, soft-light at .35–.40), then a vertical light falloff that makes the top of the card about 8 % brighter than its floor, then the quip shade off the top-left corner and the shade along the bottom.</li>
-    <li><b>Cutout</b> — hard-edged, above the card and above the glow. Inside the card it is above the grade and both shades, so no treatment in the unit can darken a face. Above the card top it is not clipped at all; at the floor it is clipped to the card's own radius.</li>
-    <li><b>UI</b> — the quip, the lockup and the buttons, always on top. The title is allowed to overlap the cutout's lower body.</li>
-  </ol>
+  <h3>The cutout</h3>
+  <ul>
+    <li><b>It is the key art's own pixels.</b> Each cutout was lifted out of that show's photograph, so it is drawn at the exact size and offset the art is drawn at, from the same three custom properties, by the same CSS rule. Hide it and show it and nothing inside the card moves by a pixel — nothing in there is being drawn twice. The only new thing on screen is the part above the card, which the card was cropping off.</li>
+    <li>Three of the five were supplied as tight crops with no canvas. They were located in their key art by matching them against it and composited back onto the full 1920 × 1080 frame, untouched — no re-cut, no feather, no filter. All five sit within an RMSE of about 3 of the art underneath, which is the JPEG noise floor.</li>
+    <li><b>Two windows, one plate.</b> The card is a clip on all four sides with a 35 px radius; the cutout is the identical clip with its top side left open. Each holds a copy of the same 1920 × 1080 plate under the same transform, so the two can only ever be in register, in any state and anywhere between two states. At the floor the cutout ends exactly where the card does and follows its bottom radius; nothing hangs below it.</li>
+    <li>Nothing is drawn on the cutout — no shadow, outline, rim, feather, blur or glow. It carries the same <code>saturate(1.18) contrast(1.06) brightness(1.04)</code> as the art plus a further 6 % of brightness, so the figures read as the lit thing in the picture without anything being drawn around them.</li>
+    <li>It is also the only thing that decides the framing. Each show declares how far its tallest head should rise above the card, and the resting transform follows from that: the art is a plain cover fit of the card unless the figure starts too low in the frame to clear the top edge, in which case it zooms just far enough to buy the difference — 3 % for Murder, 9 % for Accused, 7 % for Baywatch.</li>
+  </ul>
 
   <h3>Colour</h3>
   <ul>
-    <li>Art and cutout both carry <code>saturate(1.18) contrast(1.06) brightness(1.04)</code>; the cutout takes a further <code>brightness(1.06)</code>, so the figures read as the lit thing in the picture without anything being drawn around them.</li>
-    <li>The grade is over the plate and under the cutout, which is how Murder keeps a cool moonlit backdrop and warm skin at the same time — the teal never touches the faces.</li>
-    <li>The quip shade is linear from the top-left, 135°, gone by 48 %. Never a radial: a radial on a flat sky always finds a way to read as a circle.</li>
-    <li>Per show: Murder teal 79,179,191 at .50 · Doc amber 242,166,90 at .60 with the grade up to .40 · Accused burnt orange 255,138,61 with a 255,177,78 core at .55 · Baywatch coral 255,90,60 with a 255,209,102 core at .55.</li>
+    <li>Behind the card, one very wide ellipse of the show's own colour centred on the cutout and on the card's top line, so half of it is behind the picture and half in the open air above it. Past 4:1, so it can never read as a circle.</li>
+    <li>Over the art, the same colour at soft-light, which keeps the whites white and the blacks black and bends only what is between — the picture still reads as a photograph. Then a screen of white down the top of the frame, so the card's ceiling is about 8 % brighter than its floor and the light reads as coming from behind and above.</li>
+    <li>Murder teal 79,179,191 · Doc amber 242,166,90, the brightest of the set · Accused burnt orange 255,138,61 with a 255,177,78 core · Best Medicine sky 122,192,232 with a 168,219,245 core and the grade held back, because that plate is already bright · Baywatch coral 255,90,60 with a 255,209,102 core.</li>
   </ul>
 
-  <h3>Autoplay · step-in</h3>
+  <h3>Autoplay · the card opens</h3>
   <ul>
-    <li>Different from Full Bleed on purpose. There is no poster and no crossfade from the art: the clip wipes up <i>behind</i> the characters, and then the characters step back into it.</li>
-    <li><b>Clear, 450 ms.</b> The quip, its shade and the meta fade out — opacity only, nothing slides. The title scales to 0.82 and glides down onto the button row, exactly as in Showcase. The buttons do not move.</li>
-    <li><b>Push, 700 ms</b>, starting with the clear. The plate and the cutout grow to 1.05 from the same point — the cutout's own face — and the field behind them comes up a quarter. They are two boxes at two scales, so the origin is resolved in pixels for each rather than shared as a percentage, which is what keeps them locked together.</li>
-    <li><b>Wipe, 900 ms</b>, once the push has landed. The clip is revealed floor to ceiling by its own <code>clip-path</code>, under the cutout and inside the card. The art underneath does not move and does not fade.</li>
-    <li><b>Step-in, 500 ms</b>, once the wipe has landed. The cutout and its breakout fade out, the field drops away to a third, the floor shade lifts to 0.6 — and the clip is the card. All that is left is the title and the two buttons.</li>
-    <li>Only transform, opacity and clip-path animate anywhere in it. The title travels on a transform rather than by taking the meta out of the flow, so the column never reflows and the buttons cannot be pushed.</li>
-    <li>Out is the same four in reverse on the same durations. The clip keeps running all the way down its own reverse wipe and pauses after it.</li>
-    <li>Under reduced motion every phase is a 300 ms fade: nothing scales and nothing wipes — the clip crosses over where it is.</li>
-  </ul>
-
-  <h3>The idle model</h3>
-  <ul>
-    <li>The step-in is not a one-shot on arrival. Focus on <i>either</i> button plus three seconds of nothing starts it, and every input — a key, a pointer move, stepping between the two buttons — clears that timer and starts it again from zero.</li>
-    <li>So ◀ ▶ ◀ ▶ and then a pause plays it once, three seconds after the last move, as many times as you care to do it. Any input while it is up reverses it, and the timer starts again the moment it is back at rest.</li>
-    <li>Leaving the unit clears the timer and puts away whatever is up. Coming back re-arms it.</li>
-    <li><code>?idle=</code> sets the dwell — 2500 to 4000 is the range worth trying.</li>
+    <li>Idle-triggered. Focus on either button plus three seconds of nothing starts it, and every input — a key, a pointer move, stepping between the two buttons — clears that timer and starts it again from zero. So ◀ ▶ ◀ ▶ and then a pause plays it once, three seconds after the last move, as many times as you care to do it.</li>
+    <li>One continuous 900 ms motion. <b>0–400</b>, the meta and the tagline fade out and the title drops onto the button row; the buttons do not move. <b>300–900</b>, the card opens to the full 1920 × 1080 and its radius goes to 0 while the plate travels to the identity — its own natural size — so the picture grows with the card rather than being revealed behind it, and the clip crossfades up over the key art as it goes. <b>300–700</b>, the cutout fades out, gone a clear 200 ms before the card finishes filling the screen.</li>
+    <li>Only transform, opacity and clip-path move. The title travels on a transform rather than by taking the meta out of the flow, so the column never reflows and the buttons cannot be pushed anywhere.</li>
+    <li>Any input reverses it on the same timings mirrored — the card closes first and the title comes back up last — and lands on Add to My Stuff. The clip keeps running all the way down and pauses after. Back at rest the timer starts again, so pausing replays it every time.</li>
+    <li>At full screen the only things on the canvas are the title and the two buttons, bottom-left. The nav goes with the rest of the page.</li>
   </ul>
 
   <h3>Spec</h3>
   <ul>
-    <li>Card x160 y266, 1621 × 640, radius 35. 96 px of breakout room above it, so a cutout may reach y170.</li>
-    <li>Breakout per show: Murder 72 · Doc 96, the full room · Accused 56 · Baywatch 80. The cutout's bottom is flush with the card floor, so the breakout is what sets its height — card plus breakout — and its width follows from the picture's own aspect. Nothing is ever stretched.</li>
-    <li>Quip x84 y56, 700 wide, 44 px Light. Lockup x84, 56 up from the card floor, 588 wide, 32 px gaps. Buttons 60 tall, radius 12.</li>
-    <li>The page below follows the shorter card: the unit is 936 tall rather than Showcase's 1004, so the rail sits up where the 640 card leaves it and nothing overlaps.</li>
-    <li>The phone is the same unit at 390 wide: card 358 × 444, radius 16, 90 px of room, and the per-show breakouts scaled with it. Only the numbers change — no layer is added, removed or re-ordered. Press <kbd>M</kbd>, or <code>?device=mobile</code>.</li>
-    <li>Flip through the slate with <b>Title ‹ ›</b> in the review bar, or <kbd>1</kbd>–<kbd>4</kbd>. Best Medicine is not in C: there is no full-figure cutout for it yet.</li>
+    <li>Card x160 y200, 1621 × 724, radius 35 — thinner than Showcase's 804.</li>
+    <li>Lockup x84 inside the card, 56 up from its floor, 588 wide, 32 px gaps. Logo box <b>420 × 150</b>, contained and bottom-aligned — smaller than Showcase's 520 × 180, because the card is thinner.</li>
+    <li>Breakout per show: Murder 67 · Doc 63 · Accused 33 · Best Medicine 76 · Baywatch 190.</li>
+    <li>Living room only. One fixed 1920 × 1080 canvas, scaled to the window, never reflowed.</li>
+    <li>Flip through the slate with <b>Title ‹ ›</b> in the review bar, or <kbd>1</kbd>–<kbd>5</kbd>. <code>?idle=</code> sets the dwell.</li>
   </ul>
 
   <h3>Questions for review</h3>
   <ul>
-    <li>Baywatch is placeholder art — the supplied cutout is cropped through the top of the head and the plate behind it is a flat red. Both paths swap on one line in the content file.</li>
-    <li>The cutout and the plate behind it are the same photograph, so wherever the cutout is moved off the art's own framing the figures appear twice. It reads as depth where the two nearly line up and as a double where they do not. A plate without the cast in it would settle it for good.</li>
-    <li>The Accused cutout is four separate people with gaps between them, cut from a poster. As a group it works; as single figures it would need four files.</li>
+    <li>Accused and Baywatch are zoomed past a cover fit to get their figures over the card edge. That is the only lever the registration leaves — the alternative is a cutout cut higher in the frame.</li>
+    <li>Only one figure breaks out in Murder and Accused, because that is what the supplied cutouts contain. The rest of the cast stays inside the card, which reads well, but it is a choice worth making deliberately.</li>
     <li>Both buttons are deferred actions, as in A and B. Where does <b>Watch now</b> live for a title that is already streaming?</li>
   </ul>
 </template>
@@ -94,36 +79,7 @@
   const ORDER = CUT_ORDER;
   let idx = 0;
 
-  /* Two canvases, one unit. The television is the 1920 × 1080 everything
-     else on this site is drawn on; the phone is 390 × 844 with the card
-     sitting in a feed. The variant is picked on load — switching it
-     reloads, because the canvas is what changes, not a breakpoint. */
-  const QS = new URLSearchParams(location.search);
-  const DEVICES = ['lr', 'mobile'];
-  let dIdx = Math.max(0, DEVICES.indexOf((QS.get('device') || 'lr').toLowerCase()));
-  const phone = DEVICES[dIdx] === 'mobile';
-
-  function setDevice(n) {
-    if (n === dIdx) return;
-    QS.set('device', DEVICES[n]);
-    location.search = QS.toString();
-  }
-
-  const unit = document.getElementById('unit');
-  Cutout.mount(unit, SHOWS[ORDER[idx]], phone ? 'phone' : 'lr');
-
-  /* The phone has no television nav and no television shelves. It gets a
-     status bar and one row of the feed, so the card is reviewed at the
-     size it will actually be and with something under it. */
-  if (phone) {
-    document.querySelector('.stage').classList.add('m');
-    document.querySelector('.stage').insertAdjacentHTML('beforeend',
-      '<div class="phone-bar"><span>9:41</span><span>FOX ONE</span></div>');
-    const row = (SHELVES[0].items || []).slice(0, 6)
-      .map(([t, bg], j) => `<div class="card" data-f="s0-${j}" data-group="shelf-0" data-label="${t}" data-sub="Opens details" style="${TV.cardBg(bg)}"><span class="cap">${t}</span></div>`).join('');
-    document.querySelector('.page').insertAdjacentHTML('beforeend',
-      `<section class="feed" data-section="shelf-0"><h2>My Watchlist</h2><div class="rail">${row}</div></section>`);
-  }
+  Cutout.mount(document.getElementById('unit'), SHOWS[ORDER[idx]]);
 
   /* Per-show state for the two deferred CTAs. */
   const added = new Set(), reminded = new Set();
@@ -140,6 +96,8 @@
     return s;
   }
 
+  /* Re-skins the card with another title. The picker lives in the review
+     bar, outside the canvas — the unit on screen is still one card. */
   function setShow(n) {
     idx = n;
     const was = TV.current && TV.current.dataset.f;
@@ -152,32 +110,16 @@
   const inUnit = el => el && el.dataset.group === 'cta';
 
   TV.init({
-    canvas: phone ? { w: 390, h: 844 } : { w: 1920, h: 1080 },
-    shell: !phone,
-    railPad: phone ? 16 : 160,
-    rowTop: phone ? 120 : 164,
     /* Starts off the unit, so the resting card is what you see first and
-       the white button is what says focus has arrived. On the phone
-       there is no nav, so it starts on the primary button. */
-    start: phone ? 'cta-add' : 'nav-home',
+       the white button is what says focus has arrived. */
+    start: 'nav-home',
     primary: 'cta-add',
     routes: {
-      '@cta': { up: phone ? null : 'nav-home', down: 's0-0' }
+      '@cta': { up: 'nav-home', down: 's0-0' }
     },
-    pick: [
-      {
-        label: 'Title', title: 'Show this card with another title',
-        options: ORDER.map(k => SHOWS[k].title), value: 0, onPick: setShow
-      },
-      {
-        label: 'Device', title: 'lr · the 1920 × 1080 television canvas. mobile · the same unit at 390 wide. Press M.',
-        options: DEVICES, value: dIdx, onPick: setDevice
-      }
-    ],
-    onKey(e) {
-      if (e.key.toLowerCase() !== 'm') return false;
-      TV.pick(dIdx + 1, 1);
-      return true;
+    pick: {
+      label: 'Title', title: 'Show this card with another title',
+      options: ORDER.map(k => SHOWS[k].title), value: 0, onPick: setShow
     },
     /* The review bar's own D-pad buttons never touch the keyboard, so the
        engine hands every input here and the unit treats it as one. */
