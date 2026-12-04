@@ -74,18 +74,22 @@ window.PROTOS = [
               so the stated breakout is the one every one of them clears
      inkX     the middle of the figures across that canvas; it is also
               where the light behind the card is brightest
-     cutX     the leftmost column the cutout's ink reaches on that
-              canvas. Nothing is ever drawn on a cutout, so this is the
-              one number that says whether the card's corner fall could
-              ever reach a figure; cutout.js checks it per show
+     cutX     the leftmost column, and cutY the lowest row, the
+     cutY     cutout's ink reaches on that canvas — the corner of it
+              nearest the card's corner fall. Nothing is ever drawn on a
+              cutout, so cutout.js uses these two to work out how much
+              of the fall lands on a figure, and says so if it is ever
+              enough to see
      out      how far that line should rise above the card's top edge
      s        the plate's scale at rest; defaults to a plain cover fit of
               the card, and is only raised where a show's figure starts
               too low in the frame to clear the card edge at cover
      glow     "r, g, b" — the show's one glow colour, a single clean hue
               behind the card and nowhere else
-     base     "r, g, b" — the deep tone the corner fall is mixed in. A
-              near-black for four of the five; Doc is a deep purple
+     base     "r, g, b" — the deep tone the corner fall is mixed in at
+              its darkest point, the card's bottom-left corner
+     base2    the tone it warms to as it fades out across the card.
+              Optional; a show that leaves it out gets one flat colour
      glowOp   how strong that light is for this title
 
    `card` holds everything the Limelight promo card needs on top of that. It is
@@ -127,7 +131,7 @@ window.SHOWS = {
        near-black: a deep purple, so the card sits warmly inside its own
        light instead of being a black hole in the middle of it. */
     cut: {
-      cut: 'assets/content/doc/cut.png', ink: 19, inkX: 1371, cutX: 850,
+      cut: 'assets/content/doc/cut.png', ink: 19, inkX: 1371, cutX: 850, cutY: 963,
       out: 63,
       glow: '255, 122, 61',   /* #FF7A3D */
       base: '38, 21, 52',     /* between #1E1029 and #2A1638 */
@@ -158,15 +162,20 @@ window.SHOWS = {
        been intersected with its own head profile, so what breaks out of
        the card is four heads and not four rectangles.
 
-       `ink` is the lowest of the four heads, so the breakout is the one
-       every character clears — they come out at 26, 41, 98 and 46. She
-       sits low enough that a plain cover fit cannot lift her over the
-       card edge, so the art is zoomed 13 % past cover to buy it. */
+       All four are then cleared above row 271 — the lowest of the four
+       hair tops — so the group breaks out of the card on one level line
+       instead of four. The tallest loses the most: the man in glasses
+       gives up 76 px of hair, the bearded man 21, the dark-haired woman
+       16, and the blonde, who set the line, none. `ink` is that line,
+       `out` is where it sits above the card, and every head is on it.
+
+       The art is zoomed 15 % past cover, which is what it takes to hold
+       the card's floor once the line is that high in the frame. */
     cut: {
-      cut: 'assets/content/accused/cut.png', ink: 269, inkX: 1253, cutX: 813,
-      s: .95, out: 28,
+      cut: 'assets/content/accused/cut.png', ink: 271, inkX: 1253, cutX: 813, cutY: 862,
+      s: .975, out: 55,
       glow: '255, 162, 74',   /* #FFA24A */
-      base: '20, 11, 5',
+      base: '42, 20, 10', base2: '74, 36, 18',   /* #2A140A -> #4A2412 */
       glowOp: 1
     }
   },
@@ -191,7 +200,7 @@ window.SHOWS = {
        3 % zoom past cover so his head clears the top by 67. Sea green
        behind the card, off the water. */
     cut: {
-      cut: 'assets/content/murder-small-town/cut.png', ink: 142, inkX: 1365, cutX: 1200,
+      cut: 'assets/content/murder-small-town/cut.png', ink: 142, inkX: 1365, cutX: 1200, cutY: 624,
       s: .87, out: 67,
       glow: '47, 211, 163',   /* #2FD3A3 */
       base: '6, 18, 14',
@@ -220,7 +229,7 @@ window.SHOWS = {
        outside the card. The corner fade is what holds the white wordmark
        against that white sky. */
     cut: {
-      cut: 'assets/content/best-medicine/cut.png', ink: 78, inkX: 1063, cutX: 895,
+      cut: 'assets/content/best-medicine/cut.png', ink: 78, inkX: 1063, cutX: 895, cutY: 806,
       out: 76,
       glow: '46, 155, 255',   /* #2E9BFF */
       base: '6, 14, 22',
@@ -248,11 +257,12 @@ window.SHOWS = {
        ?debug=1 so nobody reviews it as finished. */
     /* No cutout: the one supplied is a work in progress, so this card is
        plain key art with the same treatment as the rest. Framed from the
-       top of the art so her head is in the card. Red. */
+       top of the art so her head is in the card. Warm yellow light over
+       a dark maroon base — the red plate carries the red itself. */
     cut: {
       ink: 0, inkX: 1200, out: 0,
-      glow: '255, 59, 48',    /* #FF3B30 */
-      base: '22, 6, 5',
+      glow: '255, 201, 60',   /* #FFC93C */
+      base: '58, 10, 18', base2: '78, 15, 26',   /* #3A0A12 -> #4E0F1A */
       glowOp: 1
     }
   }

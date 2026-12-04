@@ -96,7 +96,7 @@
   const body = s => `
     <div class="cu-topclip" aria-hidden="true"><div class="cu-above">${aboveRow()}</div></div>
     <div class="cu-glow" aria-hidden="true">
-      <i class="cu-halo"></i><i class="cu-rim"></i><i class="cu-head"></i><i class="cu-dither"></i>
+      <i class="cu-sides"></i><i class="cu-pool"></i><i class="cu-crown"></i><i class="cu-dither"></i>
     </div>
     <div class="cu-win">
       <div class="cu-plate">
@@ -142,6 +142,28 @@
      The horizontal is centred on the card rather than on the canvas,
      because at a cover fit the art is exactly the card's width and has
      nothing to spare on either side. */
+  /* The corner fall, evaluated the way the browser evaluates it: the
+     same 80° line, the same stops as cutout.css, times the same
+     vertical ease. Kept here so the guard below is reading the real
+     treatment rather than an impression of it. */
+  const FALL_A = 80 * Math.PI / 180;
+  const FALL_L = W * Math.sin(FALL_A) + H * Math.cos(FALL_A);
+  const FALL_D = [[0, .94], [.08, .92], [.15, .85], [.22, .73], [.28, .55],
+                  [.33, .37], [.36, .28], [.39, .19], [.42, .105], [.45, 0]];
+  const FALL_Y = [[200, .45], [400, .72], [560, .90], [700, .98], [860, 1]];
+  const ramp = (stops, v) => {
+    if (v <= stops[0][0]) return stops[0][1];
+    for (let i = 1; i < stops.length; i++) {
+      if (v <= stops[i][0]) {
+        const [a, av] = stops[i - 1], [b, bv] = stops[i];
+        return av + (bv - av) * (v - a) / (b - a);
+      }
+    }
+    return stops[stops.length - 1][1];
+  };
+  const fallAt = (x, y) =>
+    ramp(FALL_D, (x * Math.sin(FALL_A) + (H - y) * Math.cos(FALL_A)) / FALL_L) * ramp(FALL_Y, y);
+
   function frame(s) {
     const c = s.cut;
     const sc = Math.max(COVER, c.s || COVER);
@@ -158,16 +180,19 @@
        through the same transform, so it follows them if the frame is
        ever retuned. */
     const gx = tx + sc * (c.inkX != null ? c.inkX : W / 2);
-    /* The corner fall is an ellipse rooted on the card's bottom-left
-       corner, 660 x 760. Nothing is drawn on a cutout, so if a figure
-       ever stood inside that ellipse the plate under it would be shaded
-       and the figure would not, and the join would show. Check it on the
-       one number that can break: how far left the cutout's ink reaches. */
-    if (c.cut && c.cutX != null) {
-      const fx = tx + sc * c.cutX;
-      if ((fx - CARD.x) / 660 < 1) {
+    /* Nothing is drawn on a cutout, so if a figure ever stood far enough
+       into the corner fall, the plate under it would be shaded and the
+       figure would not, and the join would draw a silhouette. The fall
+       is a straight gradient, so this is answerable rather than a matter
+       of opinion: work out its alpha at the figure's nearest corner —
+       as far left and as far down as its ink goes — and say so if it is
+       ever enough to see. A tenth of a near-black over a dark plate is
+       three or four levels across a soft ramp; twice that is not. */
+    if (c.cut && c.cutX != null && c.cutY != null) {
+      const a = fallAt(tx + sc * c.cutX, Math.min(CARD.y + CARD.h, ty + sc * c.cutY));
+      if (a > 0.12) {
         console.warn('[limelight] cutout: the corner fall reaches the cutout for',
-          s.title, { cutoutLeft: Math.round(fx), fallEndsAt: CARD.x + 660 });
+          s.title, { alphaOnTheFigure: +a.toFixed(3) });
       }
     }
     return {
@@ -197,6 +222,7 @@
     '--glow': s.cut.glow,
     '--glow-op': String(s.cut.glowOp != null ? s.cut.glowOp : 1),
     '--base': s.cut.base || s.card.shade,
+    '--base2': s.cut.base2 || s.cut.base || s.card.shade,
     '--accent': s.card.accent
   }, frame(s));
 

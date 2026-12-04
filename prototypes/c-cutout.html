@@ -34,25 +34,28 @@
     <li><b>It is the key art's own pixels.</b> Each cutout was lifted out of that show's photograph, so it is drawn at the exact size and offset the art is drawn at, from the same three custom properties, by the same CSS rule. Hide it and show it and nothing inside the card moves by a pixel — nothing in there is being drawn twice. The only new thing on screen is the part above the card, which the card was cropping off.</li>
     <li>Three of the five were supplied as tight crops with no canvas. They were located in their key art by matching them against it and composited back onto the full 1920 × 1080 frame, untouched — no re-cut, no feather, no filter. All five sit within an RMSE of about 3 of the art underneath, which is the JPEG noise floor.</li>
     <li><b>Two windows, one plate.</b> The card is a clip on all four sides with a 35 px radius; the cutout is the identical clip with its top side left open. Each holds a copy of the same 1920 × 1080 plate under the same transform, so the two can only ever be in register, in any state and anywhere between two states. At the floor the cutout ends exactly where the card does and follows its bottom radius; nothing hangs below it.</li>
-    <li>Nothing is drawn on the cutout — no shadow, outline, rim, feather, blur or glow — and nothing is drawn on the plate that is not also drawn on the cutout. Both carry the same <code>saturate(1.18) contrast(1.06) brightness(1.04)</code> and nothing else, and the card's corner fall stops 11 px short of the leftmost figure in the whole slate, so there is no treatment anywhere that one of them gets and the other does not. The figures read as lit because of what is behind them, not because of anything on them.</li>
-    <li>Accused's four were supplied as upright strips with background in them, so above the card they came out as four rectangles. Each is now intersected with its own head profile — a superellipse through the measured width of its crown — which takes the square corners off without touching the real outline: where the matte is narrower than the profile, every curl at the crown, the matte wins. Above the card edge it is four heads.</li>
-    <li>It is also the only thing that decides the framing. Each show declares how far its lowest head should rise above the card, and the resting transform follows from that: the art is a plain cover fit of the card unless the figure starts too low in the frame to clear the top edge, in which case it zooms just far enough to buy the difference — 3 % for Murder, 13 % for Accused.</li>
+    <li>Nothing is drawn on the cutout — no shadow, outline, rim, feather, blur or glow — and nothing is drawn on the plate that is not also drawn on the cutout. Both carry the same <code>saturate(1.18) contrast(1.06) brightness(1.04)</code> and nothing else. The card's corner fall never lands on a figure at more than 9 % — four levels on a dark dress, across a soft ramp — so there is no treatment anywhere that one of them gets and the other does not. The figures read as lit because of what is behind them, not because of anything on them.</li>
+    <li><b>Accused breaks out on one line.</b> The four were supplied as upright strips, so they first had to be intersected with their own head profiles to lose the square corners, and they are then cleared above row 271 — the lowest of the four hair tops — so the group comes out of the card level instead of at four different heights. The tallest gives up the most: the man in glasses loses 76 px of hair, the bearded man 21, the dark-haired woman 16, and the blonde, who set the line, none.</li>
+    <li>A flat cut would make a brick of the widest of them, so the 14 rows under the line are dissolved in rather than switched on, and only in the columns where something was actually cut away — the blonde keeps her own hair top exactly as it was. Nothing rises above the line; the other three meet it and fade up into the page.</li>
+    <li>It is also the only thing that decides the framing. Each show declares its breakout line and the resting transform follows from that: the art is a plain cover fit of the card unless the figures start too low in the frame to clear the top edge, in which case it zooms just far enough to buy the difference — 3 % for Murder, 15 % for Accused.</li>
   </ul>
 
   <h3>Light</h3>
   <ul>
-    <li><b>The glow is attached to the card.</b> Three box-shadows on the card's own rounded rectangle — a 76 px halo, a 28 px rim, and a short capsule sitting on the top edge under the cutout so the heads that break out are backlit. box-shadow is the only blur in CSS that follows a radius, so the light leaves the card around its corners instead of being a rectangle laid over them. Measured on the deployed page, it reaches <b>77 px</b> out and is the page's own black past that.</li>
-    <li>It cannot touch the row above. The group is masked clear until 124 px down the canvas and solid by 168, so there is 36 px between the top of the glow and the bottom of the carousel, and no hard line where it stops.</li>
-    <li>One clean hue per show, never another show's: Murder sea green <code>#2FD3A3</code> · Doc sunset orange <code>#FF7A3D</code> · Accused <code>#FFA24A</code> · Best Medicine ocean blue <code>#2E9BFF</code> · Baywatch red <code>#FF3B30</code>. Added to the page rather than composited over it, so it reads as light and not as paint.</li>
-    <li><b>Nothing coloured is laid over the art.</b> There is no tint, grade or wash on the picture — the right-hand 59 % of every card is the photograph as shot.</li>
+    <li><b>A lamp behind the card, not an outline around it.</b> The card's own shape, blurred, gives an even ring; this is three wide ellipses instead, weighted downwards. A <b>pool</b> on the card's floor, the brightest thing in the unit. Two narrow, tall <b>side</b> ellipses standing on the card's left and right edges, half hidden behind it. And a low, faint <b>crown</b> on the top edge under the cutout, so the heads that break out have something behind them.</li>
+    <li>Measured on the page, per edge: <b>bottom 56 px, sides 40 px, top 20 px</b>, and the page's own black past each. The sides have their own light rather than the overspill of something wider — a single ellipse broad enough to pass the sides of a 1621 px card has a tail that runs 85 px out, which was measured before it was replaced.</li>
+    <li>It is fenced at both ends. The carousel above finishes at 88 and My Watchlist below starts at 1004; the glow is masked clear above 124 and below 980, so it comes no nearer than <b>92 px</b> to the row above and <b>24 px</b> to the rail, with no hard line at either end.</li>
+    <li>One clean hue per show, never another show's: Murder sea green <code>#2FD3A3</code> · Doc sunset orange <code>#FF7A3D</code> · Accused <code>#FFA24A</code> · Best Medicine ocean blue <code>#2E9BFF</code> · Baywatch warm yellow <code>#FFC93C</code>. Added to the page rather than composited over it, so it reads as light and not as paint.</li>
+    <li><b>Nothing coloured is laid over the art.</b> There is no tint, grade or wash on the picture.</li>
   </ul>
 
   <h3>The corner</h3>
   <ul>
-    <li>One fall of the show's deep base out of the card's bottom-left, with a little blur under the same shape. Two ramps rather than a diagonal band: the strength across is one and the strength down is another, so a long wordmark gets the same cover along its whole length — which a corner-rooted ellipse cannot do.</li>
-    <li>Across, it is at nothing by x 820, <b>41 % of the card's width</b>. Down, it is half strength at the card's ceiling and full at its floor, so the light at the top of the picture is kept.</li>
-    <li>Doc's base is a deep purple rather than a near-black, so the card sits inside its own orange light instead of being a hole in it. The other four are near-blacks tuned to the show.</li>
-    <li>It is what holds <b>Best Medicine</b>'s white wordmark against a white sky: measured over the logo's own box, 5.3:1 against the backdrop and 2.4:1 against its brightest 5 %, from 2.6 and 1.5 before.</li>
+    <li>A soft angle, taken off the player overlay — its iso-lines measure 12–20° off horizontal, so the fall runs at 80°, nearly across the frame and tilted up to the right. That is the one direction that gives a long wordmark the same cover at both ends: a fall rooted in the corner cannot, because the right-hand end of a title is up <i>and</i> right of the corner, which is why the last one read as a spot in the corner.</li>
+    <li>It covers the whole lockup, the buttons included, and lightly: .92 at the card's bottom-left corner, .78 under the wordmark's left, .32 at its right, .28 across the CTA row, .39 at the card's top-left. A gentle vertical ease is the second half of it, so the light at the top of the picture is kept and the weight sits where the lockup is.</li>
+    <li>At nothing by <b>45 % of the card's width</b>, and sooner than that anywhere above the floor. Toggled on and off over Best Medicine — the brightest plate in the set — the difference is down to the screenshot's own noise floor by 46 % and reads zero past 50 %.</li>
+    <li>Each show mixes it in its own two tones: Doc a deep purple so the card sits inside its orange light instead of being a hole in it, Accused a dark orange-brown, Baywatch a maroon, and the other two near-blacks.</li>
+    <li>It is what holds <b>Best Medicine</b>'s white wordmark against a white sky: measured over the logo's own box, 4.9:1 against the backdrop and 2.1:1 against its brightest 5 %, from 2.6 and 1.5 before any of this.</li>
   </ul>
 
   <h3>Autoplay · the card opens</h3>
@@ -68,14 +71,14 @@
   <ul>
     <li>Card x160 y200, 1621 × 724, radius 35 — thinner than Showcase's 804.</li>
     <li>Lockup x84 inside the card, 56 up from its floor, 588 wide, 32 px gaps. Logo box <b>420 × 150</b>, contained and bottom-aligned — smaller than Showcase's 520 × 180, because the card is thinner.</li>
-    <li>Breakout per show: Murder 67 · Doc 63 · Accused 26, 41, 98 and 46 · Best Medicine 76 · Baywatch none.</li>
+    <li>Breakout per show: Murder 67 · Doc 63 · Accused 55, all four on one line · Best Medicine 76 · Baywatch none.</li>
     <li>Living room only. One fixed 1920 × 1080 canvas, scaled to the window, never reflowed.</li>
     <li>Flip through the slate with <b>Title ‹ ›</b> in the review bar, or <kbd>1</kbd>–<kbd>5</kbd>. <code>?idle=</code> sets the dwell; <code>?perf=1</code> logs the frame times of every motion.</li>
   </ul>
 
   <h3>Questions for review</h3>
   <ul>
-    <li>Accused is zoomed 13 % past a cover fit to get its lowest head over the card edge. That is the only lever the registration leaves — the alternative is a cutout cut higher in the frame.</li>
+    <li>Accused is zoomed 15 % past a cover fit to get its lowest head onto the breakout line. That is the only lever the registration leaves — the alternative is a lower line, which brings the group down with it.</li>
     <li>Only one figure breaks out in Murder, because that is what the supplied cutout contains. The rest of the cast stays inside the card, which reads well, but it is a choice worth making deliberately.</li>
     <li>Both buttons are deferred actions, as in A and B. Where does <b>Watch now</b> live for a title that is already streaming?</li>
   </ul>

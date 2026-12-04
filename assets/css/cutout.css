@@ -66,53 +66,64 @@
 .cu-above i { flex: none; display: block; width: 252px; height: 142px; border-radius: 12px; }
 
 /* ================= THE BACKLIT GLOW =================
-   Light that hugs the card, not a wash across the page. Every layer is
-   the card's own rounded rectangle, and every one of them is a
-   box-shadow — which is the only blur in CSS that follows a radius, so
-   the light leaves the card the way light leaves a backlit panel:
-   around the corners, not through a rectangle laid over them.
+   A lamp behind the card rather than an outline around it. The card's
+   own shape, blurred, gives an even ring — correct for a backlit panel
+   and wrong for this, which wants to look like light pooling. So the
+   light is three wide ellipses, none of them the card's shape, weighted
+   downwards:
 
-     halo   the card's shape, shadow blur 76, 6 of spread. CSS puts a
-            box-shadow's sigma at half the blur radius, so 76 reads as
-            light to about 76 px out and nothing past it — which is the
-            40–80 the brief asks for, measured rather than guessed
-     rim    the same shape, blur 28, tight and bright, so the edge of the
-            card has a lit line along it rather than only a soft field
-     head   a short capsule sitting on the card's top edge under the
-            cutout, so the characters that break out are backlit. It
-            overlaps the card by 10 px: it is attached to the top edge,
-            not floating above it
+     pool    a wide ellipse sitting on the card's floor, the brightest
+             thing in the unit, showing about 55 px below it
+     sides   two narrow, tall ellipses standing on the card's own left
+             and right edges, half hidden behind it. A single ellipse
+             wide enough to pass the sides of a 1621 px card has a tail
+             that runs 85 px out — measured — so the sides get their
+             own light rather than the overspill of something else
+     crown   a low, faint one on the top edge under the cutout, so the
+             heads that break out have something behind them. 20 px,
+             no more; the cutouts carry the top themselves
 
-   The group is added to the page rather than composited over it, so it
-   reads as light and not as paint — plus-lighter is the additive one.
-   And it is masked off well below the row above: the mask is clear until
-   124 px and solid by 168, so the glow cannot reach the carousel — whose
-   tiles end at 88 — and there is no hard line where it stops. */
+   Nothing here is a rounded rectangle and nothing has an edge: every
+   layer is a radial gradient with its own eased stops, so there is no
+   shape to find in it. The group is added to the page rather than
+   composited over it — plus-lighter is the additive one — so it reads
+   as light and not as paint.
+
+   And it is fenced top and bottom. The row above ends at 88 and the
+   shelf below starts at 1004; the mask is clear until 124, solid from
+   168 to 944, and clear again by 980. So the light cannot come within
+   36 px of the carousel or 24 px of My Watchlist, and there is no hard
+   line at either end. */
 .cu-glow { position: absolute; inset: 0; pointer-events: none;
   mix-blend-mode: plus-lighter; opacity: var(--glow-op, 1);
   will-change: opacity;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 124px, #000 168px);
-  mask-image: linear-gradient(to bottom, transparent 124px, #000 168px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 124px, #000 168px, #000 944px, transparent 980px);
+  mask-image: linear-gradient(to bottom, transparent 124px, #000 168px, #000 944px, transparent 980px);
   /* 200–600 coming back, the mirror of the 300–700 it goes out over. */
   transition: opacity var(--fall) var(--e) 200ms; }
-.cu-glow i { position: absolute; display: block;
-  left: var(--card-x); top: var(--card-y);
-  width: var(--card-w); height: var(--card-h); border-radius: var(--card-r); }
+.cu-glow i { position: absolute; display: block; inset: 0; }
 
-.cu-halo { box-shadow: 0 0 76px 6px rgba(var(--glow), .66); }
-.cu-rim  { box-shadow: 0 0 28px 0 rgba(var(--glow), .40); }
+.cu-pool { background: radial-gradient(ellipse 820px 104px at 970px 918px,
+  rgba(var(--glow), .92) 0%, rgba(var(--glow), .74) 26%, rgba(var(--glow), .50) 46%,
+  rgba(var(--glow), .28) 64%, rgba(var(--glow), .12) 80%, rgba(var(--glow), .03) 92%,
+  transparent 100%); }
 
-/* Stronger behind the top edge, where the heads come out. */
-.cu-head {
-  left: calc(var(--gx) - 300px); top: calc(var(--card-y) - 10px);
-  width: 600px; height: 64px; border-radius: 32px;
-  box-shadow: 0 0 72px 0 rgba(var(--glow), .50); }
+.cu-sides { background:
+  radial-gradient(ellipse 42px 330px at var(--card-x) 700px,
+    rgba(var(--glow), .62) 0%, rgba(var(--glow), .50) 30%, rgba(var(--glow), .34) 54%,
+    rgba(var(--glow), .18) 72%, rgba(var(--glow), .06) 88%, transparent 100%),
+  radial-gradient(ellipse 42px 330px at calc(var(--card-x) + var(--card-w)) 700px,
+    rgba(var(--glow), .62) 0%, rgba(var(--glow), .50) 30%, rgba(var(--glow), .34) 54%,
+    rgba(var(--glow), .18) 72%, rgba(var(--glow), .06) 88%, transparent 100%); }
+
+.cu-crown { background: radial-gradient(ellipse 320px 26px at var(--gx) 206px,
+  rgba(var(--glow), .38) 0%, rgba(var(--glow), .26) 38%, rgba(var(--glow), .12) 66%,
+  rgba(var(--glow), .03) 86%, transparent 100%); }
 
 /* A whisper of noise over the field. A wide gradient on a flat dark page
    is exactly where 8-bit banding shows, and a couple of per cent of
    dither is enough to break the steps without being visible. */
-.cu-dither { inset: 0; left: 0; top: 0; width: auto; height: auto; border-radius: 0;
-  opacity: .05; mix-blend-mode: overlay;
+.cu-dither { inset: 0; opacity: .05; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 
 /* ================= THE TWO WINDOWS =================
@@ -163,40 +174,48 @@
    any more, so the right-hand side of every card is the photograph as
    shot, and nothing is hazed over a face or a sky.
 
-   It is two ramps, not a diagonal band, because what it has to hold is
-   a wordmark — and a corner-rooted ellipse is weakest exactly where the
-   right-hand end of a long title sits. So the strength across is one
-   ramp and the strength down is another, and the title gets the same
-   cover along its whole length:
+   A soft angle, taken off the player overlay. Its iso-lines were
+   measured at 12–20° off horizontal, so the fall runs at 80° — nearly
+   across the frame, tilted up to the right, which is the one direction
+   that gives a long wordmark the same cover at both ends. A fall rooted
+   in the corner cannot: the right-hand end of a title is up AND right
+   of the corner, so it is always the weakest part of it, which is why
+   the last one read as a spot in the corner.
 
-     across  full to 160 (the card's own left edge), still .46 at 635,
-             and at nothing by 820 — which is 41 % of the card's width,
-             so the whole right-hand 59 % is the photograph untouched
-     down    half strength at the card's ceiling, full at its floor, so
-             the light at the top of the picture is kept and the weight
-             is where the lockup is
+   Measured along that 80° line, with the vertical ease below applied:
 
-   820 is also what keeps it off every cutout. The leftmost figure in
-   the set is Accused's blonde, who lands at x = 831 on the canvas, so
-   no figure is ever treated differently from the plate behind it and no
-   silhouette can appear at the join. cutout.js checks that per show and
-   says so if it ever stops being true. */
+     card's bottom-left corner  .92     the darkest point
+     the wordmark's left        .78
+     the wordmark's right       .32     a veil, not a block
+     the CTA row's right end    .28
+     the card's top-left        .39     it thins going up the left side
+     50 % of the card's width   0       at every row of the card
+
+   The fall is at nothing by 43 % of the width along the card's floor
+   and sooner than that anywhere above it, so the right-hand 57 % is the
+   photograph untouched. The vertical ease is the second half of it:
+   gentle, so there is no band, and only there to keep the light at the
+   top of the picture while the weight sits on the lockup.
+
+   It is also what keeps the fall off every cutout. The leftmost figure
+   in the set is Accused's blonde, at x = 828; the fall is under .09
+   everywhere she stands, which is four levels on a dark dress and
+   cannot draw a silhouette. cutout.js checks it per show. */
 .cu {
-  --fall-x: linear-gradient(90deg, #000 0px, #000 160px, rgba(0,0,0,.90) 259px,
-    rgba(0,0,0,.82) 358px, rgba(0,0,0,.72) 457px, rgba(0,0,0,.60) 556px,
-    rgba(0,0,0,.46) 635px, rgba(0,0,0,.30) 701px, rgba(0,0,0,.16) 754px,
-    rgba(0,0,0,.05) 794px, transparent 820px);
-  --fall-y: linear-gradient(180deg, rgba(0,0,0,.50) 200px, rgba(0,0,0,.64) 400px,
-    rgba(0,0,0,.80) 600px, rgba(0,0,0,.94) 780px, #000 924px);
+  --fall-d: linear-gradient(80deg, #000 0%, rgba(0,0,0,.97) 8%, rgba(0,0,0,.89) 15%,
+    rgba(0,0,0,.77) 22%, rgba(0,0,0,.58) 28%, rgba(0,0,0,.39) 33%, rgba(0,0,0,.29) 36%,
+    rgba(0,0,0,.20) 39%, rgba(0,0,0,.11) 42%, transparent 45%);
+  --fall-y: linear-gradient(180deg, rgba(0,0,0,.45) 200px, rgba(0,0,0,.72) 400px,
+    rgba(0,0,0,.90) 560px, rgba(0,0,0,.98) 700px, #000 860px);
 }
 
 .cu-corner { position: absolute; inset: 0; pointer-events: none;
   will-change: opacity; background:
-  linear-gradient(90deg,
-    rgba(var(--base), .96) 0px, rgba(var(--base), .96) 160px, rgba(var(--base), .91) 259px,
-    rgba(var(--base), .83) 358px, rgba(var(--base), .73) 457px, rgba(var(--base), .61) 556px,
-    rgba(var(--base), .47) 635px, rgba(var(--base), .31) 701px, rgba(var(--base), .16) 754px,
-    rgba(var(--base), .05) 794px, rgba(var(--base), 0) 820px);
+  linear-gradient(80deg,
+    rgba(var(--base), .94) 0%, rgba(var(--base), .92) 8%, rgba(var(--base2), .85) 15%,
+    rgba(var(--base2), .73) 22%, rgba(var(--base2), .55) 28%, rgba(var(--base2), .37) 33%,
+    rgba(var(--base2), .28) 36%, rgba(var(--base2), .19) 39%, rgba(var(--base2), .105) 42%,
+    rgba(var(--base2), 0) 45%);
   -webkit-mask-image: var(--fall-y); mask-image: var(--fall-y);
   /* 0–600 on the way back, which is the mirror of the 300–900 it fades
      out over; the scrim it swaps with runs on the same two windows. */
@@ -204,8 +223,8 @@
 
 .cu-cornerblur { position: absolute; inset: 0; pointer-events: none;
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-  -webkit-mask-image: var(--fall-x), var(--fall-y);
-  mask-image: var(--fall-x), var(--fall-y);
+  -webkit-mask-image: var(--fall-d), var(--fall-y);
+  mask-image: var(--fall-d), var(--fall-y);
   -webkit-mask-composite: source-in; mask-composite: intersect;
   /* Last thing back, 600–900 — the mirror of being the first to go. */
   transition: opacity var(--ui) var(--e) 600ms; }
