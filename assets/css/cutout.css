@@ -1,42 +1,41 @@
 /* ==================================================================
-   Cutout — a card in the page with the cast standing out of its top.
+   Cutout — a card in the page with the cast standing out of its top,
+   lit from behind, that opens into the player.
 
-   The whole idea rests on one thing: the cutout is the key art's own
+   The whole idea rests on one thing: a cutout is the key art's own
    pixels. It was cut from that exact photograph, so it is drawn at the
    exact size and offset the art is drawn at, from the same custom
-   properties, by the same rule. Hide it and show it and nothing inside
-   the card moves, because nothing inside the card is being drawn twice
-   — the only new thing on screen is the part above the card, which the
-   card was clipping off.
+   properties, by the same rule, with the same filter. Hide it and show
+   it and nothing inside the card changes — nothing in there is being
+   drawn twice. The only new thing on screen is the part above the card,
+   which the card was cropping off.
 
-   That is also what makes the geometry simple. There is one plate, a
-   full 1920 x 1080 of it, and two windows cut out of the same plate:
+   One plate, two windows cut out of it:
 
      .cu-win     the card. Clipped on all four sides, radius 35
      .cu-cutwin  the same rect with the top side left open, so heads and
                  shoulders carry on above the card and nothing else does
 
-   Both windows hold an identical .cu-plate under an identical transform,
-   so the art and the cutout cannot drift apart by so much as a pixel, in
-   any state or anywhere between two states.
+   Both hold an identical .cu-plate under an identical transform, so art
+   and cutout cannot drift apart by a pixel, in any state or anywhere
+   between two states.
 
-   Autoplay opens the window. The clip travels to the full screen and the
-   radius to 0 while the plate's transform travels to the identity, which
-   is the art at its natural 1920 x 1080 — so the picture grows with the
-   card rather than being revealed behind it. Nothing but transform,
-   opacity and clip-path moves.
+   Autoplay opens the window into the player frame: the clip travels to
+   the full screen and the radius to 0 while the plate's transform
+   travels to the identity — the art at its natural 1920 x 1080 — so the
+   picture grows with the card rather than being revealed behind it.
 
      card      x160 y200, 1621 x 724, radius 35
      lockup    x84 inside the card, 56 up from its floor, 588 wide
      logo box  420 x 150, contained, bottom-aligned
 
    Per-show values arrive as custom properties set by cutout.js:
-     --key --cut      the key art and the cutout taken from it
      --tx --ty --s    where the plate sits and how big it is at rest
-     --glow --core    the colour of the light behind the card
-     --glow-op        how strong that light is for this title
+     --g1 --g2 --g3   the light sampled out of the key art
+     --gx --gh        where that light sits and where the heads are
+     --glow-op        how strong it is for this title
      --grade-op       how much of it is graded back over the art
-     --shade          the near-black show tone the floor shade is mixed in
+     --shade          the near-black show tone the corner fade is mixed in
      --accent         the tagline colour
    ================================================================== */
 
@@ -52,35 +51,66 @@
 
   --page: #121212;
   --e: cubic-bezier(.22, 1, .36, 1);
-  --fall: 400ms;   /* the title dropping onto the buttons */
-  --open: 600ms;   /* the card opening to the screen      */
+  --fall: 400ms;   /* the title moving to the player, the lockup clearing */
+  --open: 600ms;   /* the card opening to the screen                     */
+  --ui: 300ms;     /* the player's own controls arriving                 */
   --focus: 160ms;
-
-  --core: var(--glow);
 }
 
 /* The row above, scrolled past. Page context, clipped to the strip above
    the card so it can never reach past the nav. Not a focus target. */
 .cu-topclip { position: absolute; left: 0; top: 0; width: 1920px; height: var(--card-y);
-  overflow: hidden; pointer-events: none; }
+  overflow: hidden; pointer-events: none;
+  transition: opacity var(--fall) var(--e) 200ms; }
 .cu-above { position: absolute; left: var(--card-x); top: -54px; display: flex; gap: 42px; }
 .cu-above i { flex: none; display: block; width: 252px; height: 142px; border-radius: 12px; }
 
-/* ================= THE LIGHT BEHIND THE CARD =================
-   One very wide ellipse of the show's own colour, centred on the card's
-   top edge, so half of it is behind the picture and half is in the open
-   air above it. Past 4:1 before any blur, so it can never read as a
-   circle, and then softened so it is a field rather than a shape. */
-.cu-glow { position: absolute;
-  left: calc(var(--card-x) - 220px); top: calc(var(--card-y) - 330px);
-  width: calc(var(--card-w) + 440px); height: calc(var(--card-h) + 420px);
-  opacity: var(--glow-op, .62);
-  filter: blur(44px);
-  pointer-events: none;
-  background: radial-gradient(ellipse calc(var(--card-w) * .62) calc(var(--card-h) * .40)
-    at calc(220px + var(--glow-x, 50%)) 330px,
-    rgba(var(--core), .62) 0%, rgba(var(--glow), .26) 45%, transparent 75%);
+/* ================= THE BACKLIT GLOW =================
+   Light behind the card, not colour on it. Three layers, each built from
+   two or three saturated mid-to-light colours sampled out of that show's
+   own key art — never its muddy darks, so the field is rich rather than
+   grey — and the group is added to the page rather than composited over
+   it, so it reads as light and not as paint. plus-lighter is the
+   additive one; screen was the first try and it came out half as
+   luminous as the references, which is the opposite of the brief.
+
+     spill   a soft halo the card's own shape, 50 px of it showing past
+             the sides and the floor, low and ambient
+     bloom   a wide ellipse centred on the card's top line and on the
+             cutout's own x, so half of it is behind the picture and half
+             is in the open air the heads break into. 165 px of vertical
+             radius and 190 px of blur, which reaches about 150 above the
+             card
+     core    a tighter, brighter one on the head-and-shoulder line, 75 px
+             of blur, so the breakout reads as backlit rather than lit
+
+   The ellipses are past 4:1, so none of them can read as a circle, and
+   the dither on top is what keeps a wide screened gradient from banding
+   on a flat dark page. */
+.cu-glow { position: absolute; inset: 0; pointer-events: none;
+  mix-blend-mode: plus-lighter; opacity: var(--glow-op, 1);
   transition: opacity var(--open) var(--e) 0ms; }
+.cu-glow i { position: absolute; display: block; }
+
+.cu-spill {
+  left: calc(var(--card-x) - 4px); top: calc(var(--card-y) - 4px);
+  width: calc(var(--card-w) + 8px); height: calc(var(--card-h) + 8px);
+  border-radius: calc(var(--card-r) + 6px);
+  background: rgb(var(--g1)); opacity: .30; filter: blur(55px); }
+
+.cu-bloom { inset: 0; filter: blur(110px);
+  background: radial-gradient(ellipse calc(var(--card-w) * .36) 185px at var(--gx) var(--card-y),
+    rgba(var(--g2), 1) 0%, rgba(var(--g1), .86) 34%, rgba(var(--g3), .38) 66%, transparent 100%); }
+
+.cu-core { inset: 0; filter: blur(62px);
+  background: radial-gradient(ellipse 240px 100px at var(--gx) var(--gh),
+    rgba(var(--g2), 1) 0%, rgba(var(--g2), .66) 40%, rgba(var(--g1), .24) 72%, transparent 100%); }
+
+/* A whisper of noise over the field. A wide screened gradient on a flat
+   dark page is exactly where 8-bit banding shows, and a couple of per
+   cent of dither is enough to break the steps without being visible. */
+.cu-dither { inset: 0; opacity: .045; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 
 /* ================= THE TWO WINDOWS =================
    Same canvas, same plate, same transform. Only the clip differs, and
@@ -88,15 +118,13 @@
 .cu-win, .cu-cutwin { position: absolute; inset: 0; }
 
 .cu-win {
-  -webkit-clip-path: inset(var(--c-t) var(--c-r) var(--c-b) var(--c-l) round var(--card-r) var(--card-r) var(--card-r) var(--card-r));
-          clip-path: inset(var(--c-t) var(--c-r) var(--c-b) var(--c-l) round var(--card-r) var(--card-r) var(--card-r) var(--card-r));
+  clip-path: inset(var(--c-t) var(--c-r) var(--c-b) var(--c-l) round var(--card-r) var(--card-r) var(--card-r) var(--card-r));
   transition: clip-path var(--open) var(--e) 0ms; }
 
 /* The top side is open, so whatever the card was clipping off the top of
    the picture carries on above it. Everything else is the card exactly. */
 .cu-cutwin { pointer-events: none;
-  -webkit-clip-path: inset(0px var(--c-r) var(--c-b) var(--c-l) round 0px 0px var(--card-r) var(--card-r));
-          clip-path: inset(0px var(--c-r) var(--c-b) var(--c-l) round 0px 0px var(--card-r) var(--card-r));
+  clip-path: inset(0px var(--c-r) var(--c-b) var(--c-l) round 0px 0px var(--card-r) var(--card-r));
   transition: opacity var(--fall) var(--e) 200ms, clip-path var(--open) var(--e) 0ms; }
 
 /* The one transform. Both plates carry this rule and read the same three
@@ -112,41 +140,77 @@
 .cu-art, .cu-cut, .cu-video { position: absolute; left: 0; top: 0;
   width: 1920px; height: 1080px; display: block; }
 
-/* Rich, saturated and lit. The cutout carries the identical treatment —
-   it is the same photograph — plus a touch more light, so the figures
-   read as the lit thing in the picture without anything being drawn
-   around them. No shadow, outline, rim, feather or glow anywhere near it. */
-.cu-art, .cu-video { filter: saturate(1.18) contrast(1.06) brightness(1.04); }
-.cu-cut { filter: saturate(1.18) contrast(1.06) brightness(1.04) brightness(1.06); }
+/* Rich, saturated and lit. The cutout carries the identical filter, to
+   the letter: it is the same photograph, and a cutout a few per cent
+   brighter than the plate behind it draws its own silhouette as surely
+   as an outline would. Inside the card the two read as one image. The
+   figures are lit by the glow behind them, not by a filter on them. */
+.cu-art, .cu-cut, .cu-video { filter: saturate(1.18) contrast(1.06) brightness(1.04); }
 
 .cu-video { opacity: 0; object-fit: cover;
   transition: opacity var(--open) var(--e) 0ms; }
 
 /* The show's colour laid back over its own photograph. Soft-light keeps
    the whites white and the blacks black and bends only what is between,
-   which is why the art still reads as a photograph. */
-.cu-grade { position: absolute; inset: 0; background: rgb(var(--glow));
+   which is why the art still reads as a photograph.
+
+   The cutout gets the same grade, masked by its own alpha, inside its
+   own plate. It has to: the cutout sits above the card's shades so that
+   nothing can darken a face, and a graded plate under an ungraded
+   cutout draws the silhouette as surely as an outline would — a flat
+   wash the exact shape of the figure. Same colour, same blend mode,
+   same opacity, over the same pixels, so inside the card the two read
+   as one image and the toggle shows nothing. */
+.cu-grade { position: absolute; inset: 0; background: rgb(var(--g1));
   mix-blend-mode: soft-light; opacity: var(--grade-op, .35); pointer-events: none; }
+.cu-gradecut { -webkit-mask-image: var(--cutmask); mask-image: var(--cutmask);
+  -webkit-mask-size: 1920px 1080px; mask-size: 1920px 1080px;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 
-/* The light is coming from behind and above, so the top of the card is
-   about 8 % brighter than its floor. A screen of white at a low alpha: it
-   lifts the picture, it does not sit on it. Written in pixels down the
-   canvas, so the ramp lands on the card at rest and still reads as light
-   from above once the card is the screen. */
-.cu-light { position: absolute; inset: 0; mix-blend-mode: screen; pointer-events: none; background:
-  linear-gradient(180deg, rgba(255,255,255,.085) 0px, rgba(255,255,255,.085) 300px,
-    rgba(255,255,255,.055) 440px, rgba(255,255,255,.018) 620px, rgba(255,255,255,0) 800px); }
+/* ================= THE CORNER =================
+   One soft fade out of the bottom-left corner, raked up across the
+   frame, and the same rake used as a mask on a little blur. It is what
+   holds the lockup — including a white wordmark on a white sky — and it
+   is the only treatment on the picture that is not light.
 
-/* And the floor, for the lockup and the buttons. Measured up from the
-   bottom of the canvas so the band under the lockup is the same in both
-   states and the shade never stops at an edge. */
-.cu-bot { position: absolute; inset: 0; pointer-events: none; background:
-  linear-gradient(to top, rgba(var(--shade), .74) 0px, rgba(var(--shade), .80) 190px,
-    rgba(var(--shade), .44) 330px, rgba(var(--shade), .14) 450px, rgba(var(--shade), 0) 580px); }
+   A rake rather than a band: nine eased stops along a 22° line, gone
+   well before the middle of the frame, so there is no edge to find, no
+   band to see, nothing that reads as a shape, and nothing over a face.
+   Written against the canvas, so the same fade holds the lockup on the
+   card and over the full-screen clip without being animated. */
+.cu { --rake: linear-gradient(22deg, #000 0%, rgba(0,0,0,.95) 9%, rgba(0,0,0,.84) 18%,
+  rgba(0,0,0,.66) 27%, rgba(0,0,0,.45) 35%, rgba(0,0,0,.26) 42%, rgba(0,0,0,.12) 49%,
+  rgba(0,0,0,.04) 55%, transparent 62%); }
 
-/* ================= UI =================
-   Above everything, in both states. The buttons are the fixed point of
-   the whole unit: same x, same y, at rest, mid-move and at full screen. */
+.cu-corner { position: absolute; inset: 0; pointer-events: none; background:
+  linear-gradient(22deg,
+    rgba(var(--shade), .94) 0%, rgba(var(--shade), .90) 9%, rgba(var(--shade), .80) 18%,
+    rgba(var(--shade), .63) 27%, rgba(var(--shade), .43) 35%, rgba(var(--shade), .25) 42%,
+    rgba(var(--shade), .11) 49%, rgba(var(--shade), .035) 55%, rgba(var(--shade), 0) 62%); }
+
+.cu-cornerblur { position: absolute; inset: 0; pointer-events: none;
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  -webkit-mask-image: var(--rake); mask-image: var(--rake); }
+
+/* And the same two on the cutout, masked by its own alpha, inside its
+   own plate — for the same reason the grade is. A sharp cutout standing
+   on a corner-blurred, corner-faded plate draws its silhouette as a
+   change in focus and in tone, which is a visible edge however softly
+   the rake itself falls. Treated identically, the two are one picture.
+   The rake is nowhere near a face on any of the five, so nothing here
+   dulls one; it reaches a shoulder at most. */
+.cu-cornercut { -webkit-mask-image: var(--cutmask); mask-image: var(--cutmask);
+  -webkit-mask-size: 1920px 1080px; mask-size: 1920px 1080px;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.cu-cornerblurcut { position: absolute; inset: 0; pointer-events: none;
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  -webkit-mask-image: var(--cutmask), var(--rake); mask-image: var(--cutmask), var(--rake);
+  -webkit-mask-size: 1920px 1080px, auto; mask-size: 1920px 1080px, auto;
+  -webkit-mask-repeat: no-repeat, no-repeat; mask-repeat: no-repeat, no-repeat;
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+
+/* ================= THE LOCKUP =================
+   Above everything in both states. */
 .cu-ui { position: absolute; inset: 0; pointer-events: none; }
 .cu-ui > * { pointer-events: auto; }
 
@@ -160,22 +224,29 @@
    bottom-aligned, so the baseline lands in the same place whatever the
    treatment is, and nothing can clip it: the box is big enough for the
    widest wordmark at full height and there is no overflow rule on it or
-   on anything above it. */
+   on anything above it.
+
+   The player box has the same 2.8 aspect as this one, which is what lets
+   one uniform scale carry any of the five logos from here to there and
+   land exactly on the frame — contain resolves the same way in both. */
 .cu-logobox { width: var(--logo-w); height: var(--logo-h); transform-origin: left bottom;
   transition: transform var(--fall) var(--e) 500ms; }
 .cu-logo { display: block; width: 100%; height: 100%;
   object-fit: contain; object-position: left bottom; }
 
-.cu-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 17px;
-  transition: opacity var(--fall) var(--e) 500ms; }
-.cu-metarow { display: flex; align-items: center; gap: 19px; font-size: 18px; font-weight: 500; color: #fff; }
+.cu-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 17px; }
+.cu-metarow { display: flex; align-items: center; gap: 19px; font-size: 18px; font-weight: 500; color: #fff;
+  transform-origin: left top;
+  transition: transform var(--fall) var(--e) 500ms, color var(--fall) var(--e) 500ms; }
 .cu-metarow b { font-weight: 500; }
 .cu-metarow s { text-decoration: none; opacity: .45; font-size: 15px; }
 .cu-net { width: 37px; height: 16px; margin-right: 22px; object-fit: contain; }
 .cu-tagline { font-size: 20px; line-height: 24.5px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .045em; color: var(--accent, #3CFF8A); }
+  text-transform: uppercase; letter-spacing: .045em; color: var(--accent, #3CFF8A);
+  transition: opacity var(--fall) var(--e) 500ms; }
 
-.cu-ctas { display: flex; gap: 13px; }
+.cu-ctas { display: flex; gap: 13px;
+  transition: opacity var(--fall) var(--e) 500ms; }
 .cu-btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px;
   height: 60px; padding: 0 32px; border-radius: 12px;
   font-size: 24px; line-height: 32px; font-weight: 600; white-space: nowrap;
@@ -186,45 +257,77 @@
 .cu-btn.focused { background: #fff; color: #242424; }
 .cu-btn:focus, .cu-btn:focus-visible { outline: none; }
 
-/* ================= AUTOPLAY =================
-   One continuous 900 ms motion, in two overlapping halves.
+/* ================= THE PLAYER =================
+   Everything below is the attached frame, to its own coordinates. It is
+   not in the card's flow and never moves; it simply is not there until
+   the card has become the screen. */
+.cu-player { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  transition: opacity var(--ui) var(--e) 0ms; }
 
-     0–400   the meta and the tagline fade out and the title drops onto
-             the button row. The buttons do not move.
-     300–900 the card opens to the full 1920 x 1080 and its radius goes
-             to 0 while the plate travels to its natural size, so the
-             picture grows with the card. The clip crossfades up over the
-             key art as it goes.
-     300–700 the cutout fades out, so it is gone a clear 200 ms before
-             the card finishes filling the screen. It never lingers.
+.cu-pctrls { position: absolute; left: 90px; top: 838px; display: flex; align-items: center; gap: 45px; }
+.cu-pctrls i { display: flex; align-items: center; justify-content: center; width: 32px; height: 34px; }
+.cu-pctrls svg { width: 30px; height: 30px; fill: none; stroke: #fff; stroke-width: 1.9;
+  stroke-linecap: round; stroke-linejoin: round; }
+.cu-pctrls svg.solid { fill: #fff; stroke: none; }
+
+.cu-scrub { position: absolute; left: 90px; right: 90px; top: 912px; }
+.cu-track { position: relative; height: 6px; border-radius: 3px; background: rgba(255,255,255,.3); }
+.cu-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 21.4%; border-radius: 3px;
+  background: linear-gradient(90deg, #E7DCCB, #D9CDBB); }
+.cu-tick { position: absolute; top: 0; width: 14px; height: 6px; border-radius: 3px;
+  background: rgba(255,255,255,.55); transform: translateX(-7px); }
+.cu-knob { position: absolute; left: 21.4%; top: 3px; width: 32px; height: 32px; border-radius: 50%;
+  background: #fff; transform: translate(-50%, -50%); }
+.cu-times { position: relative; margin-top: 18px; height: 26px;
+  font-size: 22px; font-weight: 500; line-height: 26px; }
+.cu-now { position: absolute; left: 21.4%; transform: translateX(-50%); color: #fff; }
+.cu-dur { position: absolute; right: 0; color: rgba(255,255,255,.5); }
+
+.cu-explore { position: absolute; left: 0; right: 0; top: 1002px;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  font-size: 20px; font-weight: 600; letter-spacing: .09em; color: #fff; }
+.cu-explore svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round; }
+
+/* ================= AUTOPLAY =================
+   One continuous 900 ms motion.
+
+     0–400   the tagline and both buttons fade out, and the title and the
+             meta line travel from the card to their exact places in the
+             player frame — one transform each, landing on the frame
+             rather than near it, so there is nothing to snap at the end
+     300–900 the card opens to the full 1920 x 1080 and its radius to 0
+             while the plate travels to its natural size, so the picture
+             grows with the card, and the clip crossfades up over the art
+     300–700 the cutout and the glow fade out, a clear 200 ms before the
+             card finishes filling the screen. Neither ever lingers
+     600–900 the controls, the scrubber and EXPLORE arrive
 
    The delays above are written on the resting rules, which is what the
    way out uses; the entering delays are on the .play rules below. So the
-   return is the same motion mirrored: the card closes first and the
-   title comes back up last. */
+   return is the same motion mirrored: the player's own controls go
+   first, the card closes, and the title comes home last. */
 
-.cu.play .cu-logobox { transform: translateY(var(--drop, 86px)); transition-delay: 0ms; }
-.cu.play .cu-meta    { opacity: 0; transition-delay: 0ms; }
+.cu.play .cu-logobox { transform: var(--logo-tf); transition-delay: 0ms; }
+.cu.play .cu-metarow { transform: var(--meta-tf); color: rgba(255,255,255,.62); transition-delay: 0ms; }
+.cu.play .cu-tagline,
+.cu.play .cu-ctas    { opacity: 0; transition-delay: 0ms; }
 
 .cu.play .cu-win,
-.cu.play .cu-cutwin {
-  -webkit-clip-path: inset(0px 0px 0px 0px round 0px 0px 0px 0px);
-          clip-path: inset(0px 0px 0px 0px round 0px 0px 0px 0px);
-  transition-delay: 300ms; }
-.cu.play .cu-cutwin { opacity: 0;
+.cu.play .cu-cutwin  { clip-path: inset(0px 0px 0px 0px round 0px 0px 0px 0px); transition-delay: 300ms; }
+.cu.play .cu-cutwin  { opacity: 0;
   transition: opacity var(--fall) var(--e) 300ms, clip-path var(--open) var(--e) 300ms; }
 .cu.play .cu-plate   { transform: none; transition-delay: 300ms; }
 .cu.play .cu-video   { opacity: 1; transition-delay: 300ms; }
-.cu.play .cu-glow    { opacity: 0; transition-delay: 300ms; }
+.cu.play .cu-glow    { opacity: 0; transition: opacity var(--fall) var(--e) 300ms; }
 .cu.play .cu-topclip { opacity: 0; transition: opacity var(--fall) var(--e) 300ms; }
-.cu-topclip { transition: opacity var(--fall) var(--e) 200ms; }
+.cu.play .cu-player  { opacity: 1; transition-delay: 600ms; }
 
 /* Reduced motion: the changes stay and the movement does not. */
 @media (prefers-reduced-motion: reduce) {
   .cu-plate { transition: none; }
   .cu.play .cu-plate { transform: none; }
-  .cu-logobox { transition: none; }
-  .cu.play .cu-logobox { transform: translateY(var(--drop, 86px)); }
+  .cu-logobox, .cu-metarow { transition: none; }
   .cu-win, .cu-cutwin { transition: opacity 300ms linear, clip-path 300ms linear; }
 }
 
@@ -241,7 +344,7 @@
 
 /* The nav goes with the rest of the page when the card becomes the
    screen: at full screen the clip is the whole canvas, and the only
-   things on it are the title and the two buttons. */
+   things on it are the player frame. */
 .cu-anim .nav { transition: opacity var(--open, 600ms) cubic-bezier(.22, 1, .36, 1) 0ms; }
 .cu-anim.playing .nav { opacity: 0; transition-delay: 300ms; }
 

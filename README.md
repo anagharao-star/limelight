@@ -23,7 +23,7 @@ The site is plain HTML, CSS and JS. There is no build step. Pages on a private r
 |---|---|---|
 | **A · Showcase** | A single promo card sitting in the page | Nav ▼ Add to My Stuff ▼ My Watchlist |
 | **B · Full Bleed** | Edge to edge, no container; title and meta morph into the poster as the trailer rolls | Nav ▼ Add to My Stuff ▼ My Watchlist |
-| **C · Cutout** | A thinner card lit from behind, with the cast standing out of its top edge; the card opens to full screen for the trailer | Nav ▼ Add to My Stuff ▼ My Watchlist |
+| **C · Cutout** | A thinner card backlit by its own key art's colours, with the cast standing out of its top edge; the card opens into the player | Nav ▼ Add to My Stuff ▼ My Watchlist |
 
 Each prototype has a **Notes** panel (press `N`) with its routing table, behaviour, spec numbers and open questions.
 

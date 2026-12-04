@@ -67,15 +67,21 @@ window.PROTOS = [
    matching them against it — all five land within an RMSE of about 3 of
    the art underneath, which is JPEG noise — and composited back onto the
    full canvas untouched.
-     cut      that registered 1920 x 1080 cutout
-     ink      the top of its ink on that canvas, in pixels
-     inkX     the middle of its ink across that canvas
-     out      how far the top of it should rise above the card's top edge
+     cut      that registered 1920 x 1080 cutout; absent for a title with
+              no cutout, which is then plain key art and nothing else
+     ink      the ink line the breakout is measured from, on that canvas.
+              Where a show has several characters it is the LOWEST head,
+              so the stated breakout is the one every one of them clears
+     inkX     the middle of the figures across that canvas; it is also
+              where the light behind the card is centred
+     out      how far that line should rise above the card's top edge
      s        the plate's scale at rest; defaults to a plain cover fit of
               the card, and is only raised where a show's figure starts
               too low in the frame to clear the card edge at cover
-     glow     "r, g, b" the light behind the card
-     core     "r, g, b" a hotter centre stop, where the show has one
+     g1 g2 g3 "r, g, b" saturated mid-to-light colours sampled out of
+              that show's own key art — never its muddy darks. g1 is the
+              wide bloom and the ambient spill, g2 the brighter core
+              behind the heads, g3 the third note the bloom lands on
      glowOp   how strong that light is for this title
      gradeOp  how much of the same colour is graded back over the art
 
@@ -115,10 +121,15 @@ window.SHOWS = {
     /* The brightest of the set. The supplied cutout is the face cluster,
        cut from this key art, so it goes back exactly where it came from:
        1044 wide at (850, 19) on the 1920 canvas. */
+    /* The brightest of the set. The supplied cutout is the face cluster,
+       cut from this key art, so it goes back exactly where it came from:
+       1044 wide at (850, 19) on the 1920 canvas. Warm gold and peach,
+       sampled off the plate itself. */
     cut: {
       cut: 'assets/content/doc/cut.png', ink: 19, inkX: 1371,
       out: 63,
-      glow: '242, 166, 90', glowOp: .74, gradeOp: .40
+      g1: '255, 184, 140', g2: '255, 226, 186', g3: '255, 152, 104',
+      glowOp: 1, gradeOp: .34
     }
   },
   accused: {
@@ -144,10 +155,20 @@ window.SHOWS = {
        177 wide and put back at (1047, 250). She starts low enough in the
        frame that a plain cover fit cannot lift her over the card edge, so
        the art is zoomed 9 % past cover to buy the 33 px she needs. */
+    /* Four cutouts, one per character, each cut from this key art and
+       each put back where it came from on one registered canvas: the
+       blonde at 183 wide (810, 269), the dark-haired woman 158 (1076,
+       248), the man in glasses 171 (1328, 193), the bearded man 120
+       (1577, 246). `ink` is the lowest of the four heads, so the
+       breakout is the one every character clears — they come out at 28,
+       48, 100 and 50. She sits low enough that a plain cover fit cannot
+       lift her over the card edge, so the art is zoomed 13 % past cover
+       to buy it. Deep amber and orange. */
     cut: {
-      cut: 'assets/content/accused/cut.png', ink: 250, inkX: 1135,
-      s: .92, out: 33,
-      glow: '255, 138, 61', core: '255, 177, 78', glowOp: .68, gradeOp: .35
+      cut: 'assets/content/accused/cut.png', ink: 269, inkX: 1253,
+      s: .95, out: 28,
+      g1: '226, 132, 56', g2: '255, 184, 96', g3: '255, 104, 38',
+      glowOp: 1, gradeOp: .32
     }
   },
   murder: {
@@ -172,10 +193,16 @@ window.SHOWS = {
     /* The man alone — the woman beside him never leaves the card. Cut
        from this key art at 332 wide and put back at (1200, 142), with a
        3 % zoom past cover so his head clears the top by 67. */
+    /* The man alone — the woman beside him never leaves the card. Cut
+       from this key art at 332 wide and put back at (1200, 142), with a
+       3 % zoom past cover so his head clears the top by 67. Teal and
+       green off the water and the hills, with the warm sunlight on the
+       far shore for the third stop. */
     cut: {
       cut: 'assets/content/murder-small-town/cut.png', ink: 142, inkX: 1365,
       s: .87, out: 67,
-      glow: '79, 179, 191', glowOp: .62, gradeOp: .35
+      g1: '96, 188, 198', g2: '172, 240, 220', g3: '255, 204, 146',
+      glowOp: 1, gradeOp: .33
     }
   },
   bestmed: {
@@ -197,10 +224,16 @@ window.SHOWS = {
     /* The full-canvas cut of this key art, so it is already in register
        with it; nothing had to be placed. A bright blue-sky plate, so the
        grade sits back further than the rest. */
+    /* The full-canvas cut of this key art, already in register with it.
+       Sky blue off the water with the warm sunlight on the lighthouse,
+       and the grade sits back further than the rest because the plate is
+       already bright. The corner fade is what holds the white wordmark
+       against that white sky. */
     cut: {
       cut: 'assets/content/best-medicine/cut.png', ink: 78, inkX: 1063,
       out: 76,
-      glow: '122, 192, 232', core: '168, 219, 245', glowOp: .62, gradeOp: .28
+      g1: '148, 214, 255', g2: '206, 240, 255', g3: '255, 210, 148',
+      glowOp: 1, gradeOp: .24
     }
   },
   baywatch: {
@@ -225,10 +258,13 @@ window.SHOWS = {
     /* The tallest breakout in the set: her arm and the fabric reach the
        very top of the key art, so the cutout rises 190 above the card.
        Cut from this art at 975 wide and put back at (802, -1). */
+    /* No cutout: the one supplied is a work in progress, so this card is
+       plain key art with the same treatment as the rest. Framed from the
+       top of the art so her head is in the card. Red, off the plate. */
     cut: {
-      cut: 'assets/content/baywatch/cut.png', ink: 0, inkX: 1289,
-      s: .90, out: 190,
-      glow: '255, 90, 60', core: '255, 209, 102', glowOp: .68, gradeOp: .35
+      ink: 0, inkX: 1200, out: 0,
+      g1: '255, 58, 42', g2: '255, 126, 88', g3: '255, 176, 112',
+      glowOp: 1, gradeOp: .30
     }
   }
 };
