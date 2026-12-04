@@ -31,11 +31,11 @@
 
    Per-show values arrive as custom properties set by cutout.js:
      --tx --ty --s    where the plate sits and how big it is at rest
-     --g1 --g2 --g3   the light sampled out of the key art
-     --gx --gh        where that light sits and where the heads are
-     --glow-op        how strong it is for this title
-     --grade-op       how much of it is graded back over the art
-     --shade          the near-black show tone the corner fade is mixed in
+     --glow           the show's one glow colour
+     --gx             the x the breakout sits on, for the top of the glow
+     --glow-op        how strong the light is for this title
+     --base           the deep tone the corner scrim is mixed in — a
+                      near-black for four of the five, a deep purple for Doc
      --accent         the tagline colour
    ================================================================== */
 
@@ -66,50 +66,53 @@
 .cu-above i { flex: none; display: block; width: 252px; height: 142px; border-radius: 12px; }
 
 /* ================= THE BACKLIT GLOW =================
-   Light behind the card, not colour on it. Three layers, each built from
-   two or three saturated mid-to-light colours sampled out of that show's
-   own key art — never its muddy darks, so the field is rich rather than
-   grey — and the group is added to the page rather than composited over
-   it, so it reads as light and not as paint. plus-lighter is the
-   additive one; screen was the first try and it came out half as
-   luminous as the references, which is the opposite of the brief.
+   Light that hugs the card, not a wash across the page. Every layer is
+   the card's own rounded rectangle, and every one of them is a
+   box-shadow — which is the only blur in CSS that follows a radius, so
+   the light leaves the card the way light leaves a backlit panel:
+   around the corners, not through a rectangle laid over them.
 
-     spill   a soft halo the card's own shape, 50 px of it showing past
-             the sides and the floor, low and ambient
-     bloom   a wide ellipse centred on the card's top line and on the
-             cutout's own x, so half of it is behind the picture and half
-             is in the open air the heads break into. 165 px of vertical
-             radius and 190 px of blur, which reaches about 150 above the
-             card
-     core    a tighter, brighter one on the head-and-shoulder line, 75 px
-             of blur, so the breakout reads as backlit rather than lit
+     halo   the card's shape, shadow blur 76, 6 of spread. CSS puts a
+            box-shadow's sigma at half the blur radius, so 76 reads as
+            light to about 76 px out and nothing past it — which is the
+            40–80 the brief asks for, measured rather than guessed
+     rim    the same shape, blur 28, tight and bright, so the edge of the
+            card has a lit line along it rather than only a soft field
+     head   a short capsule sitting on the card's top edge under the
+            cutout, so the characters that break out are backlit. It
+            overlaps the card by 10 px: it is attached to the top edge,
+            not floating above it
 
-   The ellipses are past 4:1, so none of them can read as a circle, and
-   the dither on top is what keeps a wide screened gradient from banding
-   on a flat dark page. */
+   The group is added to the page rather than composited over it, so it
+   reads as light and not as paint — plus-lighter is the additive one.
+   And it is masked off well below the row above: the mask is clear until
+   124 px and solid by 168, so the glow cannot reach the carousel — whose
+   tiles end at 88 — and there is no hard line where it stops. */
 .cu-glow { position: absolute; inset: 0; pointer-events: none;
   mix-blend-mode: plus-lighter; opacity: var(--glow-op, 1);
-  transition: opacity var(--open) var(--e) 0ms; }
-.cu-glow i { position: absolute; display: block; }
+  will-change: opacity;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 124px, #000 168px);
+  mask-image: linear-gradient(to bottom, transparent 124px, #000 168px);
+  /* 200–600 coming back, the mirror of the 300–700 it goes out over. */
+  transition: opacity var(--fall) var(--e) 200ms; }
+.cu-glow i { position: absolute; display: block;
+  left: var(--card-x); top: var(--card-y);
+  width: var(--card-w); height: var(--card-h); border-radius: var(--card-r); }
 
-.cu-spill {
-  left: calc(var(--card-x) - 4px); top: calc(var(--card-y) - 4px);
-  width: calc(var(--card-w) + 8px); height: calc(var(--card-h) + 8px);
-  border-radius: calc(var(--card-r) + 6px);
-  background: rgb(var(--g1)); opacity: .30; filter: blur(55px); }
+.cu-halo { box-shadow: 0 0 76px 6px rgba(var(--glow), .66); }
+.cu-rim  { box-shadow: 0 0 28px 0 rgba(var(--glow), .40); }
 
-.cu-bloom { inset: 0; filter: blur(110px);
-  background: radial-gradient(ellipse calc(var(--card-w) * .36) 185px at var(--gx) var(--card-y),
-    rgba(var(--g2), 1) 0%, rgba(var(--g1), .86) 34%, rgba(var(--g3), .38) 66%, transparent 100%); }
+/* Stronger behind the top edge, where the heads come out. */
+.cu-head {
+  left: calc(var(--gx) - 300px); top: calc(var(--card-y) - 10px);
+  width: 600px; height: 64px; border-radius: 32px;
+  box-shadow: 0 0 72px 0 rgba(var(--glow), .50); }
 
-.cu-core { inset: 0; filter: blur(62px);
-  background: radial-gradient(ellipse 240px 100px at var(--gx) var(--gh),
-    rgba(var(--g2), 1) 0%, rgba(var(--g2), .66) 40%, rgba(var(--g1), .24) 72%, transparent 100%); }
-
-/* A whisper of noise over the field. A wide screened gradient on a flat
-   dark page is exactly where 8-bit banding shows, and a couple of per
-   cent of dither is enough to break the steps without being visible. */
-.cu-dither { inset: 0; opacity: .045; mix-blend-mode: overlay;
+/* A whisper of noise over the field. A wide gradient on a flat dark page
+   is exactly where 8-bit banding shows, and a couple of per cent of
+   dither is enough to break the steps without being visible. */
+.cu-dither { inset: 0; left: 0; top: 0; width: auto; height: auto; border-radius: 0;
+  opacity: .05; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 
 /* ================= THE TWO WINDOWS =================
@@ -119,12 +122,14 @@
 
 .cu-win {
   clip-path: inset(var(--c-t) var(--c-r) var(--c-b) var(--c-l) round var(--card-r) var(--card-r) var(--card-r) var(--card-r));
+  will-change: clip-path;
   transition: clip-path var(--open) var(--e) 0ms; }
 
 /* The top side is open, so whatever the card was clipping off the top of
    the picture carries on above it. Everything else is the card exactly. */
 .cu-cutwin { pointer-events: none;
   clip-path: inset(0px var(--c-r) var(--c-b) var(--c-l) round 0px 0px var(--card-r) var(--card-r));
+  will-change: clip-path, opacity;
   transition: opacity var(--fall) var(--e) 200ms, clip-path var(--open) var(--e) 0ms; }
 
 /* The one transform. Both plates carry this rule and read the same three
@@ -133,7 +138,7 @@
    cover fit of the card; playing, it is the identity — the art at its own
    1920 x 1080 — so the picture grows as the window opens. */
 .cu-plate { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
-  transform-origin: 0 0;
+  transform-origin: 0 0; will-change: transform;
   transform: translate(var(--tx), var(--ty)) scale(var(--s));
   transition: transform var(--open) var(--e) 0ms; }
 
@@ -150,64 +155,70 @@
 .cu-video { opacity: 0; object-fit: cover;
   transition: opacity var(--open) var(--e) 0ms; }
 
-/* The show's colour laid back over its own photograph. Soft-light keeps
-   the whites white and the blacks black and bends only what is between,
-   which is why the art still reads as a photograph.
-
-   The cutout gets the same grade, masked by its own alpha, inside its
-   own plate. It has to: the cutout sits above the card's shades so that
-   nothing can darken a face, and a graded plate under an ungraded
-   cutout draws the silhouette as surely as an outline would — a flat
-   wash the exact shape of the figure. Same colour, same blend mode,
-   same opacity, over the same pixels, so inside the card the two read
-   as one image and the toggle shows nothing. */
-.cu-grade { position: absolute; inset: 0; background: rgb(var(--g1));
-  mix-blend-mode: soft-light; opacity: var(--grade-op, .35); pointer-events: none; }
-.cu-gradecut { -webkit-mask-image: var(--cutmask); mask-image: var(--cutmask);
-  -webkit-mask-size: 1920px 1080px; mask-size: 1920px 1080px;
-  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-
 /* ================= THE CORNER =================
-   One soft fade out of the bottom-left corner, raked up across the
-   frame, and the same rake used as a mask on a little blur. It is what
-   holds the lockup — including a white wordmark on a white sky — and it
-   is the only treatment on the picture that is not light.
+   One soft fall of the show's deep base out of the card's bottom-left
+   corner, and a little blur under the same shape. It is what holds the
+   lockup — including a white wordmark on a white sky — and it is the
+   only treatment on the picture; there is no colour wash over the art
+   any more, so the right-hand side of every card is the photograph as
+   shot, and nothing is hazed over a face or a sky.
 
-   A rake rather than a band: nine eased stops along a 22° line, gone
-   well before the middle of the frame, so there is no edge to find, no
-   band to see, nothing that reads as a shape, and nothing over a face.
-   Written against the canvas, so the same fade holds the lockup on the
-   card and over the full-screen clip without being animated. */
-.cu { --rake: linear-gradient(22deg, #000 0%, rgba(0,0,0,.95) 9%, rgba(0,0,0,.84) 18%,
-  rgba(0,0,0,.66) 27%, rgba(0,0,0,.45) 35%, rgba(0,0,0,.26) 42%, rgba(0,0,0,.12) 49%,
-  rgba(0,0,0,.04) 55%, transparent 62%); }
+   It is two ramps, not a diagonal band, because what it has to hold is
+   a wordmark — and a corner-rooted ellipse is weakest exactly where the
+   right-hand end of a long title sits. So the strength across is one
+   ramp and the strength down is another, and the title gets the same
+   cover along its whole length:
 
-.cu-corner { position: absolute; inset: 0; pointer-events: none; background:
-  linear-gradient(22deg,
-    rgba(var(--shade), .94) 0%, rgba(var(--shade), .90) 9%, rgba(var(--shade), .80) 18%,
-    rgba(var(--shade), .63) 27%, rgba(var(--shade), .43) 35%, rgba(var(--shade), .25) 42%,
-    rgba(var(--shade), .11) 49%, rgba(var(--shade), .035) 55%, rgba(var(--shade), 0) 62%); }
+     across  full to 160 (the card's own left edge), still .46 at 635,
+             and at nothing by 820 — which is 41 % of the card's width,
+             so the whole right-hand 59 % is the photograph untouched
+     down    half strength at the card's ceiling, full at its floor, so
+             the light at the top of the picture is kept and the weight
+             is where the lockup is
+
+   820 is also what keeps it off every cutout. The leftmost figure in
+   the set is Accused's blonde, who lands at x = 831 on the canvas, so
+   no figure is ever treated differently from the plate behind it and no
+   silhouette can appear at the join. cutout.js checks that per show and
+   says so if it ever stops being true. */
+.cu {
+  --fall-x: linear-gradient(90deg, #000 0px, #000 160px, rgba(0,0,0,.90) 259px,
+    rgba(0,0,0,.82) 358px, rgba(0,0,0,.72) 457px, rgba(0,0,0,.60) 556px,
+    rgba(0,0,0,.46) 635px, rgba(0,0,0,.30) 701px, rgba(0,0,0,.16) 754px,
+    rgba(0,0,0,.05) 794px, transparent 820px);
+  --fall-y: linear-gradient(180deg, rgba(0,0,0,.50) 200px, rgba(0,0,0,.64) 400px,
+    rgba(0,0,0,.80) 600px, rgba(0,0,0,.94) 780px, #000 924px);
+}
+
+.cu-corner { position: absolute; inset: 0; pointer-events: none;
+  will-change: opacity; background:
+  linear-gradient(90deg,
+    rgba(var(--base), .96) 0px, rgba(var(--base), .96) 160px, rgba(var(--base), .91) 259px,
+    rgba(var(--base), .83) 358px, rgba(var(--base), .73) 457px, rgba(var(--base), .61) 556px,
+    rgba(var(--base), .47) 635px, rgba(var(--base), .31) 701px, rgba(var(--base), .16) 754px,
+    rgba(var(--base), .05) 794px, rgba(var(--base), 0) 820px);
+  -webkit-mask-image: var(--fall-y); mask-image: var(--fall-y);
+  /* 0–600 on the way back, which is the mirror of the 300–900 it fades
+     out over; the scrim it swaps with runs on the same two windows. */
+  transition: opacity var(--open) var(--e) 0ms; }
 
 .cu-cornerblur { position: absolute; inset: 0; pointer-events: none;
-  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
-  -webkit-mask-image: var(--rake); mask-image: var(--rake); }
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  -webkit-mask-image: var(--fall-x), var(--fall-y);
+  mask-image: var(--fall-x), var(--fall-y);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+  /* Last thing back, 600–900 — the mirror of being the first to go. */
+  transition: opacity var(--ui) var(--e) 600ms; }
 
-/* And the same two on the cutout, masked by its own alpha, inside its
-   own plate — for the same reason the grade is. A sharp cutout standing
-   on a corner-blurred, corner-faded plate draws its silhouette as a
-   change in focus and in tone, which is a visible edge however softly
-   the rake itself falls. Treated identically, the two are one picture.
-   The rake is nowhere near a face on any of the five, so nothing here
-   dulls one; it reaches a shoulder at most. */
-.cu-cornercut { -webkit-mask-image: var(--cutmask); mask-image: var(--cutmask);
-  -webkit-mask-size: 1920px 1080px; mask-size: 1920px 1080px;
-  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-.cu-cornerblurcut { position: absolute; inset: 0; pointer-events: none;
-  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
-  -webkit-mask-image: var(--cutmask), var(--rake); mask-image: var(--cutmask), var(--rake);
-  -webkit-mask-size: 1920px 1080px, auto; mask-size: 1920px 1080px, auto;
-  -webkit-mask-repeat: no-repeat, no-repeat; mask-repeat: no-repeat, no-repeat;
-  -webkit-mask-composite: source-in; mask-composite: intersect; }
+/* ================= THE PLAYER'S OWN SCRIM =================
+   The supplied overlay, full bleed, above the picture and below the
+   lockup. The card's corner fades out over exactly the window this
+   fades in over, so the colour in the corner melts into the black
+   rather than being swapped for it. */
+.cu-scrim { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  will-change: opacity;
+  transition: opacity var(--open) var(--e) 0ms; }
+.cu-scrim img { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
 
 /* ================= THE LOCKUP =================
    Above everything in both states. */
@@ -230,13 +241,14 @@
    one uniform scale carry any of the five logos from here to there and
    land exactly on the frame — contain resolves the same way in both. */
 .cu-logobox { width: var(--logo-w); height: var(--logo-h); transform-origin: left bottom;
+  will-change: transform;
   transition: transform var(--fall) var(--e) 500ms; }
 .cu-logo { display: block; width: 100%; height: 100%;
   object-fit: contain; object-position: left bottom; }
 
 .cu-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 17px; }
 .cu-metarow { display: flex; align-items: center; gap: 19px; font-size: 18px; font-weight: 500; color: #fff;
-  transform-origin: left top;
+  transform-origin: left top; will-change: transform;
   transition: transform var(--fall) var(--e) 500ms, color var(--fall) var(--e) 500ms; }
 .cu-metarow b { font-weight: 500; }
 .cu-metarow s { text-decoration: none; opacity: .45; font-size: 15px; }
@@ -262,6 +274,7 @@
    not in the card's flow and never moves; it simply is not there until
    the card has become the screen. */
 .cu-player { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  will-change: opacity;
   transition: opacity var(--ui) var(--e) 0ms; }
 
 .cu-pctrls { position: absolute; left: 90px; top: 838px; display: flex; align-items: center; gap: 45px; }
@@ -292,6 +305,10 @@
 /* ================= AUTOPLAY =================
    One continuous 900 ms motion.
 
+     0–300   the corner's backdrop blur goes. It is the one expensive
+             thing in the unit — a live blur of whatever is behind it —
+             and it is gone before anything starts moving, so no frame
+             of the expand has to pay for it
      0–400   the tagline and both buttons fade out, and the title and the
              meta line travel from the card to their exact places in the
              player frame — one transform each, landing on the frame
@@ -299,9 +316,16 @@
      300–900 the card opens to the full 1920 x 1080 and its radius to 0
              while the plate travels to its natural size, so the picture
              grows with the card, and the clip crossfades up over the art
+     300–900 the card's corner colour fades out as the player's own black
+             scrim fades in, over the same window with the same curve, so
+             the colour melts into the black instead of being swapped
      300–700 the cutout and the glow fade out, a clear 200 ms before the
              card finishes filling the screen. Neither ever lingers
      600–900 the controls, the scrubber and EXPLORE arrive
+
+   Nothing here animates a size, a position, a filter or a shadow. It is
+   transform, opacity and the one clip-path that is the card itself, and
+   every element that moves is promoted before it is asked to.
 
    The delays above are written on the resting rules, which is what the
    way out uses; the entering delays are on the .play rules below. So the
@@ -312,6 +336,7 @@
 .cu.play .cu-metarow { transform: var(--meta-tf); color: rgba(255,255,255,.62); transition-delay: 0ms; }
 .cu.play .cu-tagline,
 .cu.play .cu-ctas    { opacity: 0; transition-delay: 0ms; }
+.cu.play .cu-cornerblur { opacity: 0; transition-delay: 0ms; }
 
 .cu.play .cu-win,
 .cu.play .cu-cutwin  { clip-path: inset(0px 0px 0px 0px round 0px 0px 0px 0px); transition-delay: 300ms; }
@@ -319,6 +344,8 @@
   transition: opacity var(--fall) var(--e) 300ms, clip-path var(--open) var(--e) 300ms; }
 .cu.play .cu-plate   { transform: none; transition-delay: 300ms; }
 .cu.play .cu-video   { opacity: 1; transition-delay: 300ms; }
+.cu.play .cu-corner  { opacity: 0; transition-delay: 300ms; }
+.cu.play .cu-scrim   { opacity: 1; transition-delay: 300ms; }
 .cu.play .cu-glow    { opacity: 0; transition: opacity var(--fall) var(--e) 300ms; }
 .cu.play .cu-topclip { opacity: 0; transition: opacity var(--fall) var(--e) 300ms; }
 .cu.play .cu-player  { opacity: 1; transition-delay: 600ms; }

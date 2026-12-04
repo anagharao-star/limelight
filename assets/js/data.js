@@ -73,17 +73,20 @@ window.PROTOS = [
               Where a show has several characters it is the LOWEST head,
               so the stated breakout is the one every one of them clears
      inkX     the middle of the figures across that canvas; it is also
-              where the light behind the card is centred
+              where the light behind the card is brightest
+     cutX     the leftmost column the cutout's ink reaches on that
+              canvas. Nothing is ever drawn on a cutout, so this is the
+              one number that says whether the card's corner fall could
+              ever reach a figure; cutout.js checks it per show
      out      how far that line should rise above the card's top edge
      s        the plate's scale at rest; defaults to a plain cover fit of
               the card, and is only raised where a show's figure starts
               too low in the frame to clear the card edge at cover
-     g1 g2 g3 "r, g, b" saturated mid-to-light colours sampled out of
-              that show's own key art — never its muddy darks. g1 is the
-              wide bloom and the ambient spill, g2 the brighter core
-              behind the heads, g3 the third note the bloom lands on
+     glow     "r, g, b" — the show's one glow colour, a single clean hue
+              behind the card and nowhere else
+     base     "r, g, b" — the deep tone the corner fall is mixed in. A
+              near-black for four of the five; Doc is a deep purple
      glowOp   how strong that light is for this title
-     gradeOp  how much of the same colour is graded back over the art
 
    `card` holds everything the Limelight promo card needs on top of that. It is
    the whole per-show contract for the component — swap this object and the card
@@ -116,20 +119,19 @@ window.SHOWS = {
          the card edge; the bottom of this one carries nothing. */
       focal: '50% 6%'
     },
-    /* The brightest of the set: a golden backdrop with the most light in
-       it, and the only cutout with room for the full 96 px of breakout. */
     /* The brightest of the set. The supplied cutout is the face cluster,
        cut from this key art, so it goes back exactly where it came from:
-       1044 wide at (850, 19) on the 1920 canvas. */
-    /* The brightest of the set. The supplied cutout is the face cluster,
-       cut from this key art, so it goes back exactly where it came from:
-       1044 wide at (850, 19) on the 1920 canvas. Warm gold and peach,
-       sampled off the plate itself. */
+       1044 wide at (850, 19) on the 1920 canvas.
+
+       Sunset orange behind the card, and the only base that is not a
+       near-black: a deep purple, so the card sits warmly inside its own
+       light instead of being a black hole in the middle of it. */
     cut: {
-      cut: 'assets/content/doc/cut.png', ink: 19, inkX: 1371,
+      cut: 'assets/content/doc/cut.png', ink: 19, inkX: 1371, cutX: 850,
       out: 63,
-      g1: '255, 184, 140', g2: '255, 226, 186', g3: '255, 152, 104',
-      glowOp: 1, gradeOp: .34
+      glow: '255, 122, 61',   /* #FF7A3D */
+      base: '38, 21, 52',     /* between #1E1029 and #2A1638 */
+      glowOp: 1
     }
   },
   accused: {
@@ -148,27 +150,24 @@ window.SHOWS = {
       tint: '200, 100, 42', shade: '26, 12, 4',
       focal: '50% 46%'
     },
-    /* High contrast and deep shadows, with a hotter core in the middle of
-       the field. All four stand as one group, so the cutout is the four
-       of them together and `x` is the group's centre. */
-    /* One figure, the middle of the three, cut from this key art at
-       177 wide and put back at (1047, 250). She starts low enough in the
-       frame that a plain cover fit cannot lift her over the card edge, so
-       the art is zoomed 9 % past cover to buy the 33 px she needs. */
     /* Four cutouts, one per character, each cut from this key art and
        each put back where it came from on one registered canvas: the
        blonde at 183 wide (810, 269), the dark-haired woman 158 (1076,
        248), the man in glasses 171 (1328, 193), the bearded man 120
-       (1577, 246). `ink` is the lowest of the four heads, so the
-       breakout is the one every character clears — they come out at 28,
-       48, 100 and 50. She sits low enough that a plain cover fit cannot
-       lift her over the card edge, so the art is zoomed 13 % past cover
-       to buy it. Deep amber and orange. */
+       (1577, 246). Each was supplied as an upright strip and has since
+       been intersected with its own head profile, so what breaks out of
+       the card is four heads and not four rectangles.
+
+       `ink` is the lowest of the four heads, so the breakout is the one
+       every character clears — they come out at 26, 41, 98 and 46. She
+       sits low enough that a plain cover fit cannot lift her over the
+       card edge, so the art is zoomed 13 % past cover to buy it. */
     cut: {
-      cut: 'assets/content/accused/cut.png', ink: 269, inkX: 1253,
+      cut: 'assets/content/accused/cut.png', ink: 269, inkX: 1253, cutX: 813,
       s: .95, out: 28,
-      g1: '226, 132, 56', g2: '255, 184, 96', g3: '255, 104, 38',
-      glowOp: 1, gradeOp: .32
+      glow: '255, 162, 74',   /* #FFA24A */
+      base: '20, 11, 5',
+      glowOp: 1
     }
   },
   murder: {
@@ -187,22 +186,16 @@ window.SHOWS = {
       tint: '14, 42, 26', shade: '3, 27, 15',
       focal: '50% 44%'
     },
-    /* A cool moonlit backdrop with warm skin. The teal is in the field
-       and in the grade over the plate — never on the cutout, which sits
-       above both of them, so the faces stay the colour they were shot. */
     /* The man alone — the woman beside him never leaves the card. Cut
        from this key art at 332 wide and put back at (1200, 142), with a
-       3 % zoom past cover so his head clears the top by 67. */
-    /* The man alone — the woman beside him never leaves the card. Cut
-       from this key art at 332 wide and put back at (1200, 142), with a
-       3 % zoom past cover so his head clears the top by 67. Teal and
-       green off the water and the hills, with the warm sunlight on the
-       far shore for the third stop. */
+       3 % zoom past cover so his head clears the top by 67. Sea green
+       behind the card, off the water. */
     cut: {
-      cut: 'assets/content/murder-small-town/cut.png', ink: 142, inkX: 1365,
+      cut: 'assets/content/murder-small-town/cut.png', ink: 142, inkX: 1365, cutX: 1200,
       s: .87, out: 67,
-      g1: '96, 188, 198', g2: '172, 240, 220', g3: '255, 204, 146',
-      glowOp: 1, gradeOp: .33
+      glow: '47, 211, 163',   /* #2FD3A3 */
+      base: '6, 18, 14',
+      glowOp: 1
     }
   },
   bestmed: {
@@ -221,19 +214,17 @@ window.SHOWS = {
       tint: '18, 58, 84', shade: '4, 16, 26',
       focal: '50% 16%'
     },
-    /* The full-canvas cut of this key art, so it is already in register
-       with it; nothing had to be placed. A bright blue-sky plate, so the
-       grade sits back further than the rest. */
     /* The full-canvas cut of this key art, already in register with it.
-       Sky blue off the water with the warm sunlight on the lighthouse,
-       and the grade sits back further than the rest because the plate is
-       already bright. The corner fade is what holds the white wordmark
+       Ocean blue behind the card and nothing else — this is the plate
+       that used to read as fog, and the only colour on it now is light
+       outside the card. The corner fade is what holds the white wordmark
        against that white sky. */
     cut: {
-      cut: 'assets/content/best-medicine/cut.png', ink: 78, inkX: 1063,
+      cut: 'assets/content/best-medicine/cut.png', ink: 78, inkX: 1063, cutX: 895,
       out: 76,
-      g1: '148, 214, 255', g2: '206, 240, 255', g3: '255, 210, 148',
-      glowOp: 1, gradeOp: .24
+      glow: '46, 155, 255',   /* #2E9BFF */
+      base: '6, 14, 22',
+      glowOp: 1
     }
   },
   baywatch: {
@@ -255,16 +246,14 @@ window.SHOWS = {
        it lands: swap the two paths on the line below — the plate and the
        cutout — and nothing else in C changes. Flagged on canvas under
        ?debug=1 so nobody reviews it as finished. */
-    /* The tallest breakout in the set: her arm and the fabric reach the
-       very top of the key art, so the cutout rises 190 above the card.
-       Cut from this art at 975 wide and put back at (802, -1). */
     /* No cutout: the one supplied is a work in progress, so this card is
        plain key art with the same treatment as the rest. Framed from the
-       top of the art so her head is in the card. Red, off the plate. */
+       top of the art so her head is in the card. Red. */
     cut: {
       ink: 0, inkX: 1200, out: 0,
-      g1: '255, 58, 42', g2: '255, 126, 88', g3: '255, 176, 112',
-      glowOp: 1, gradeOp: .30
+      glow: '255, 59, 48',    /* #FF3B30 */
+      base: '22, 6, 5',
+      glowOp: 1
     }
   }
 };

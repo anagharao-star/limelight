@@ -26,6 +26,9 @@
   const QS = new URLSearchParams(location.search);
 
   const NET_LOGO = 'assets/img/fox-logo.png';
+  /* The supplied player overlay, trimmed of the one-pixel frame it was
+     exported with and resampled to the canvas. */
+  const SCRIM = 'assets/img/player-scrim.png';
 
   /* The canvas and the card, the two fixed things in here. */
   const W = 1920, H = 1080;
@@ -93,25 +96,22 @@
   const body = s => `
     <div class="cu-topclip" aria-hidden="true"><div class="cu-above">${aboveRow()}</div></div>
     <div class="cu-glow" aria-hidden="true">
-      <i class="cu-spill"></i><i class="cu-bloom"></i><i class="cu-core"></i><i class="cu-dither"></i>
+      <i class="cu-halo"></i><i class="cu-rim"></i><i class="cu-head"></i><i class="cu-dither"></i>
     </div>
     <div class="cu-win">
       <div class="cu-plate">
         <img class="cu-art" src="${TV.root}${s.img.hero}" alt="">
         <video class="cu-video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
       </div>
-      <div class="cu-grade"></div>
       <div class="cu-cornerblur"></div>
       <div class="cu-corner"></div>
     </div>
     ${s.cut.cut ? `<div class="cu-cutwin" aria-hidden="true">
       <div class="cu-plate">
         <img class="cu-cut" src="${TV.root}${s.cut.cut}" alt="">
-        <div class="cu-grade cu-gradecut"></div>
-        <div class="cu-cornerblurcut"></div>
-        <div class="cu-corner cu-cornercut"></div>
       </div>
     </div>` : ''}
+    <div class="cu-scrim" aria-hidden="true"><img src="${TV.root}${SCRIM}" alt=""></div>
     <div class="cu-ui">
       <div class="cu-lock">
         <div class="cu-logobox"><img class="cu-logo" src="${TV.root}${s.img.logo}" alt="${esc(s.title)}"></div>
@@ -154,16 +154,27 @@
       console.warn('[limelight] cutout: the frame does not cover the card for',
         s.title, { scale: sc, top: ty, floor: ty + H * sc });
     }
-    /* The light goes where the figures are, through the same transform,
-       so it follows them if the frame is ever retuned. */
+    /* The brightest part of the backlight goes where the figures are,
+       through the same transform, so it follows them if the frame is
+       ever retuned. */
     const gx = tx + sc * (c.inkX != null ? c.inkX : W / 2);
-    const gh = ty + sc * (c.ink || 0) + 70;
+    /* The corner fall is an ellipse rooted on the card's bottom-left
+       corner, 660 x 760. Nothing is drawn on a cutout, so if a figure
+       ever stood inside that ellipse the plate under it would be shaded
+       and the figure would not, and the join would show. Check it on the
+       one number that can break: how far left the cutout's ink reaches. */
+    if (c.cut && c.cutX != null) {
+      const fx = tx + sc * c.cutX;
+      if ((fx - CARD.x) / 660 < 1) {
+        console.warn('[limelight] cutout: the corner fall reaches the cutout for',
+          s.title, { cutoutLeft: Math.round(fx), fallEndsAt: CARD.x + 660 });
+      }
+    }
     return {
       '--tx': tx.toFixed(2) + 'px',
       '--ty': ty.toFixed(2) + 'px',
       '--s': sc.toFixed(5),
-      '--gx': gx.toFixed(1) + 'px',
-      '--gh': gh.toFixed(1) + 'px'
+      '--gx': gx.toFixed(1) + 'px'
     };
   }
 
@@ -183,14 +194,9 @@
   }
 
   const vars = s => Object.assign({
-    /* The cutout's own alpha, used to mask its copy of the grade. */
-    '--cutmask': s.cut.cut ? `url('${TV.root}${s.cut.cut}')` : 'none',
-    '--g1': s.cut.g1,
-    '--g2': s.cut.g2 || s.cut.g1,
-    '--g3': s.cut.g3 || s.cut.g1,
+    '--glow': s.cut.glow,
     '--glow-op': String(s.cut.glowOp != null ? s.cut.glowOp : 1),
-    '--grade-op': String(s.cut.gradeOp != null ? s.cut.gradeOp : .35),
-    '--shade': s.card.shade,
+    '--base': s.cut.base || s.card.shade,
     '--accent': s.card.accent
   }, frame(s));
 
@@ -203,6 +209,36 @@
   const MOTION = 900;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  /* A frame-time recorder for review. Off unless ?perf=1, and it only
+     runs for the length of one motion: it times every frame the browser
+     presents while the card is opening or closing and leaves the worst
+     of them on Cutout.frames, which is how the no-stutter line in the
+     brief gets answered with a number rather than an opinion. */
+  const perf = (() => {
+    const on = QS.get('perf') === '1';
+    let last = 0, until = 0, running = false, out = [];
+    function tick(t) {
+      if (last) out.push(+(t - last).toFixed(2));
+      last = t;
+      if (t < until) requestAnimationFrame(tick);
+      else {
+        running = false;
+        const worst = out.slice().sort((a, b) => b - a);
+        window.Cutout.frames = { n: out.length, max: worst[0] || 0,
+          over32: out.filter(v => v > 32).length, over50: out.filter(v => v > 50).length,
+          worst5: worst.slice(0, 5), all: out };
+        console.log('[limelight] frames', window.Cutout.frames);
+      }
+    }
+    return { watch() {
+      if (!on) return;
+      until = performance.now() + MOTION + 120;
+      if (running) return;
+      running = true; last = 0; out = [];
+      requestAnimationFrame(tick);
+    } };
+  })();
+
   /* Idle-triggered, and it re-arms. Focus on either button plus IDLE_MS
      of nothing starts it; every input — a key, a pointer move, stepping
      between the buttons — clears that timer and starts it again from
@@ -214,7 +250,26 @@
 
   function clearTimers() { clearTimeout(dwellT); clearTimeout(outT); dwellT = outT = 0; }
 
-  function arm() { armed = true; kick(); }
+  /* The clip is rolled before the idle fires, not when it is wanted. A
+     video that is told to play at the same moment it is told to appear
+     spends its first frames decoding, and what the card shows for those
+     frames is black — the flash. So focus arriving on the unit starts it
+     muted at opacity 0, and a third of a second later, once a frame has
+     been decoded and presented, it is paused on that frame. By the time
+     the expand asks for it there is a picture to fade up and nothing to
+     wait for. */
+  let rolled = false, rollT = 0;
+  function preroll() {
+    if (rolled || !video || !video.src) return;
+    rolled = true;
+    try { video.currentTime = 0; } catch (e) {}
+    const p = video.play();
+    if (p && p.catch) p.catch(() => { rolled = false; });
+    clearTimeout(rollT);
+    rollT = setTimeout(() => { rollT = 0; if (!playing && video) video.pause(); }, 340);
+  }
+
+  function arm() { armed = true; preroll(); kick(); }
   function disarm() { armed = false; clearTimeout(dwellT); dwellT = 0; stop(); }
 
   function kick() {
@@ -229,13 +284,16 @@
     dwellT = setTimeout(() => { dwellT = 0; start(); }, IDLE_MS);
   }
 
+  /* The clip is already decoded and holding a frame, so starting is a
+     resume and a class — no seek, no node swapped, no image replaced. */
   function start() {
     if (playing) return;
     playing = true;
     clearTimeout(outT); outT = 0;
+    clearTimeout(rollT); rollT = 0;
+    perf.watch();
     root.classList.add('play');
     stage.classList.add('playing');
-    try { video.currentTime = 0; } catch (e) {}
     const p = video.play();
     if (p && p.catch) p.catch(err => {
       console.warn('[limelight] trailer did not start:', err && err.name, err && err.message, video.currentSrc);
@@ -249,6 +307,7 @@
   function stop() {
     if (!playing) return;
     playing = false;
+    perf.watch();
     root.classList.remove('play');
     stage.classList.remove('playing');
     clearTimeout(outT);
@@ -337,7 +396,16 @@
       /* No loop. The clip plays once and the card puts itself back. */
       video.loop = false;
       video.addEventListener('ended', () => { stop(); TV.focusById('cta-add', 'script'); });
+      rolled = false; clearTimeout(rollT); rollT = 0;
       if (s.img.clip) video.src = TV.root + s.img.clip;
+
+      /* Decode the overlay and the cutout off the critical path, so the
+         first frame of the expand is not the first time either is
+         rasterised. Both are already in the document; this only makes
+         sure the bitmap is ready before anything asks to composite it. */
+      root.querySelectorAll('.cu-scrim img, .cu-cut').forEach(img => {
+        if (img.decode) img.decode().catch(() => {});
+      });
 
       travel();
       /* The logo decides where the meta sits, so the travel is only right

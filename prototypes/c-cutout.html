@@ -34,39 +34,49 @@
     <li><b>It is the key art's own pixels.</b> Each cutout was lifted out of that show's photograph, so it is drawn at the exact size and offset the art is drawn at, from the same three custom properties, by the same CSS rule. Hide it and show it and nothing inside the card moves by a pixel — nothing in there is being drawn twice. The only new thing on screen is the part above the card, which the card was cropping off.</li>
     <li>Three of the five were supplied as tight crops with no canvas. They were located in their key art by matching them against it and composited back onto the full 1920 × 1080 frame, untouched — no re-cut, no feather, no filter. All five sit within an RMSE of about 3 of the art underneath, which is the JPEG noise floor.</li>
     <li><b>Two windows, one plate.</b> The card is a clip on all four sides with a 35 px radius; the cutout is the identical clip with its top side left open. Each holds a copy of the same 1920 × 1080 plate under the same transform, so the two can only ever be in register, in any state and anywhere between two states. At the floor the cutout ends exactly where the card does and follows its bottom radius; nothing hangs below it.</li>
-    <li>Nothing is drawn on the cutout — no shadow, outline, rim, feather, blur or glow. It carries the same <code>saturate(1.18) contrast(1.06) brightness(1.04)</code> as the art plus a further 6 % of brightness, so the figures read as the lit thing in the picture without anything being drawn around them.</li>
-    <li>It is also the only thing that decides the framing. Each show declares how far its tallest head should rise above the card, and the resting transform follows from that: the art is a plain cover fit of the card unless the figure starts too low in the frame to clear the top edge, in which case it zooms just far enough to buy the difference — 3 % for Murder, 9 % for Accused, 7 % for Baywatch.</li>
+    <li>Nothing is drawn on the cutout — no shadow, outline, rim, feather, blur or glow — and nothing is drawn on the plate that is not also drawn on the cutout. Both carry the same <code>saturate(1.18) contrast(1.06) brightness(1.04)</code> and nothing else, and the card's corner fall stops 11 px short of the leftmost figure in the whole slate, so there is no treatment anywhere that one of them gets and the other does not. The figures read as lit because of what is behind them, not because of anything on them.</li>
+    <li>Accused's four were supplied as upright strips with background in them, so above the card they came out as four rectangles. Each is now intersected with its own head profile — a superellipse through the measured width of its crown — which takes the square corners off without touching the real outline: where the matte is narrower than the profile, every curl at the crown, the matte wins. Above the card edge it is four heads.</li>
+    <li>It is also the only thing that decides the framing. Each show declares how far its lowest head should rise above the card, and the resting transform follows from that: the art is a plain cover fit of the card unless the figure starts too low in the frame to clear the top edge, in which case it zooms just far enough to buy the difference — 3 % for Murder, 13 % for Accused.</li>
   </ul>
 
-  <h3>Colour</h3>
+  <h3>Light</h3>
   <ul>
-    <li>Behind the card, one very wide ellipse of the show's own colour centred on the cutout and on the card's top line, so half of it is behind the picture and half in the open air above it. Past 4:1, so it can never read as a circle.</li>
-    <li>Over the art, the same colour at soft-light, which keeps the whites white and the blacks black and bends only what is between — the picture still reads as a photograph. Then a screen of white down the top of the frame, so the card's ceiling is about 8 % brighter than its floor and the light reads as coming from behind and above.</li>
-    <li>Murder teal 79,179,191 · Doc amber 242,166,90, the brightest of the set · Accused burnt orange 255,138,61 with a 255,177,78 core · Best Medicine sky 122,192,232 with a 168,219,245 core and the grade held back, because that plate is already bright · Baywatch coral 255,90,60 with a 255,209,102 core.</li>
+    <li><b>The glow is attached to the card.</b> Three box-shadows on the card's own rounded rectangle — a 76 px halo, a 28 px rim, and a short capsule sitting on the top edge under the cutout so the heads that break out are backlit. box-shadow is the only blur in CSS that follows a radius, so the light leaves the card around its corners instead of being a rectangle laid over them. Measured on the deployed page, it reaches <b>77 px</b> out and is the page's own black past that.</li>
+    <li>It cannot touch the row above. The group is masked clear until 124 px down the canvas and solid by 168, so there is 36 px between the top of the glow and the bottom of the carousel, and no hard line where it stops.</li>
+    <li>One clean hue per show, never another show's: Murder sea green <code>#2FD3A3</code> · Doc sunset orange <code>#FF7A3D</code> · Accused <code>#FFA24A</code> · Best Medicine ocean blue <code>#2E9BFF</code> · Baywatch red <code>#FF3B30</code>. Added to the page rather than composited over it, so it reads as light and not as paint.</li>
+    <li><b>Nothing coloured is laid over the art.</b> There is no tint, grade or wash on the picture — the right-hand 59 % of every card is the photograph as shot.</li>
+  </ul>
+
+  <h3>The corner</h3>
+  <ul>
+    <li>One fall of the show's deep base out of the card's bottom-left, with a little blur under the same shape. Two ramps rather than a diagonal band: the strength across is one and the strength down is another, so a long wordmark gets the same cover along its whole length — which a corner-rooted ellipse cannot do.</li>
+    <li>Across, it is at nothing by x 820, <b>41 % of the card's width</b>. Down, it is half strength at the card's ceiling and full at its floor, so the light at the top of the picture is kept.</li>
+    <li>Doc's base is a deep purple rather than a near-black, so the card sits inside its own orange light instead of being a hole in it. The other four are near-blacks tuned to the show.</li>
+    <li>It is what holds <b>Best Medicine</b>'s white wordmark against a white sky: measured over the logo's own box, 5.3:1 against the backdrop and 2.4:1 against its brightest 5 %, from 2.6 and 1.5 before.</li>
   </ul>
 
   <h3>Autoplay · the card opens</h3>
   <ul>
     <li>Idle-triggered. Focus on either button plus three seconds of nothing starts it, and every input — a key, a pointer move, stepping between the two buttons — clears that timer and starts it again from zero. So ◀ ▶ ◀ ▶ and then a pause plays it once, three seconds after the last move, as many times as you care to do it.</li>
-    <li>One continuous 900 ms motion. <b>0–400</b>, the meta and the tagline fade out and the title drops onto the button row; the buttons do not move. <b>300–900</b>, the card opens to the full 1920 × 1080 and its radius goes to 0 while the plate travels to the identity — its own natural size — so the picture grows with the card rather than being revealed behind it, and the clip crossfades up over the key art as it goes. <b>300–700</b>, the cutout fades out, gone a clear 200 ms before the card finishes filling the screen.</li>
-    <li>Only transform, opacity and clip-path move. The title travels on a transform rather than by taking the meta out of the flow, so the column never reflows and the buttons cannot be pushed anywhere.</li>
-    <li>Any input reverses it on the same timings mirrored — the card closes first and the title comes back up last — and lands on Add to My Stuff. The clip keeps running all the way down and pauses after. Back at rest the timer starts again, so pausing replays it every time.</li>
-    <li>At full screen the only things on the canvas are the title and the two buttons, bottom-left. The nav goes with the rest of the page.</li>
+    <li>One continuous 900 ms motion. <b>0–300</b>, the corner's blur goes, so no frame of the expand pays for a live backdrop filter. <b>0–400</b>, the tagline and the buttons fade and the title and the meta travel to their exact places on the player frame. <b>300–900</b>, the card opens to the full 1920 × 1080 and its radius to 0 while the plate travels to its natural size, so the picture grows with the card; over the same window the corner's colour fades out as the player's black scrim fades in, each one exactly what the other is not, so the colour melts into the black. <b>300–700</b>, the cutout and the glow go, a clear 200 ms before the card fills the screen. <b>600–900</b>, the controls arrive.</li>
+    <li>Only transform, opacity and the one clip-path that is the card itself. No width, height, top, left, filter or shadow is animated, and everything that moves is promoted before it is asked to. Measured over ten motions, five shows in and out: <b>123 frames each, worst frame 10.6 ms, none over 32</b>.</li>
+    <li>The clip is rolled before the idle fires — started muted at opacity 0 the moment focus arrives and paused on a decoded frame a third of a second later — so there is no black frame when it appears. The overlay and the cutout are decoded at the same time. Nothing is added, removed or swapped mid-motion.</li>
+    <li>Any input reverses it on the same timings mirrored, checked property by property — the controls go first, the card closes, the title comes home last — and lands on Add to My Stuff. Back at rest the timer starts again, so pausing replays it every time.</li>
   </ul>
 
   <h3>Spec</h3>
   <ul>
     <li>Card x160 y200, 1621 × 724, radius 35 — thinner than Showcase's 804.</li>
     <li>Lockup x84 inside the card, 56 up from its floor, 588 wide, 32 px gaps. Logo box <b>420 × 150</b>, contained and bottom-aligned — smaller than Showcase's 520 × 180, because the card is thinner.</li>
-    <li>Breakout per show: Murder 67 · Doc 63 · Accused 33 · Best Medicine 76 · Baywatch 190.</li>
+    <li>Breakout per show: Murder 67 · Doc 63 · Accused 26, 41, 98 and 46 · Best Medicine 76 · Baywatch none.</li>
     <li>Living room only. One fixed 1920 × 1080 canvas, scaled to the window, never reflowed.</li>
-    <li>Flip through the slate with <b>Title ‹ ›</b> in the review bar, or <kbd>1</kbd>–<kbd>5</kbd>. <code>?idle=</code> sets the dwell.</li>
+    <li>Flip through the slate with <b>Title ‹ ›</b> in the review bar, or <kbd>1</kbd>–<kbd>5</kbd>. <code>?idle=</code> sets the dwell; <code>?perf=1</code> logs the frame times of every motion.</li>
   </ul>
 
   <h3>Questions for review</h3>
   <ul>
-    <li>Accused and Baywatch are zoomed past a cover fit to get their figures over the card edge. That is the only lever the registration leaves — the alternative is a cutout cut higher in the frame.</li>
-    <li>Only one figure breaks out in Murder and Accused, because that is what the supplied cutouts contain. The rest of the cast stays inside the card, which reads well, but it is a choice worth making deliberately.</li>
+    <li>Accused is zoomed 13 % past a cover fit to get its lowest head over the card edge. That is the only lever the registration leaves — the alternative is a cutout cut higher in the frame.</li>
+    <li>Only one figure breaks out in Murder, because that is what the supplied cutout contains. The rest of the cast stays inside the card, which reads well, but it is a choice worth making deliberately.</li>
     <li>Both buttons are deferred actions, as in A and B. Where does <b>Watch now</b> live for a title that is already streaming?</li>
   </ul>
 </template>
