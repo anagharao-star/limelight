@@ -154,28 +154,26 @@ window.SHOWS = {
       tint: '200, 100, 42', shade: '26, 12, 4',
       focal: '50% 46%'
     },
-    /* Four cutouts, one per character, each cut from this key art and
-       each put back where it came from on one registered canvas: the
-       blonde at 183 wide (810, 269), the dark-haired woman 158 (1076,
-       248), the man in glasses 171 (1328, 193), the bearded man 120
-       (1577, 246). Each was supplied as an upright strip and has since
-       been intersected with its own head profile, so what breaks out of
-       the card is four heads and not four rectangles.
+    /* The production key art, used as the card's picture as it came.
+       One figure is lifted out of it: the second woman, supplied as her
+       own cutout and located in the art by matching her against it —
+       157 wide at (1076, 248), RMSE 7.4 over her whole silhouette. She
+       is drawn at the art's own transform, so inside the card she is
+       the art and nothing is doubled; above it she is the only thing
+       there.
 
-       All four are then cleared above row 271 — the lowest of the four
-       hair tops — so the group breaks out of the card on one level line
-       instead of four. The tallest loses the most: the man in glasses
-       gives up 76 px of hair, the bearded man 21, the dark-haired woman
-       16, and the blonde, who set the line, none. `ink` is that line,
-       `out` is where it sits above the card, and every head is on it.
-
-       The art is zoomed 15 % past cover, which is what it takes to hold
-       the card's floor once the line is that high in the frame. */
+       Her hair rises 20 px over the card. The man in glasses stands 48
+       px higher in the frame than she does, so with one shared
+       transform — which is what makes the cutout register — there is no
+       line that is both below her hair and above his: either nobody
+       comes out of the card, or he meets its top edge. He meets it, with
+       27 px of hair above his forehead, and the breakout is kept small
+       for exactly that reason. */
     cut: {
-      cut: 'assets/content/accused/cut.png', ink: 271, inkX: 1253, cutX: 813, cutY: 862,
-      s: .975, out: 55,
+      cut: 'assets/content/accused/cut.png', ink: 248, inkX: 1155, cutX: 1077, cutY: 863,
+      s: .90, out: 20,
       glow: '255, 162, 74',   /* #FFA24A */
-      base: '42, 20, 10', base2: '74, 36, 18',   /* #2A140A -> #4A2412 */
+      base: '58, 22, 6', base2: '92, 36, 10',    /* #3A1606 -> #5C240A */
       glowOp: 1
     }
   },

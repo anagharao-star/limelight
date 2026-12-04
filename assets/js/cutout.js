@@ -96,7 +96,7 @@
   const body = s => `
     <div class="cu-topclip" aria-hidden="true"><div class="cu-above">${aboveRow()}</div></div>
     <div class="cu-glow" aria-hidden="true">
-      <i class="cu-sides"></i><i class="cu-pool"></i><i class="cu-crown"></i><i class="cu-dither"></i>
+      <i class="cu-halo"></i><i class="cu-rim"></i><i class="cu-crown"></i><i class="cu-dither"></i>
     </div>
     <div class="cu-win">
       <div class="cu-plate">
@@ -143,13 +143,13 @@
      because at a cover fit the art is exactly the card's width and has
      nothing to spare on either side. */
   /* The corner fall, evaluated the way the browser evaluates it: the
-     same 80° line, the same stops as cutout.css, times the same
+     same 72° line, the same stops as cutout.css, times the same
      vertical ease. Kept here so the guard below is reading the real
      treatment rather than an impression of it. */
-  const FALL_A = 80 * Math.PI / 180;
+  const FALL_A = 72 * Math.PI / 180;
   const FALL_L = W * Math.sin(FALL_A) + H * Math.cos(FALL_A);
   const FALL_D = [[0, .94], [.08, .92], [.15, .85], [.22, .73], [.28, .55],
-                  [.33, .37], [.36, .28], [.39, .19], [.42, .105], [.45, 0]];
+                  [.318, .37], [.347, .28], [.376, .19], [.406, .105], [.43, 0]];
   const FALL_Y = [[200, .45], [400, .72], [560, .90], [700, .98], [860, 1]];
   const ramp = (stops, v) => {
     if (v <= stops[0][0]) return stops[0][1];
@@ -232,7 +232,7 @@
      own controls — so there is nothing here to keep in step with it;
      this only decides when it starts and when the clip is paused on the
      way out. */
-  const MOTION = 900;
+  const MOTION = 1000;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /* A frame-time recorder for review. Off unless ?perf=1, and it only
