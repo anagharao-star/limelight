@@ -72,9 +72,11 @@
       <div class="ll-bleed"></div>
       <div class="ll-card">
         <div class="ll-plate">
-          <div class="ll-art"></div>
-          <div class="ll-artdim"></div>
           <video class="ll-video" muted playsinline loop preload="auto" aria-hidden="true" tabindex="-1"></video>
+          <div class="ll-key">
+            <div class="ll-art"></div>
+            <div class="ll-artdim"></div>
+          </div>
           <div class="ll-softwrap"><div class="ll-soft"></div></div>
           <div class="ll-tint"></div>
           <div class="ll-shade"></div>
@@ -111,8 +113,9 @@
        0–400     the buttons dissolve, drifting 10 px down
        200–700   the tagline and the meta glide 20 px down and fade, the key
                  art dims, and the logo starts moving
-       500–1100  the logo settles lower-left, the art dissolves into the
-                 clip, and the corner shade goes with it
+       500–1100  the logo settles lower-left, the key art dissolves off a
+                 clip that is already underneath it at full opacity, and
+                 the corner shade goes with it
 
      Leaving is the same three beats mirrored across 1100 ms. One class
      drives both directions, which is what keeps them exact.
@@ -323,8 +326,12 @@
       card.style.setProperty('--py', cy.toFixed(4));
     }
 
-    /* Paused while the trailer is up: the clip is the motion then. */
-    if (plate && !card.classList.contains('playing')) {
+    /* It never stops. Freezing the drift while the trailer is up and
+       letting it go again on the way out means the plate's transform is
+       held at one value for a second and then snaps to wherever the sine
+       has got to — a jump, right in the middle of the hand-back. Three
+       pixels of drift under a playing clip costs nothing; the snap did. */
+    if (plate) {
       const k = Math.PI * 2;
       plate.style.setProperty('--ix', (Math.sin(now / IDLE.tx * k) * IDLE.x).toFixed(3) + 'px');
       plate.style.setProperty('--iy', (Math.sin(now / IDLE.ty * k) * IDLE.y).toFixed(3) + 'px');

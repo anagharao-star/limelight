@@ -72,32 +72,49 @@
 
 .ll-card { position: absolute; inset: 0; border-radius: 35px; overflow: hidden; }
 
-/* 7 — the key art. Crisp: cover-fit, full opacity, no filter, no grain.
-   Overhangs 24 px on every side — not scaled — so the parallax can slide it
-   in either axis without ever pulling the art away from a card edge. The
-   vertical overhang covers the largest vertical travel any picture layer
-   has (10 px on the scrim) with 14 px to spare, and the idle drift's ±2 px
-   and 1.5 % scale on top of that. */
-/* `--keysize` is a per-show zoom, expressed as a percentage of the box's
+/* 7 — the key art and the trailer, in that stacking order: the clip is
+   UNDERNEATH the picture, not over it.
+
+   That is the whole of the blink fix. A layer that sits at opacity 0
+   until it is wanted is not composited until it is wanted, so the frame
+   it first paints is whatever the decoder has — and on a video that has
+   just been resumed, that can be nothing. Crossfading one layer up over
+   another also means two layers are partly transparent at once, and for
+   those frames you are seeing through both of them.
+
+   So the clip never changes opacity. It is mounted, pre-rolled, decoded
+   and sitting at full opacity from the moment focus arrives, with the
+   key art laid over it hiding it completely. The dissolve is the art
+   fading out over a picture that is already fully painted: one layer
+   moving, in one direction, with nothing underneath it to show through.
+
+   Both boxes overhang 24 px on every side — not scaled — so the parallax
+   can slide them in either axis without ever pulling a picture away from
+   a card edge. The vertical overhang covers the largest vertical travel
+   any picture layer has (10 px on the scrim) with 14 px to spare, and
+   the idle drift's ±2 px and 1.5 % scale on top of that.
+
+   `--keysize` is a per-show zoom, expressed as a percentage of the box's
    own width. The art is 16:9 and this box is 1669 x 852 — wider than 16:9 —
    so 100 % is exactly a cover fit, and anything above it pushes the cast
    larger. `--focal` then decides which part of the frame the card keeps.
-   Vida's note is that the characters should sit larger and to the right
-   with their faces clear of the copy, and these two numbers are where that
-   is tuned, per show, without touching a line of layout. */
-.ll-art { position: absolute; inset: -24px; background-color: var(--seed, #0b0b0d);
+   The rule those two are tuned to: the art may be as large as it likes,
+   as long as no face is cut by a card edge and no face sits under the
+   copy. */
+.ll-video { position: absolute; inset: -24px;
+  width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; }
+
+/* The key art and the dim that goes over it, as one group, because they
+   leave together: the dim is on the art and must not be left lying over
+   the clip once the art has gone. (.ll-key, not .ll-still — .ll.still is
+   the parallax variant and the two must not be read as related.) */
+.ll-key { position: absolute; inset: -24px; }
+.ll-art { position: absolute; inset: 0; background-color: var(--seed, #0b0b0d);
   background-image: var(--key); background-repeat: no-repeat;
   background-size: var(--keysize, 100%) auto; background-position: var(--focal, 50% 50%); }
 
-/* The art dims under the lockup as the trailer comes up — beat 2. It sits
-   directly on the key art and under the clip, so the clip arrives clean. */
-.ll-artdim { position: absolute; inset: -24px; background: #000; opacity: 0; }
-
-/* 7b — the trailer. Same box and the same overhang as the key art, because it
-   replaces it: when autoplay is running it crossfades in on top and takes the
-   art's place in the parallax ramp, so nothing about the movement changes. */
-.ll-video { position: absolute; inset: -24px;
-  width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; opacity: 0; }
+/* The art dims under the lockup as the trailer comes up — beat 2. */
+.ll-artdim { position: absolute; inset: 0; background: #000; opacity: 0; }
 
 /* ============ ON TOP OF THE CARD (clipped to radius 35) ============ */
 
@@ -346,14 +363,14 @@
    The layers autoplay also fades carry their opacity on the same declaration
    rather than in a second rule, so there is still exactly one transition per
    element and the transform half of it is untouched. */
-.ll-bleed, .ll-art, .ll-tint, .ll-scrim, .ll-block, .ll-quip {
+.ll-bleed, .ll-video, .ll-tint, .ll-scrim, .ll-block, .ll-quip {
   transition: transform 600ms var(--ease); }
 /* These three fade for the autoplay as well as moving for the parallax. The
    opacity half carries beat 3 — 600 ms, delayed 500 going in and 0 coming
    back — and the transform half is the parallax's, untouched. */
-.ll-video, .ll-soft, .ll-shade {
+.ll-key, .ll-soft, .ll-shade {
   transition: transform 600ms var(--ease), opacity 600ms var(--ease) 0ms; }
-.ll.playing .ll-video, .ll.playing .ll-soft, .ll.playing .ll-shade {
+.ll.playing .ll-key, .ll.playing .ll-soft, .ll.playing .ll-shade {
   transition: transform 600ms var(--ease), opacity 600ms var(--ease) 500ms; }
 
 /* The depth ramp: furthest back moves least, nearest the viewer moves most,
@@ -369,7 +386,7 @@
    The remote drives --px only, exactly as before. --py is the pointer,
    plus the one-off lean that arriving with ▼ or ▲ glides out of. */
 .ll-bleed { transform: translate(calc(var(--px) *  4px), calc(var(--py) *  3px)); }
-.ll-art, .ll-artdim { transform: translate(calc(var(--px) *  8px), calc(var(--py) *  5px)); }
+.ll-key { transform: translate(calc(var(--px) *  8px), calc(var(--py) *  5px)); }
 .ll-video { transform: translate(calc(var(--px) *  8px), calc(var(--py) *  5px)); }
 .ll-soft  { transform: translate(calc(var(--px) * 11px), calc(var(--py) *  7px)); }
 .ll-tint  { transform: translate(calc(var(--px) * 13px), calc(var(--py) *  8px)); }
@@ -388,13 +405,13 @@
    has woken up. From the second movement the picture joins in. The cue
    is re-armed every time focus re-enters the card. */
 .ll.still .ll-block { transform: none; }
-.ll.still.cue .ll-bleed, .ll.still.cue .ll-art, .ll.still.cue .ll-artdim, .ll.still.cue .ll-video,
+.ll.still.cue .ll-bleed, .ll.still.cue .ll-key, .ll.still.cue .ll-video,
 .ll.still.cue .ll-soft, .ll.still.cue .ll-tint, .ll.still.cue .ll-shade,
 .ll.still.cue .ll-scrim { transform: none; }
 
 /* Arriving with ▼ or ▲ sets --py for one frame with no transition, so the
    lean is in place before the glide back to centre starts. */
-.ll.jump .ll-bleed, .ll.jump .ll-art, .ll.jump .ll-artdim, .ll.jump .ll-video, .ll.jump .ll-soft,
+.ll.jump .ll-bleed, .ll.jump .ll-key, .ll.jump .ll-video, .ll.jump .ll-soft,
 .ll.jump .ll-tint, .ll.jump .ll-shade, .ll.jump .ll-scrim,
 .ll.jump .ll-quip, .ll.jump .ll-block { transition: none; }
 
@@ -403,17 +420,17 @@
    the layers ease back to the resting offset over 900 ms. The remote path
    is untouched: it uses neither class, so it still runs on the single
    600 ms transition declared above. */
-.ll.tracking .ll-bleed, .ll.tracking .ll-art, .ll.tracking .ll-artdim, .ll.tracking .ll-video,
+.ll.tracking .ll-bleed, .ll.tracking .ll-key, .ll.tracking .ll-video,
 .ll.tracking .ll-soft, .ll.tracking .ll-tint, .ll.tracking .ll-shade,
 .ll.tracking .ll-scrim, .ll.tracking .ll-quip, .ll.tracking .ll-block { transition: none; }
 
-.ll.returning .ll-bleed, .ll.returning .ll-art, .ll.returning .ll-artdim, .ll.returning .ll-video,
+.ll.returning .ll-bleed, .ll.returning .ll-key, .ll.returning .ll-video,
 .ll.returning .ll-soft, .ll.returning .ll-tint, .ll.returning .ll-shade,
 .ll.returning .ll-scrim, .ll.returning .ll-quip, .ll.returning .ll-block {
   transition: transform 900ms var(--ease); }
 
 @media (prefers-reduced-motion: reduce) {
-  .ll-bleed, .ll-art, .ll-artdim, .ll-video, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block {
+  .ll-bleed, .ll-key, .ll-video, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block {
     transform: none; }
   /* No idle drift and no pointer parallax at all. */
   .ll-plate { transform: none; }
@@ -461,10 +478,10 @@
 .ll.playing .ll-artdim  { opacity: .32; transition-delay: 200ms; }
 .ll.playing .ll-logobox { transform: translateY(var(--logo-drop)); transition-delay: 200ms; }
 
-/* These three carry a parallax transform already, so the autoplay only ever
-   touches their opacity — the transform half of each declaration is the
-   parallax's and is left exactly as it was. */
-.ll.playing .ll-video { opacity: 1; }
+/* Beat 3, and all of it is one direction: the key art and the blurred copy
+   of it go, uncovering a clip that was already there at full opacity. The
+   trailer's own opacity is never animated and never leaves 1. */
+.ll.playing .ll-key,
 .ll.playing .ll-shade,
 .ll.playing .ll-soft  { opacity: 0; }
 

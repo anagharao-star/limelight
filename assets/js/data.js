@@ -122,7 +122,7 @@ window.SHOWS = {
       /* The card is wider than 16:9, so the art is cropped top and bottom.
          Held near the top of the frame to keep the cast's heads well clear of
          the card edge; the bottom of this one carries nothing. */
-      focal: '38% 10%', keysize: '128%'
+      focal: '42% 26%', keysize: '104%'
     },
     /* The brightest of the set. The supplied cutout is the face cluster,
        cut from this key art, so it goes back exactly where it came from:
@@ -154,7 +154,8 @@ window.SHOWS = {
       tagline: 'Season 2 now streaming on FOX One',
       accent: '#FFB14E',
       tint: '200, 100, 42', shade: '26, 12, 4',
-      focal: '34% 46%', keysize: '124%'
+      /* Reverted to the original framing. */
+      focal: '50% 46%'
     },
     /* The production key art, used as the card's picture as it came.
        One figure is lifted out of it: the second woman, supplied as her
@@ -194,7 +195,7 @@ window.SHOWS = {
       tagline: 'New season streaming on FOX One in 2027',
       accent: '#3CFF8A',
       tint: '14, 42, 26', shade: '3, 27, 15',
-      focal: '36% 48%', keysize: '132%'
+      focal: '36% 36%', keysize: '118%'
     },
     /* The man alone — the woman beside him never leaves the card. Cut
        from this key art at 332 wide and put back at (1200, 142), with a
