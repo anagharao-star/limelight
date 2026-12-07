@@ -78,8 +78,20 @@
    vertical overhang covers the largest vertical travel any picture layer
    has (10 px on the scrim) with 14 px to spare, and the idle drift's ±2 px
    and 1.5 % scale on top of that. */
+/* `--keysize` is a per-show zoom, expressed as a percentage of the box's
+   own width. The art is 16:9 and this box is 1669 x 852 — wider than 16:9 —
+   so 100 % is exactly a cover fit, and anything above it pushes the cast
+   larger. `--focal` then decides which part of the frame the card keeps.
+   Vida's note is that the characters should sit larger and to the right
+   with their faces clear of the copy, and these two numbers are where that
+   is tuned, per show, without touching a line of layout. */
 .ll-art { position: absolute; inset: -24px; background-color: var(--seed, #0b0b0d);
-  background-image: var(--key); background-size: cover; background-position: var(--focal, 50% 50%); }
+  background-image: var(--key); background-repeat: no-repeat;
+  background-size: var(--keysize, 100%) auto; background-position: var(--focal, 50% 50%); }
+
+/* The art dims under the lockup as the trailer comes up — beat 2. It sits
+   directly on the key art and under the clip, so the clip arrives clean. */
+.ll-artdim { position: absolute; inset: -24px; background: #000; opacity: 0; }
 
 /* 7b — the trailer. Same box and the same overhang as the key art, because it
    replaces it: when autoplay is running it crossfades in on top and takes the
@@ -110,7 +122,7 @@
           mask-image: linear-gradient(90deg, #000 0%, #000 14%, transparent 50%); }
 .ll-soft { position: absolute; inset: 0; filter: blur(12.5px); background-repeat: no-repeat;
   background-image: linear-gradient(rgba(0,0,0,.08), rgba(0,0,0,.08)), var(--key);
-  background-size: cover, cover; background-position: 50% 50%, var(--focal, 50% 50%);
+  background-size: cover, var(--keysize, 100%) auto; background-position: 50% 50%, var(--focal, 50% 50%);
   -webkit-mask-image: linear-gradient(12deg, #000 0%, #000 6%, transparent 54%);
           mask-image: linear-gradient(12deg, #000 0%, #000 6%, transparent 54%); }
 
@@ -140,22 +152,32 @@
 
 .ll-text { position: absolute; inset: 0; }
 
-.ll-quip { position: absolute; left: 84px; top: 63px; width: 760px; font-size: 44px; font-weight: 300; line-height: 1.18; letter-spacing: -.005em; color: #fff; }
+/* The tagline. SemiBold rather than Light, which is Vida's note: at ten feet
+   a 44 px Light line goes to grey against a photograph, and the weight is
+   what makes it read as a line of editorial rather than a caption. The copy
+   ends on an ellipsis, so the sentence is left open and the card looks like
+   it is about to do something. */
+.ll-quip { position: absolute; left: 84px; top: 63px; width: 760px;
+  font-size: 44px; font-weight: 600; line-height: 1.18; letter-spacing: -.005em; color: #fff; }
+/* The parallax rides on .ll-quip, so the autoplay's own glide needs its own
+   box: one transform each, never two on one element. */
+.ll-quipin { display: block; }
 
-/* Anchored at page y591 so the lockup, details and buttons never shift
-   between shows, however tall the logo art happens to be. The rhythm below it
-   is loose on purpose: at ten feet a tight stack reads as one grey mass, and
-   the gaps are what let the eye step down it. */
 /* Anchored from the bottom, not the top: the buttons are the fixed thing on
-   this card and the stack grows upward off them. So the row of buttons sits
-   at the same y whatever the block above it is doing, and when the meta
-   collapses for autoplay it is the lockup that travels — down, into the space
-   the meta leaves, until it is sitting just above the buttons. It glides on
-   the meta's own 650 ms ease, because the movement is the collapse: the
-   lockup is laid out off the bottom, so there is no second transform and
-   nothing to overshoot. Page y591 at rest, which is 66 px off the card floor
-   once the block is 317 px tall. */
-.ll-block { position: absolute; left: 84px; bottom: 66px; width: 588px; display: flex; flex-direction: column; align-items: flex-start; gap: 38px; }
+   this card and the stack grows upward off them, so the row sits at the same
+   y whatever the block above it is doing.
+
+   The title block — logo, meta, callout — is now one group, and the gap from
+   it to the buttons is 40 rather than 24. That is the whole of Vida's second
+   note: the title reads as a unit and the buttons read as a separate thing to
+   act on, instead of one long column of evenly spaced items. */
+.ll-block { position: absolute; left: 84px; bottom: 66px; width: 588px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 40px; }
+
+/* Logo, meta and callout, grouped. The meta sits directly under the logo and
+   the callout directly under the meta: 20 and 14, against the 40 below. */
+.ll-title { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.ll-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 
 /* The logo safe area. 520 x 180, contained, bottom-left, so the baseline
    and everything under it land in the same place whatever the treatment
@@ -166,13 +188,6 @@
 .ll-logo { display: block; width: 100%; height: 100%;
   object-fit: contain; object-position: left bottom; }
 
-/* The 30 px above the buttons rides on .ll-meta rather than on this gap, so
-   that when the meta collapses for autoplay the space goes with it and the
-   buttons travel the whole distance. */
-.ll-lower { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
-.ll-meta { overflow: hidden; margin-bottom: 30px; }
-.ll-details { display: flex; flex-direction: column; align-items: flex-start; gap: 17px; }
-
 .ll-metarow { display: flex; align-items: center; gap: 19px; font-size: 18px; font-weight: 500; color: #fff; }
 .ll-metarow b { font-weight: 500; }
 /* The separators carry the spacing: dimmer than the values so they read as
@@ -182,17 +197,58 @@
    37 px the spec asks for between the mark and the first meta item. */
 .ll-net { width: 37px; height: 16px; margin-right: 22px; object-fit: contain; }
 
-.ll-tagline { font-size: 20px; line-height: 24.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .045em; color: var(--accent, #3CFF8A); }
+.ll-callout { font-size: 20px; line-height: 24.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .045em; color: var(--accent, #3CFF8A); }
 
+/* ================= 13 — THE BUTTONS =================
+   The primary is solid white and stays solid white, so the card says what it
+   wants you to do before the remote is anywhere near it. That costs the old
+   focus language — the white fill used to be what focus meant — so focus is
+   now a ring: 3 px of white held 5 px off the button, with a dark ring behind
+   it so it reads on a white fill and on a photograph alike.
+
+   The secondary is Glass: one translucent fill and one blur, no stroke and no
+   specular highlight. Liquid Glass is the heavier treatment — more blur, a
+   little saturation, and a lit top edge — and it is here only so the two can
+   be put side by side under Glass in the review bar. Nothing swaps itself. */
 .ll-ctas { display: flex; gap: 13px; }
-/* Both CTAs rest in the same glass state; the white fill is what focus means,
-   so at any moment exactly one button is white and it is the one the remote is
-   on. Nothing else in the card changes on focus. */
-.ll-btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; height: 60px; padding: 0 32px; border-radius: 12px; font-size: 24px; line-height: 32px; font-weight: 600; white-space: nowrap;
-  background: rgba(255,255,255,.16); color: #F3F3F3; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
-  transition: background .16s, color .16s; }
+
+.ll-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  height: 60px; padding: 0 32px; border-radius: 12px;
+  font-size: 24px; line-height: 32px; font-weight: 600; white-space: nowrap; }
 .ll-btn .ico { width: 32px; height: 32px; stroke-width: 2; }
-.ll-btn.focused { background: #fff; color: #242424; }
+
+.ll-btn.solid  { background: #fff; color: #171717; }
+.ll-btn.glass  { background: rgba(255,255,255,.14); color: #F3F3F3;
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.ll-btn.liquid { background: rgba(255,255,255,.10); color: #F3F3F3;
+  -webkit-backdrop-filter: blur(32px) saturate(1.6); backdrop-filter: blur(32px) saturate(1.6);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,255,255,.22); }
+
+/* The focus ring, on its own box so it never fights a button's own shadow. */
+.ll-btn::after { content: ''; position: absolute; inset: -5px; border-radius: 17px; pointer-events: none;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgba(0,0,0,.5);
+  opacity: 0; transition: opacity .16s; }
+.ll-btn.focused::after { opacity: 1; }
+
+/* ================= 14 — THE CARD EDGE =================
+   A 2 px stroke inside the card in the show's accent, full at the
+   bottom-right corner and gone before it gets anywhere near the top-left.
+   Drawn as a gradient in the padding box with the content box masked out,
+   which is the only way to put a gradient in a border and keep the 35 px
+   radius exactly. It sits above everything, including the text, because a
+   2 px line at the very edge of the card is the one thing nothing should
+   be allowed to cover. */
+.ll-edge { position: absolute; inset: 0; border-radius: 35px; padding: 2px; pointer-events: none;
+  background: radial-gradient(1500px 900px at 100% 100%,
+    var(--accent, #3CFF8A) 0%, var(--accent, #3CFF8A) 10%,
+    color-mix(in srgb, var(--accent, #3CFF8A) 55%, transparent) 34%,
+    color-mix(in srgb, var(--accent, #3CFF8A) 22%, transparent) 54%,
+    color-mix(in srgb, var(--accent, #3CFF8A) 6%, transparent) 72%,
+    transparent 88%);
+  -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
+          mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
+  -webkit-mask-clip: content-box, border-box; mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor; mask-composite: exclude; }
 
 /* ================= Parallax =================
    The Apple TV trick: while the remote is on the card it tilts a little, and
@@ -224,12 +280,15 @@
    The layers autoplay also fades carry their opacity on the same declaration
    rather than in a second rule, so there is still exactly one transition per
    element and the transform half of it is untouched. */
-.ll-bleed, .ll-art, .ll-tint, .ll-scrim, .ll-block {
+.ll-bleed, .ll-art, .ll-tint, .ll-scrim, .ll-block, .ll-quip {
   transition: transform 600ms var(--ease); }
-.ll-video {
-  transition: transform 600ms var(--ease), opacity 500ms var(--ease); }
-.ll-soft, .ll-shade, .ll-quip {
-  transition: transform 600ms var(--ease), opacity 650ms var(--ease); }
+/* These three fade for the autoplay as well as moving for the parallax. The
+   opacity half carries beat 3 — 600 ms, delayed 500 going in and 0 coming
+   back — and the transform half is the parallax's, untouched. */
+.ll-video, .ll-soft, .ll-shade {
+  transition: transform 600ms var(--ease), opacity 600ms var(--ease) 0ms; }
+.ll.playing .ll-video, .ll.playing .ll-soft, .ll.playing .ll-shade {
+  transition: transform 600ms var(--ease), opacity 600ms var(--ease) 500ms; }
 
 /* The depth ramp: furthest back moves least, nearest the viewer moves most,
    all the same way. translateX only — no Y, no scale, no rotation.
@@ -244,7 +303,7 @@
    The remote drives --px only, exactly as before. --py is the pointer,
    plus the one-off lean that arriving with ▼ or ▲ glides out of. */
 .ll-bleed { transform: translate(calc(var(--px) *  4px), calc(var(--py) *  3px)); }
-.ll-art   { transform: translate(calc(var(--px) *  8px), calc(var(--py) *  5px)); }
+.ll-art, .ll-artdim { transform: translate(calc(var(--px) *  8px), calc(var(--py) *  5px)); }
 .ll-video { transform: translate(calc(var(--px) *  8px), calc(var(--py) *  5px)); }
 .ll-soft  { transform: translate(calc(var(--px) * 11px), calc(var(--py) *  7px)); }
 .ll-tint  { transform: translate(calc(var(--px) * 13px), calc(var(--py) *  8px)); }
@@ -263,13 +322,13 @@
    has woken up. From the second movement the picture joins in. The cue
    is re-armed every time focus re-enters the card. */
 .ll.still .ll-block { transform: none; }
-.ll.still.cue .ll-bleed, .ll.still.cue .ll-art, .ll.still.cue .ll-video,
+.ll.still.cue .ll-bleed, .ll.still.cue .ll-art, .ll.still.cue .ll-artdim, .ll.still.cue .ll-video,
 .ll.still.cue .ll-soft, .ll.still.cue .ll-tint, .ll.still.cue .ll-shade,
 .ll.still.cue .ll-scrim { transform: none; }
 
 /* Arriving with ▼ or ▲ sets --py for one frame with no transition, so the
    lean is in place before the glide back to centre starts. */
-.ll.jump .ll-bleed, .ll.jump .ll-art, .ll.jump .ll-video, .ll.jump .ll-soft,
+.ll.jump .ll-bleed, .ll.jump .ll-art, .ll.jump .ll-artdim, .ll.jump .ll-video, .ll.jump .ll-soft,
 .ll.jump .ll-tint, .ll.jump .ll-shade, .ll.jump .ll-scrim,
 .ll.jump .ll-quip, .ll.jump .ll-block { transition: none; }
 
@@ -278,62 +337,129 @@
    the layers ease back to the resting offset over 900 ms. The remote path
    is untouched: it uses neither class, so it still runs on the single
    600 ms transition declared above. */
-.ll.tracking .ll-bleed, .ll.tracking .ll-art, .ll.tracking .ll-video,
+.ll.tracking .ll-bleed, .ll.tracking .ll-art, .ll.tracking .ll-artdim, .ll.tracking .ll-video,
 .ll.tracking .ll-soft, .ll.tracking .ll-tint, .ll.tracking .ll-shade,
 .ll.tracking .ll-scrim, .ll.tracking .ll-quip, .ll.tracking .ll-block { transition: none; }
 
-.ll.returning .ll-bleed, .ll.returning .ll-art, .ll.returning .ll-video,
+.ll.returning .ll-bleed, .ll.returning .ll-art, .ll.returning .ll-artdim, .ll.returning .ll-video,
 .ll.returning .ll-soft, .ll.returning .ll-tint, .ll.returning .ll-shade,
 .ll.returning .ll-scrim, .ll.returning .ll-quip, .ll.returning .ll-block {
   transition: transform 900ms var(--ease); }
 
 @media (prefers-reduced-motion: reduce) {
-  .ll-bleed, .ll-art, .ll-video, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block {
+  .ll-bleed, .ll-art, .ll-artdim, .ll-video, .ll-soft, .ll-tint, .ll-shade, .ll-scrim, .ll-quip, .ll-block {
     transform: none; }
   /* No idle drift and no pointer parallax at all. */
   .ll-plate { transform: none; }
 }
 
 /* ================= Autoplay =================
-   Hold the remote on Add to My Stuff for three seconds and the trailer takes
-   the art's place, in two phases that card.js sequences:
+   Two and a half seconds on Add to My Stuff and the card hands itself over
+   to the trailer. Three beats, and they overlap — the point of the note is
+   that nothing in here snaps, so no beat is allowed to wait for the one
+   before it to finish.
 
-     .collapsed   the quip and the shade behind it clear off, the meta
-                  collapses, and the lockup glides down onto the button row
-     .playing     once that has settled, the clip fades up over the key art
+     0–400     the buttons dissolve, drifting 10 px down as they go
+     200–700   the tagline and the meta glide 20 px down and fade, the key
+               art dims, and the logo starts moving
+     500–1100  the logo settles lower-left while the art dissolves into the
+               trailer's first frame, and the corner shade goes with it
 
-   Everything in the first phase runs on the same 650 ms, so the meta's height,
-   its opacity and the lockup's travel are one movement rather than three that
-   happen to overlap. The lockup is not animated at all: the block is laid out
-   off the button row, so the collapse carries it down by itself and the two
-   cannot drift apart or snap.
+   Every one of them is on cubic-bezier(.22, 1, .36, 1).
 
-   The buttons are the fixed point and never move. Neither they nor the lockup
-   ever fade. Leaving runs it backwards in the opposite order — the clip out
-   first, then the collapse.
+   The logo's travel is a measured transform rather than a collapse: card.js
+   reads the distance from the logo's own bottom to the bottom of the block
+   and writes it to --logo-drop, so the logo lands exactly where the buttons
+   were standing and the meta's height never has to be animated.
 
-   The soft wedge goes with the shade because it is a blurred copy of the key
-   art: left up over a different picture it reads as a ghost of the old one.
-   The tint and the scrim stay, since they are what hold the lockup and the
-   buttons legible, and they are colour rather than image.
+   The delays below are written on the resting rules, which is what leaving
+   uses; the entering delays are on the .playing rules. So the way back is
+   the same three beats mirrored across 1100 ms — the clip and the shade
+   first, the logo rising under them, the buttons last.
 
-   The collapse is the only thing here that is not pure opacity, and its
-   height is measured by card.js — CSS cannot transition to or from auto. */
-.ll-meta { transition: height 650ms var(--ease), margin-bottom 650ms var(--ease), opacity 650ms var(--ease); }
+   The tint and the scrim stay up throughout: they are colour rather than
+   image, and they are what hold the lockup legible over whatever the clip
+   is doing. The soft wedge goes with the shade, because it is a blurred
+   copy of the key art and over a different picture it reads as a ghost. */
+.ll { --logo-drop: 0px; }
 
-.ll.collapsed .ll-quip,
-.ll.collapsed .ll-shade,
-.ll.collapsed .ll-soft,
-.ll.collapsed .ll-meta { opacity: 0; }
+.ll-ctas    { transition: opacity 400ms var(--ease) 700ms, transform 400ms var(--ease) 700ms; }
+.ll-quipin,
+.ll-meta    { transition: opacity 500ms var(--ease) 400ms, transform 500ms var(--ease) 400ms; }
+.ll-artdim  { transition: transform 600ms var(--ease), opacity 500ms var(--ease) 400ms; }
+.ll-logobox { transition: transform 900ms var(--ease) 0ms; }
 
+.ll.playing .ll-ctas    { opacity: 0; transform: translateY(10px); transition-delay: 0ms; }
+.ll.playing .ll-quipin,
+.ll.playing .ll-meta    { opacity: 0; transform: translateY(20px); transition-delay: 200ms; }
+.ll.playing .ll-artdim  { opacity: .32; transition-delay: 200ms; }
+.ll.playing .ll-logobox { transform: translateY(var(--logo-drop)); transition-delay: 200ms; }
+
+/* These three carry a parallax transform already, so the autoplay only ever
+   touches their opacity — the transform half of each declaration is the
+   parallax's and is left exactly as it was. */
 .ll.playing .ll-video { opacity: 1; }
+.ll.playing .ll-shade,
+.ll.playing .ll-soft  { opacity: 0; }
 
-/* Reduced motion: the crossfades stay, the movement does not. The meta fades
-   out in place rather than collapsing, so nothing below it travels. */
+/* Reduced motion: the crossfades stay, the movement does not. */
 @media (prefers-reduced-motion: reduce) {
-  .ll-meta { transition: opacity 400ms linear; }
-  .ll.collapsed .ll-meta { height: auto !important; margin-bottom: 30px !important; }
+  .ll-ctas, .ll-quipin, .ll-meta, .ll-logobox {
+    transition: opacity 300ms linear; transform: none !important; }
 }
+
+/* ================= Platform =================
+   Roku has no backdrop-filter. A Glass button there cannot sample what is
+   behind it, so the fill has to carry the contrast on its own — which is
+   the whole reason the two platforms are worth looking at side by side.
+   This is a review switch: it changes how the card renders, not what the
+   design is. */
+.ll-anim.roku .ll-btn.glass {
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: rgba(42, 42, 48, .74); }
+.ll-anim.roku .ll-btn.liquid {
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: rgba(42, 42, 48, .60); }
+
+/* ================= Review overlays =================
+   Both of these live over the canvas and neither is part of the design.
+
+   The crop guide is the boundary Vida's fourth note implies: copy and
+   buttons on the left, faces on the right, and a line to measure a reframe
+   against. The zone edges are the text column's own geometry — 84 in from
+   the card on the left, and the widest the tagline is allowed to run. */
+.ll-guides { position: absolute; inset: 0; border-radius: 35px; pointer-events: none;
+  opacity: 0; transition: opacity 200ms linear;
+  font: 600 15px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.ll.guides .ll-guides { opacity: 1; }
+.ll-guides i { position: absolute; display: block; }
+.ll-gzone { top: 0; bottom: 0; }
+.ll-gtext { left: 0; width: 928px; background: rgba(60, 170, 255, .10);
+  box-shadow: inset -2px 0 0 rgba(60, 170, 255, .85); }
+.ll-gface { left: 928px; right: 0; background: rgba(255, 120, 60, .08); }
+.ll-gsafe { left: 84px; right: 84px; top: 63px; bottom: 66px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); }
+.ll-guides u { position: absolute; top: 18px; text-decoration: none; color: #fff;
+  background: rgba(0,0,0,.6); padding: 6px 10px; border-radius: 6px; }
+.ll-guides u.l { left: 18px; }
+.ll-guides u.r { left: 946px; }
+
+/* The two button treatments, side by side, rendered the way the platform
+   picker says the box they are in would render them. Review chrome: it sits
+   on the canvas because that is the only place the blur has the card's own
+   art to sample, and nothing in the card reads from it. */
+.ll-compare { position: absolute; right: 60px; top: 92px; width: 452px; pointer-events: none;
+  opacity: 0; transition: opacity 200ms linear;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.ll.compare .ll-compare { opacity: 1; }
+.ll-crow { display: flex; align-items: center; gap: 16px; }
+/* Every label gets its own dark plate. The buttons deliberately have none:
+   the point of putting the panel on the card is that the blur has the real
+   art to sample, so whatever is behind them has to stay visible. */
+.ll-chead, .ll-crow span { font: 600 14px/1 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: .08em; text-transform: uppercase; color: #fff;
+  background: rgba(0,0,0,.66); padding: 8px 11px; border-radius: 6px; white-space: nowrap; }
+.ll-crow span { width: 124px; }
 
 /* The buttons are real focus targets now, so the browser will draw its own
    ring over the white fill. Focus is already said by that fill. */

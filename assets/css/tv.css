@@ -139,6 +139,16 @@ html, body { height: 100%; background: #050505; color: var(--fg); font-family: v
 .review-bar kbd { font: 600 11px var(--font); padding: 2px 5px; border-radius: 4px; background: rgba(255,255,255,.12); }
 .review-bar [aria-pressed="true"] kbd { background: rgba(0,0,0,.12); }
 .review-bar .name { font-weight: 600; color: #fff; min-width: 150px; text-align: center; }
+/* A picker's value is as wide as its value. Only the prototype's own name
+   needs a reserved width, so the row does not jump as you step through. */
+.review-bar .pick-name { min-width: 0; padding: 0 6px; white-space: nowrap; }
+
+/* A prototype with more than a couple of pickers does not fit on one row at
+   laptop widths, so its bar takes two and the viewport gives up the height.
+   tv.js sets both classes together; everything else keeps the single row. */
+html.bar2 { --bar-h: 92px; }
+.review-bar.wrap { height: var(--bar-h); flex-wrap: wrap; row-gap: 8px; align-content: center; }
+.review-bar.wrap .spacer { flex: 1 1 auto; min-width: 0; }
 .review-bar .dpad button { font-size: 12px; }
 .review-bar :focus-visible { outline: 2px solid #5aa9ff; outline-offset: 2px; }
 

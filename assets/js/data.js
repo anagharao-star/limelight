@@ -113,7 +113,8 @@ window.SHOWS = {
           overlay: 'assets/content/doc/overlay.png' },
     bg: '#2b2724', pos: '50% 50%',
     card: {
-      quip: ['Eight years are missing.', 'The instinct is not.'],
+      quip: ['Eight years are missing.', 'The instinct is not…'],
+      callout: 'New season coming soon',
       meta: ['44m', '2025', 'Medical drama', 'TV-14'],
       tagline: 'Season 3 now streaming on FOX One',
       accent: '#3CFF8A',
@@ -121,7 +122,7 @@ window.SHOWS = {
       /* The card is wider than 16:9, so the art is cropped top and bottom.
          Held near the top of the frame to keep the cast's heads well clear of
          the card edge; the bottom of this one carries nothing. */
-      focal: '50% 6%'
+      focal: '38% 10%', keysize: '128%'
     },
     /* The brightest of the set. The supplied cutout is the face cluster,
        cut from this key art, so it goes back exactly where it came from:
@@ -147,12 +148,13 @@ window.SHOWS = {
           bleed: 'assets/content/accused/bleed.jpg', overlay: 'assets/content/accused/overlay.png' },
     bg: '#1b1008', pos: '63% 50%',
     card: {
-      quip: ['Every hour opens', 'in the defendant’s chair.'],
+      quip: ['Every hour opens', 'in the defendant’s chair…'],
+      callout: 'New season coming soon',
       meta: ['42m', '2024', 'Anthology', 'TV-14'],
       tagline: 'Season 2 now streaming on FOX One',
       accent: '#FFB14E',
       tint: '200, 100, 42', shade: '26, 12, 4',
-      focal: '50% 46%'
+      focal: '34% 46%', keysize: '124%'
     },
     /* The production key art, used as the card's picture as it came.
        One figure is lifted out of it: the second woman, supplied as her
@@ -186,12 +188,13 @@ window.SHOWS = {
           bleed: 'assets/content/murder-small-town/bleed.jpg', overlay: 'assets/content/murder-small-town/overlay.png' },
     bg: '#2b3f45', pos: '62% 50%',
     card: {
-      quip: ['Everyone knows everyone.', 'That’s the problem.'],
+      quip: ['Everyone knows everyone.', 'That’s the problem…'],
+      callout: 'New season coming soon',
       meta: ['81m', '2022', 'Drama', 'TV-PG'],
       tagline: 'New season streaming on FOX One in 2027',
       accent: '#3CFF8A',
       tint: '14, 42, 26', shade: '3, 27, 15',
-      focal: '50% 44%'
+      focal: '36% 48%', keysize: '132%'
     },
     /* The man alone — the woman beside him never leaves the card. Cut
        from this key art at 332 wide and put back at (1200, 142), with a
@@ -214,12 +217,13 @@ window.SHOWS = {
           overlay: 'assets/content/best-medicine/overlay.png' },
     bg: '#4d7d9c', pos: '64% 50%',
     card: {
-      quip: ['A big-city doctor.', 'A town with opinions.'],
+      quip: ['A big-city doctor.', 'A town with opinions…'],
+      callout: 'New season coming soon',
       meta: ['43m', '2025', 'Comedy drama', 'TV-PG'],
       tagline: 'Season 2 now streaming on FOX One',
       accent: '#7FD8FF',
       tint: '18, 58, 84', shade: '4, 16, 26',
-      focal: '50% 16%'
+      focal: '36% 20%', keysize: '112%'
     },
     /* The full-canvas cut of this key art, already in register with it.
        Ocean blue behind the card and nothing else — this is the plate
@@ -242,12 +246,13 @@ window.SHOWS = {
     img: { hero: 'assets/content/baywatch/hero.jpg', tile: 'assets/content/baywatch/tile.jpg', logo: 'assets/content/baywatch/logo.png', clip: 'assets/content/baywatch/clip.mp4', poster: 'assets/content/baywatch/poster.jpg' },
     bg: '#b8241b', pos: '66% 50%',
     card: {
-      quip: ['The sand is the easy part.'],
+      quip: ['The sand is the easy part…'],
+      callout: 'New season coming soon',
       meta: ['45m', '2026', 'Drama', 'TV-14'],
       tagline: 'Coming to FOX One in 2027',
       accent: '#FFD166',
       tint: '140, 24, 18', shade: '30, 5, 4',
-      focal: '50% 40%'
+      focal: '46% 0%',  keysize: '100%'
     },
     /* PLACEHOLDER. New Baywatch art is coming and this is the only place
        it lands: swap the two paths on the line below — the plate and the

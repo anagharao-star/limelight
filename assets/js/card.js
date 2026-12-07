@@ -33,6 +33,7 @@
   const vars = s => ({
     '--key': url(s.img.hero),
     '--focal': s.card.focal || s.pos || '50% 50%',
+    '--keysize': s.card.keysize || '100%',
     '--seed': s.bg,
     '--tint': s.card.tint,
     '--shade': s.card.shade,
@@ -45,6 +46,26 @@
   const metaRow = c => `<div class="ll-metarow"><img class="ll-net" src="${TV.root}${NET_LOGO}" alt="FOX">${
     c.meta.map(m => `<b>${esc(m)}</b>`).join('<s>•</s>')}</div>`;
 
+  /* The two review overlays. Neither is part of the design: the crop guide
+     draws the boundary between the copy zone and the face zone so a reframe
+     can be measured against something, and the comparison puts Glass and
+     Liquid Glass next to each other inside the card, where the blur has the
+     card's own art to sample. */
+  const guides = () => `
+    <div class="ll-guides" aria-hidden="true">
+      <i class="ll-gzone ll-gtext"></i><i class="ll-gzone ll-gface"></i><i class="ll-gsafe"></i>
+      <u class="l">Copy + CTA</u><u class="r">Faces</u>
+    </div>`;
+
+  const compare = () => `
+    <div class="ll-compare" aria-hidden="true">
+      <div class="ll-chead">Remind Me · <span class="ll-cplat">STV</span></div>
+      <div class="ll-crow"><span>Glass</span>
+        <div class="ll-btn glass">${TV.icon('bellplus')}<span>Remind Me</span></div></div>
+      <div class="ll-crow"><span>Liquid Glass</span>
+        <div class="ll-btn liquid">${TV.icon('bellplus')}<span>Remind Me</span></div></div>
+    </div>`;
+
   const body = s => {
     const c = s.card;
     return `
@@ -52,6 +73,7 @@
       <div class="ll-card">
         <div class="ll-plate">
           <div class="ll-art"></div>
+          <div class="ll-artdim"></div>
           <video class="ll-video" muted playsinline loop preload="auto" aria-hidden="true" tabindex="-1"></video>
           <div class="ll-softwrap"><div class="ll-soft"></div></div>
           <div class="ll-tint"></div>
@@ -59,71 +81,76 @@
           <div class="ll-scrim"></div>
         </div>
         <div class="ll-text">
-          <h1 class="ll-quip">${c.quip.map(esc).join('<br>')}</h1>
+          <h1 class="ll-quip"><span class="ll-quipin">${c.quip.map(esc).join('<br>')}</span></h1>
           <div class="ll-block">
-            <div class="ll-logobox"><img class="ll-logo" src="${TV.root}${s.img.logo}" alt="${esc(s.title)}"></div>
-            <div class="ll-lower">
+            <div class="ll-title">
+              <div class="ll-logobox"><img class="ll-logo" src="${TV.root}${s.img.logo}" alt="${esc(s.title)}"></div>
               <div class="ll-meta">
-                <div class="ll-details">
-                  ${metaRow(c)}
-                  <div class="ll-tagline">${esc(c.tagline)}</div>
-                </div>
+                ${metaRow(c)}
+                <div class="ll-callout">${esc(c.callout || c.tagline)}</div>
               </div>
-              <div class="ll-ctas">
-                <div class="ll-btn" role="button" tabindex="0" data-f="cta-add" data-group="cta" data-label="Add to My Stuff" data-sub="Adds the title to My Stuff">${TV.icon('plus')}<span id="ll-add">Add to My Stuff</span></div>
-                <div class="ll-btn" role="button" tabindex="0" data-f="cta-remind" data-group="cta" data-label="Remind Me" data-sub="Sets a reminder for the premiere">${TV.icon('bellplus')}<span id="ll-remind">Remind Me</span></div>
-              </div>
+            </div>
+            <div class="ll-ctas">
+              <div class="ll-btn solid" role="button" tabindex="0" data-f="cta-add" data-group="cta" data-label="Add to My Stuff" data-sub="Adds the title to My Stuff">${TV.icon('plus')}<span id="ll-add">Add to My Stuff</span></div>
+              <div class="ll-btn glass" role="button" tabindex="0" data-f="cta-remind" data-group="cta" data-label="Remind Me" data-sub="Sets a reminder for the premiere">${TV.icon('bellplus')}<span id="ll-remind">Remind Me</span></div>
             </div>
           </div>
         </div>
+        ${guides()}
+        ${compare()}
+        <div class="ll-edge" aria-hidden="true"></div>
       </div>`;
   };
 
   /* ---------------- Autoplay ----------------
-     Hold the remote on Add to My Stuff for DWELL and the trailer takes over,
-     in two phases rather than one:
+     Two and a half seconds on Add to My Stuff and the trailer takes over.
+     The sequence itself is three overlapping beats and all of it is in
+     card.css, on delays, so this file only decides when it starts, when it
+     stops, and how far the logo has to travel.
 
-       1  COLLAPSE — the quip and the shade behind it clear off, the meta
-          collapses, and the lockup glides down onto the buttons. The lockup
-          moves because the block is laid out off the button row, so the two
-          are the same animation and cannot drift apart.
-       2  CROSSFADE — once that has settled, the clip fades up over the key
-          art and plays, looping for as long as focus stays put.
+       0–400     the buttons dissolve, drifting 10 px down
+       200–700   the tagline and the meta glide 20 px down and fade, the key
+                 art dims, and the logo starts moving
+       500–1100  the logo settles lower-left, the art dissolves into the
+                 clip, and the corner shade goes with it
 
-     Leaving runs it backwards in the same order reversed: the clip fades out
-     and pauses first, then the lockup rises and the meta comes back.
+     Leaving is the same three beats mirrored across 1100 ms. One class
+     drives both directions, which is what keeps them exact.
 
-     The collapse is measured here because CSS cannot transition to or from
-     auto; everything else is opacity and lives in card.css. None of this
-     touches --px, so the parallax is exactly what it was. */
-  const DWELL = 3000, COLLAPSE = 650, FADE = 500;
+     The logo's travel is measured rather than guessed: the distance from
+     the bottom of the logo box to the bottom of the block is exactly the
+     meta, the gap and the button row, so dropping the logo by it lands it
+     where the buttons were standing. Measured on every show swap and on
+     every arm, because a different wordmark is a different box. */
+  const DWELL = 2500, MOTION = 1100;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  let video = null, meta = null;
-  let dwellT = 0, stepT = 0, state = 'off';   /* off | collapsed | playing */
+  let video = null, block = null, logobox = null;
+  let dwellT = 0, outT = 0, rolled = false, rollT = 0;
+  let state = 'off';   /* off | playing */
 
-  function clearTimers() { clearTimeout(dwellT); clearTimeout(stepT); dwellT = stepT = 0; }
+  function clearTimers() { clearTimeout(dwellT); clearTimeout(outT); dwellT = outT = 0; }
 
-  /* Pins the meta at its measured height, then releases it to that height or
-     to zero. Reading scrollHeight on a collapsed box gives the content height
-     back, so expanding never needs the value cached. */
-  function collapse(on) {
-    if (!meta || still.matches) return;
-    if (on) {
-      meta.style.height = meta.scrollHeight + 'px';
-      meta.getBoundingClientRect();
-      meta.style.height = '0px';
-      meta.style.marginBottom = '0px';
-    } else {
-      meta.style.height = meta.scrollHeight + 'px';
-      meta.style.marginBottom = '';
-    }
+  function measureDrop() {
+    if (!card || !block || !logobox) return;
+    const drop = block.getBoundingClientRect().bottom - logobox.getBoundingClientRect().bottom;
+    card.style.setProperty('--logo-drop', (drop / (TV.scale || 1)).toFixed(1) + 'px');
   }
 
-  /* Once expanded, hand the height back to the content so a show swap or a
-     reflow is never measured against a stale number. */
-  function onMetaEnd(e) {
-    if (e.propertyName === 'height' && state === 'off') meta.style.height = '';
+  /* The clip is rolled before the dwell is up, not when it is wanted. A video
+     told to play at the same moment it is told to appear spends its first
+     frames decoding, and what the card shows for those frames is black. So
+     focus arriving on the button starts it muted at opacity 0 and pauses it
+     on a decoded frame a third of a second later; by the time beat 3 asks
+     for it there is a picture to dissolve into. */
+  function preroll() {
+    if (rolled || !video || !video.src) return;
+    rolled = true;
+    try { video.currentTime = 0; } catch (e) {}
+    const p = video.play();
+    if (p && p.catch) p.catch(() => { rolled = false; });
+    clearTimeout(rollT);
+    rollT = setTimeout(() => { rollT = 0; if (state !== 'playing' && video) video.pause(); }, 340);
   }
 
   /* Armed by focus landing on Add to My Stuff, and only by that. Anything
@@ -132,25 +159,16 @@
   function arm() {
     if (!video || !video.src) return;
     clearTimers();
+    measureDrop();
+    preroll();
     if (state === 'playing') return;
-    /* Coming back mid-exit: the collapse is still up, so rejoin at phase 2
-       rather than making the user sit through the dwell again. */
-    if (state === 'collapsed') { toPlaying(); return; }
-    dwellT = setTimeout(() => { dwellT = 0; toCollapsed(); }, DWELL);
+    dwellT = setTimeout(() => { dwellT = 0; play(); }, DWELL);
   }
 
-  function toCollapsed() {
-    state = 'collapsed';
-    /* Back to the top of the trailer on a fresh arrival — rejoining mid-exit
-       goes straight to toPlaying and picks up where it was. */
-    try { video.currentTime = 0; } catch (e) {}
-    card.classList.add('collapsed');
-    collapse(true);
-    stepT = setTimeout(() => { stepT = 0; toPlaying(); }, still.matches ? 0 : COLLAPSE);
-  }
-
-  function toPlaying() {
+  function play() {
+    if (state === 'playing') return;
     state = 'playing';
+    clearTimeout(rollT); rollT = 0;
     card.classList.add('playing');
     const p = video.play();
     if (p && p.catch) p.catch(err => {
@@ -161,24 +179,17 @@
   }
 
   /* The clip keeps running while it fades back out — pausing it on the first
-     frame of the crossfade freezes the picture mid-dissolve, which reads as a
+     frame of the dissolve freezes the picture mid-crossfade, which reads as a
      stall rather than a hand-back. */
   function stopPlaying() {
     clearTimers();
     if (state === 'off') return;
-    if (state === 'playing') {
-      state = 'collapsed';
-      card.classList.remove('playing');
-      stepT = setTimeout(() => { stepT = 0; if (video) video.pause(); unwind(); }, FADE);
-    } else {
-      unwind();
-    }
-  }
-
-  function unwind() {
     state = 'off';
-    card.classList.remove('collapsed');
-    collapse(false);
+    card.classList.remove('playing');
+    outT = setTimeout(() => {
+      outT = 0;
+      if (state === 'off' && video) { video.pause(); rolled = false; }
+    }, still.matches ? 0 : MOTION);
   }
 
   /* ---------------- Parallax ----------------
@@ -203,6 +214,30 @@
      ?parallax=still picks it on load, P flips it live. The class lives on
      .ll, which outlives a show swap, so flipping mid-session holds. */
   let variant = 'full', moves = 0;
+
+  /* ---------------- Review switches ----------------
+     Two things that change how the card is rendered for review and nothing
+     about what it is. `platform` is which TV the card is pretending to be
+     drawn on — Roku has no backdrop-filter, so a Glass button there has to
+     carry its own contrast — and `review` is which overlay is up. */
+  let plat = 'stv', overlay = 'off';
+
+  function platform(p) {
+    plat = p === 'roku' ? 'roku' : 'stv';
+    const st = document.querySelector('.stage');
+    if (st) st.classList.toggle('roku', plat === 'roku');
+    const tag = card && card.querySelector('.ll-cplat');
+    if (tag) tag.textContent = plat === 'roku' ? 'Roku' : 'STV';
+    return plat;
+  }
+
+  function review(o) {
+    overlay = ['off', 'guides', 'compare'].includes(o) ? o : 'off';
+    if (!card) return overlay;
+    card.classList.toggle('guides', overlay === 'guides');
+    card.classList.toggle('compare', overlay === 'compare');
+    return overlay;
+  }
 
   function applyVariant() {
     if (!card) return;
@@ -283,7 +318,7 @@
     }
 
     /* Paused while the trailer is up: the clip is the motion then. */
-    if (plate && !card.classList.contains('collapsed')) {
+    if (plate && !card.classList.contains('playing')) {
       const k = Math.PI * 2;
       plate.style.setProperty('--ix', (Math.sin(now / IDLE.tx * k) * IDLE.x).toFixed(3) + 'px');
       plate.style.setProperty('--iy', (Math.sin(now / IDLE.ty * k) * IDLE.y).toFixed(3) + 'px');
@@ -307,6 +342,7 @@
        is not focusable — ▲ from the card still goes to the nav. */
     mount(container, s) {
       host = container;
+      window.addEventListener('resize', () => measureDrop());
       const above = ((window.SHELVES && SHELVES[1] && SHELVES[1].items) || [])
         .slice(0, 7).map(([, bg]) => `<i style="${TV.cardBg(bg)}"></i>`).join('');
       host.insertAdjacentHTML('afterbegin',
@@ -343,7 +379,7 @@
       });
 
       /* Nothing plays to an empty room. This only ever pauses the picture —
-         it never cancels the dwell or unwinds the collapse, because a card
+         it never cancels the dwell or reverses the sequence, because a card
          that is still focused when you come back should still be playing. */
       document.addEventListener('visibilitychange', () => {
         if (!video) return;
@@ -362,23 +398,30 @@
       show = s;
       clearTimers();
       state = 'off';
-      card.classList.remove('collapsed', 'playing');
+      card.classList.remove('playing');
       const v = vars(s);
       apply(stack, v);
       apply(card, v);
       card.innerHTML = body(s);
 
-      meta = card.querySelector('.ll-meta');
-      meta.addEventListener('transitionend', onMetaEnd);
-
       /* Muted and playsinline are set on the element as well as in the markup,
          because both are what let a clip start without a gesture and neither
          should depend on the attribute surviving a re-render. */
       plate = card.querySelector('.ll-plate');
+      block = card.querySelector('.ll-block');
+      logobox = card.querySelector('.ll-logobox');
       video = card.querySelector('.ll-video');
       video.muted = true;
       video.playsInline = true;
+      rolled = false; clearTimeout(rollT); rollT = 0;
       if (s.img.clip) video.src = TV.root + s.img.clip;
+
+      /* The drop depends on the wordmark's box, so it is measured per show —
+         once now, and again once the logo has actually arrived. */
+      measureDrop();
+      const logo = card.querySelector('.ll-logo');
+      if (logo && !logo.complete) logo.addEventListener('load', measureDrop, { once: true });
+      platform(plat); review(overlay);
     },
 
     /* True while the remote is anywhere on the card; off means dead square.
@@ -429,6 +472,12 @@
     /* full | still — see applyVariant. */
     get variant() { return variant; },
     setVariant(v) { variant = v === 'still' ? 'still' : 'full'; applyVariant(); return variant; },
+
+    /* Review chrome. stv | roku, and off | guides | compare. */
+    get platform() { return plat; },
+    setPlatform(p) { return platform(p); },
+    get review() { return overlay; },
+    setReview(o) { return review(o); },
 
     /* Autoplay is tied to one target: the primary button. Holding there is
        what "the unit is selected" means, and three seconds of it is the cue.

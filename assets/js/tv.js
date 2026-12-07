@@ -367,6 +367,9 @@
         ${$('#notes') ? '<button data-flag="notes" aria-pressed="false" title="Design notes and routing spec">Notes <kbd>N</kbd></button>' : ''}
       </div>
     </div>`);
+    /* More than a couple of pickers will not fit on one row at laptop
+       widths. Two rows, and the viewport gives up the height to match. */
+    if (pickers().length > 2) { bar.classList.add('wrap'); document.documentElement.classList.add('bar2'); }
     document.body.appendChild(bar);
     bar.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
