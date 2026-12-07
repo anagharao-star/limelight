@@ -36,8 +36,11 @@
     <li><b>The tagline is SemiBold</b> rather than Light, at the same 44, colour and position. At ten feet a 44 px Light line goes to grey against a photograph; the weight is what makes it read as editorial rather than a caption. Every tagline now ends on an ellipsis, so the sentence is left open.</li>
     <li><b>The title block is one group, separated from the buttons.</b> Logo, then the meta directly under it, then the callout under that — 20 and 14 apart — and <b>40</b> from the bottom of that group to the CTA row, up from 24. The callout is <i>New season coming soon</i>, in the show's accent.</li>
     <li><b>The primary is solid white and stays solid white</b>, so the card says what it wants you to do before the remote is near it. That costs the old focus language — the white fill used to <i>be</i> focus — so focus is now a ring: 3 px of white held 5 px off the button, with a dark ring behind it so it reads on a white fill and on a photograph alike. The secondary is Glass: one translucent fill, one blur, no stroke and no specular highlight.</li>
-    <li><b>The art is reframed per show</b> so the cast sits larger and to the right with faces clear of the copy. Two numbers do it — a zoom past the cover fit and a focal point — and they live in the show's data, not in the layout: Murder 132 %, Doc 128 %, Accused 124 %, Best Medicine 112 %, Baywatch 100 %.</li>
-    <li><b>A 2 px stroke inside the card</b> in the show's accent, full at the bottom-right corner and gone before the top-left. It is drawn as a gradient in the padding box with the content box masked out, which is the only way to put a gradient in a border and keep the 35 px radius exactly, and it sits above everything including the text.</li>
+    <li><b>The art is reframed per show</b> so the cast sits larger and to the right with faces clear of the copy. Two numbers do it — a zoom past the cover fit and a focal point — and they live in the show's data, not in the layout: Murder 132 %, Doc 128 %, Accused 124 %, Best Medicine 112 %. <b>Baywatch is left exactly as it was</b>: see the questions below.</li>
+    <li><b>A 2 px stroke inside the card</b> in the show's accent, on the card's own 35 px radius, and the lit part of it travels. It is drawn as a gradient in the padding box with the content box masked out, which is the only way to put a gradient in a border and keep the radius exactly, and it sits above everything including the text.</li>
+    <li>The travelling version is a conic gradient whose <code>from</code> angle is a <b>registered</b> custom property, so the browser interpolates it as an angle rather than stepping it as an unknown token — that registration is the whole trick, and without it the stroke would jump rather than turn. One lap every <b>8 s</b>, linear, 0° to 360°, so the loop closes on itself and there is no seam at the start point.</li>
+    <li>The lit arc is 122° of the sweep, <b>34 %</b>, running transparent at the tail up to full accent at the head and cut just past it. Because the pattern turns clockwise the leading end is the one further round, so the head starts on the <b>bottom-right corner</b> — 116.4° on this card, which is where atan2(810.5, 402) puts it. The rest of the edge is transparent.</li>
+    <li>It fades out with the corner shade in beat 3 and comes back with it on the way out, on the same 500–1100 and 0–600 windows. <b>Stroke</b> in the review bar switches between <i>Animated</i> and <i>Static</i> — the same stroke standing still at the bottom-right — and reduced motion always gets Static, because a thing going round and round for as long as the card is up is exactly what that preference is about.</li>
   </ul>
 
   <h3>Into the trailer</h3>
@@ -45,7 +48,7 @@
   <ul>
     <li><b>0–400</b> the buttons dissolve, drifting 10 px down as they go.</li>
     <li><b>200–700</b> the tagline and the meta glide 20 px down and fade, the key art dims, and the logo starts moving.</li>
-    <li><b>500–1100</b> the logo settles lower-left while the art dissolves into the trailer's first frame, and the corner shade goes with it.</li>
+    <li><b>500–1100</b> the logo settles lower-left while the art dissolves into the trailer's first frame, and the corner shade and the edge stroke go with it.</li>
     <li>The logo's travel is measured, not guessed: the distance from the bottom of the logo box to the bottom of the block is exactly the meta, the gap and the button row, so dropping the logo by it lands it where the buttons were standing. Measured per show, because a different wordmark is a different box.</li>
     <li>The clip is rolled before the dwell is up — started muted at opacity 0 the moment focus arrives and paused on a decoded frame — so there is no black frame when the dissolve asks for it.</li>
     <li>The video plays inside the card. The nav and My Watchlist do not move. Leaving reverses the same three beats mirrored across 1100 ms, checked property by property.</li>
@@ -57,6 +60,7 @@
     <li><b>Platform</b> — <i>STV</i> or <i>Roku</i>. Roku has no <code>backdrop-filter</code>, so a Glass button there cannot sample what is behind it and the fill has to carry its own contrast. This changes how the card renders, not what the design is.</li>
     <li><b>Review · Crop guide</b> — the copy-and-CTA zone, the face zone and the boundary between them, with the text column's own 84 px inset marked. Something to measure a reframe against, on any show.</li>
     <li><b>Review · Glass compare</b> — Remind Me in both treatments, side by side, rendered for whichever platform is selected. The labels sit on dark plates; the buttons deliberately have none, because the point of putting the panel on the card is that the blur has the real art to sample. Nothing swaps itself from this.</li>
+    <li><b>Stroke</b> — <i>Animated</i> or <i>Static</i>, for comparing the two. Animated is the default.</li>
   </ul>
 
   <h3>Card anatomy</h3>
@@ -69,7 +73,7 @@
     <li><b>Show tint</b> — two radial gradients in the show colour, bottom-left strong, bottom-right lighter.</li>
     <li><b>Tagline shade</b> — a near-black wash off the top-left corner, just enough to hold the line.</li>
     <li><b>Logo scrim</b> — a 29° rake that keeps the lockup and buttons readable over anything.</li>
-    <li><b>Text</b>, then the <b>accent stroke</b>.</li>
+    <li><b>Text</b>, then the <b>travelling accent stroke</b>.</li>
   </ol>
 
   <h3>Spec</h3>
@@ -78,7 +82,7 @@
     <li>Tagline x244 y233, 44 px SemiBold, 1.18 line height, two lines maximum, ending on an ellipsis.</li>
     <li>Title block 588 wide, anchored off the button row so the buttons never move; logo box 520 × 180 bottom-aligned, 20 to the meta, 14 to the callout, 40 from the group to the CTA row.</li>
     <li>Meta 18 px; callout 20 px / 24.5 bold uppercase in the show accent.</li>
-    <li>Card stroke 2 px inside, radius 35, show accent, full at the bottom-right.</li>
+    <li>Card stroke 2 px inside, radius 35, show accent. Lit arc 34 % of the sweep, head on the bottom-right, one clockwise lap every 8 s.</li>
     <li>Buttons 60 px tall, 32 px side padding, radius 12, 32 px icons, 13 px apart.</li>
   </ul>
 
@@ -87,7 +91,7 @@
     <li>Both CTAs are deferred actions. Where does <b>Watch now</b> live for a title that is already streaming?</li>
     <li>The sweep assumes a touch-surface remote. On a D-pad-only remote the settle on select is all that survives — is that enough, or does the card need something else there?</li>
     <li>The quip is new editorial. Who writes it, and what happens to the card when a title does not have one?</li>
-    <li><b>Baywatch has no face to frame.</b> The supplied art is a tight crop with the head above the top of the file, so there is no zoom or focal point that brings a face into the card — it is the one show the reframe cannot be applied to, and it needs new art rather than a new crop.</li>
+    <li><b>Baywatch needs new art.</b> The supplied file is a tight crop with the head above the top of it, so there is no zoom or focal point that brings a face into the card. It is deliberately left unreframed — the one exception to the fourth rule — and everything else on it, the travelling stroke included, is the same as the other four.</li>
     <li><b>The callout is one line for every show.</b> <i>New season coming soon</i> is right for Murder and Baywatch and wrong for Doc, Accused and Best Medicine, which are already streaming. It is a per-show field in the data, so going back to each title's own availability line is a copy decision rather than a build one.</li>
     <li>Focus is now a ring rather than a fill, because the primary is white at rest. Worth a look on a real panel: the ring is the only thing saying where the remote is.</li>
   </ul>
@@ -152,6 +156,14 @@
   const REVIEWS = [['off', 'off'], ['Crop guide', 'guides'], ['Glass compare', 'compare']];
   let rIdx = 0;
 
+  /* The card edge. Animated is the default: the lit part of the stroke
+     laps the card once every eight seconds. Static is the same stroke
+     standing still at the bottom-right, which is also what reduced
+     motion gets. */
+  const STROKES = ['Animated', 'Static'];
+  let sIdx = Math.max(0, STROKES.findIndex(n => n.toLowerCase() === (qs.get('stroke') || 'animated').toLowerCase()));
+  LimelightCard.setStroke(STROKES[sIdx].toLowerCase());
+
   /* Every focus position on the card has a resting offset for the parallax,
      and the layers glide to it and stop. Nothing pushes out and springs back,
      so there is no end to bounce at — moving between the CTAs is one travel
@@ -181,6 +193,11 @@
         label: 'Platform', title: 'How the card renders on each TV. Roku has no backdrop-filter, so the Glass button falls back to a fill that carries its own contrast.',
         options: PLATFORMS, value: pIdx,
         onPick(n) { pIdx = n; LimelightCard.setPlatform(PLATFORMS[n].toLowerCase()); }
+      },
+      {
+        label: 'Stroke', title: 'Animated · the lit part of the edge laps the card once every eight seconds, clockwise from the bottom-right. Static · the same stroke standing still. Reduced motion always gets Static.',
+        options: STROKES, value: sIdx,
+        onPick(n) { sIdx = n; LimelightCard.setStroke(STROKES[n].toLowerCase()); }
       },
       {
         label: 'Review', title: 'Crop guide · the copy zone, the face zone and the boundary between them. Glass compare · Remind Me in both treatments, rendered for the selected platform.',

@@ -231,24 +231,90 @@
 .ll-btn.focused::after { opacity: 1; }
 
 /* ================= 14 — THE CARD EDGE =================
-   A 2 px stroke inside the card in the show's accent, full at the
-   bottom-right corner and gone before it gets anywhere near the top-left.
-   Drawn as a gradient in the padding box with the content box masked out,
-   which is the only way to put a gradient in a border and keep the 35 px
-   radius exactly. It sits above everything, including the text, because a
-   2 px line at the very edge of the card is the one thing nothing should
-   be allowed to cover. */
+   A 2 px stroke inside the card in the show's accent, on the card's own
+   35 px radius, and the lit part of it travels.
+
+   Drawn as a gradient in the padding box with the content box masked
+   out, which is the only way to put a gradient in a border and keep the
+   radius exactly. It sits above everything, including the text, because
+   a 2 px line at the very edge of the card is the one thing nothing
+   should be allowed to cover.
+
+   The travelling version is a conic gradient whose `from` angle is a
+   registered custom property, so the browser interpolates it as an angle
+   rather than stepping it as an unknown token — that registration is the
+   whole trick, and without it the stroke would jump rather than turn.
+   One lap every 8 s, linear, and 476 − 116 = 360, so the loop closes on
+   itself and there is no seam at the start point.
+
+   A conic gradient measures clockwise from twelve o'clock, and on a
+   1621 × 804 card the bottom-right corner sits at atan2(810.5, 402) =
+   116.4°. The lit arc runs from 0° to 122° of the gradient's own space,
+   and because the pattern rotates clockwise the end with the larger
+   offset is the leading one — so the head sits 116° ahead of `--edge-a`,
+   the stops run transparent at the tail up to full accent at the head,
+   and the sweep starts at 0° to put that head on the bottom-right
+   corner. 122° is 34 % of the sweep. (34 % of
+   the angle is not exactly 34 % of the perimeter on a rectangle this
+   wide — the corners fall at 63.6° and 116.4° rather than at 45° — but
+   it is within a couple of points of it, and the same tolerance makes
+   the head sweep the short sides faster than the long ones, which is
+   what a conic gradient does and what reads as a sweep.) */
+@property --edge-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes ll-edge-lap {
+  from { --edge-a: 0deg; }
+  to   { --edge-a: 360deg; }
+}
+
 .ll-edge { position: absolute; inset: 0; border-radius: 35px; padding: 2px; pointer-events: none;
+  background: conic-gradient(from var(--edge-a) at 50% 50%,
+    color-mix(in srgb, var(--accent, #3CFF8A) 0%, transparent) 0deg,
+    color-mix(in srgb, var(--accent, #3CFF8A) 5%, transparent) 24deg,
+    color-mix(in srgb, var(--accent, #3CFF8A) 15%, transparent) 52deg,
+    color-mix(in srgb, var(--accent, #3CFF8A) 36%, transparent) 80deg,
+    color-mix(in srgb, var(--accent, #3CFF8A) 66%, transparent) 101deg,
+    var(--accent, #3CFF8A) 114deg,
+    var(--accent, #3CFF8A) 118deg,
+    color-mix(in srgb, var(--accent, #3CFF8A) 0%, transparent) 122deg,
+    color-mix(in srgb, var(--accent, #3CFF8A) 0%, transparent) 360deg);
+  animation: ll-edge-lap 8s linear infinite;
+  -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
+          mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
+  -webkit-mask-clip: content-box, border-box; mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  /* Goes with the corner shade in beat 3, and comes back with it. */
+  transition: opacity 600ms var(--ease) 0ms; }
+
+.ll.playing .ll-edge { opacity: 0; transition-delay: 500ms; }
+
+/* Static: the stroke the travelling one laps — full at the bottom-right
+   corner, gone before the top-left. The review bar switches to it, and
+   so does reduced motion, where a thing going round and round the screen
+   for as long as the card is up is exactly what is being asked about. */
+.ll.edge-static .ll-edge {
+  animation: none;
   background: radial-gradient(1500px 900px at 100% 100%,
     var(--accent, #3CFF8A) 0%, var(--accent, #3CFF8A) 10%,
     color-mix(in srgb, var(--accent, #3CFF8A) 55%, transparent) 34%,
     color-mix(in srgb, var(--accent, #3CFF8A) 22%, transparent) 54%,
     color-mix(in srgb, var(--accent, #3CFF8A) 6%, transparent) 72%,
-    transparent 88%);
-  -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
-          mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
-  -webkit-mask-clip: content-box, border-box; mask-clip: content-box, border-box;
-  -webkit-mask-composite: xor; mask-composite: exclude; }
+    transparent 88%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ll-edge {
+    animation: none;
+    background: radial-gradient(1500px 900px at 100% 100%,
+      var(--accent, #3CFF8A) 0%, var(--accent, #3CFF8A) 10%,
+      color-mix(in srgb, var(--accent, #3CFF8A) 55%, transparent) 34%,
+      color-mix(in srgb, var(--accent, #3CFF8A) 22%, transparent) 54%,
+      color-mix(in srgb, var(--accent, #3CFF8A) 6%, transparent) 72%,
+      transparent 88%); }
+}
 
 /* ================= Parallax =================
    The Apple TV trick: while the remote is on the card it tilts a little, and

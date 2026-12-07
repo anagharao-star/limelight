@@ -220,7 +220,7 @@
      about what it is. `platform` is which TV the card is pretending to be
      drawn on — Roku has no backdrop-filter, so a Glass button there has to
      carry its own contrast — and `review` is which overlay is up. */
-  let plat = 'stv', overlay = 'off';
+  let plat = 'stv', overlay = 'off', stroke = 'animated';
 
   function platform(p) {
     plat = p === 'roku' ? 'roku' : 'stv';
@@ -229,6 +229,12 @@
     const tag = card && card.querySelector('.ll-cplat');
     if (tag) tag.textContent = plat === 'roku' ? 'Roku' : 'STV';
     return plat;
+  }
+
+  function edge(m) {
+    stroke = m === 'static' ? 'static' : 'animated';
+    if (card) card.classList.toggle('edge-static', stroke === 'static');
+    return stroke;
   }
 
   function review(o) {
@@ -421,7 +427,7 @@
       measureDrop();
       const logo = card.querySelector('.ll-logo');
       if (logo && !logo.complete) logo.addEventListener('load', measureDrop, { once: true });
-      platform(plat); review(overlay);
+      platform(plat); review(overlay); edge(stroke);
     },
 
     /* True while the remote is anywhere on the card; off means dead square.
@@ -478,6 +484,8 @@
     setPlatform(p) { return platform(p); },
     get review() { return overlay; },
     setReview(o) { return review(o); },
+    get stroke() { return stroke; },
+    setStroke(m) { return edge(m); },
 
     /* Autoplay is tied to one target: the primary button. Holding there is
        what "the unit is selected" means, and three seconds of it is the cue.

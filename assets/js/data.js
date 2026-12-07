@@ -252,7 +252,9 @@ window.SHOWS = {
       tagline: 'Coming to FOX One in 2027',
       accent: '#FFD166',
       tint: '140, 24, 18', shade: '30, 5, 4',
-      focal: '46% 0%',  keysize: '100%'
+      /* Not reframed: this is the one show the crop cannot help. Left as
+         it was, and flagged as needing new art rather than a new crop. */
+      focal: '50% 40%'
     },
     /* PLACEHOLDER. New Baywatch art is coming and this is the only place
        it lands: swap the two paths on the line below — the plate and the
