@@ -141,7 +141,11 @@ html, body { height: 100%; background: #050505; color: var(--fg); font-family: v
 .review-bar .name { font-weight: 600; color: #fff; min-width: 150px; text-align: center; }
 /* A picker's value is as wide as its value. Only the prototype's own name
    needs a reserved width, so the row does not jump as you step through. */
-.review-bar .pick-name { min-width: 0; padding: 0 6px; white-space: nowrap; }
+.review-bar .pick-name { min-width: 104px; padding: 0 6px; white-space: nowrap; }
+/* The first picker is the one with the long values — the show titles — so
+   it keeps the full reserve. The rest only need enough not to reflow the
+   row as you step through them. */
+.review-bar [data-pick-name="0"] { min-width: 150px; }
 
 /* A prototype with more than a couple of pickers does not fit on one row at
    laptop widths, so its bar takes two and the viewport gives up the height.
