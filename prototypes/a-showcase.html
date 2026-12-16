@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Limelight A · Showcase · FOX One prototype</title>
 <link rel="stylesheet" href="../assets/css/tv.css?v=121820b">
-<link rel="stylesheet" href="../assets/css/card.css?v=121820b">
+<link rel="stylesheet" href="../assets/css/card.css?v=121620c">
 </head>
 <body>
 <div class="viewport">
@@ -37,7 +37,7 @@
     <li><b>The title block is one group, separated from the buttons.</b> Logo, then the meta directly under it, then the callout under that — 20 and 14 apart — and <b>40</b> from the bottom of that group to the CTA row, up from 24. The callout is <i>New season coming soon</i>, in the show's accent.</li>
     <li><b>The primary is solid white and stays solid white</b>, so the card says what it wants you to do before the remote is near it. That costs the old focus language — the white fill used to <i>be</i> focus — so focus is now a ring: 3 px of white held 5 px off the button, with a dark ring behind it so it reads on a white fill and on a photograph alike. The secondary is Glass: one translucent fill, one blur, no stroke and no specular highlight.</li>
     <li><b>The art is reframed per show</b> so the cast sits larger and to the right. Two numbers do it — a zoom past the cover fit and a focal point — and they live in the show's data, not in the layout. The rule they are tuned to: the art may be as large as it likes, as long as <b>no face is cut by a card edge and no face sits under the copy</b>. Murder 118 %, Doc 104 %, Best Medicine 112 %. <b>Accused and Baywatch keep their original framing</b> — Accused because the four-up composition is already right at a cover fit, Baywatch because no crop can help it.</li>
-    <li><b>A 2 px stroke inside the card</b> in the show's accent, on the card's own 35 px radius, and the lit part of it travels. It is drawn as a gradient in the padding box with the content box masked out, which is the only way to put a gradient in a border and keep the radius exactly, and it sits above everything including the text.</li>
+    <li><b>A 2 px white stroke inside the card</b>, on the card's own 35 px radius, and the lit part of it travels. It is drawn as a gradient in the padding box with the content box masked out, which is the only way to put a gradient in a border and keep the radius exactly, and it sits above everything including the text.</li>
     <li>The travelling version is a conic gradient whose <code>from</code> angle is a <b>registered</b> custom property, so the browser interpolates it as an angle rather than stepping it as an unknown token — that registration is the whole trick, and without it the stroke would jump rather than turn. One lap every <b>8 s</b>, linear, 0° to 360°, so the loop closes on itself and there is no seam at the start point.</li>
     <li>The lit arc is 122° of the sweep, <b>34 %</b>, running transparent at the tail up to full accent at the head and cut just past it. Because the pattern turns clockwise the leading end is the one further round, so the head starts on the <b>bottom-right corner</b> — 116.4° on this card, which is where atan2(810.5, 402) puts it. The rest of the edge is transparent.</li>
     <li>It fades out with the corner shade in beat 3 and comes back with it on the way out, on the same 500–1100 and 0–600 windows. <b>Stroke</b> in the review bar switches between <i>Animated</i> and <i>Static</i> — the same stroke standing still at the bottom-right — and reduced motion always gets Static, because a thing going round and round for as long as the card is up is exactly what that preference is about.</li>
@@ -66,7 +66,7 @@
   </ul>
 
   <h3>Card anatomy</h3>
-  <p>Bottom to top. The only hard edge on it is the 2 px accent stroke.</p>
+  <p>Bottom to top. The only hard edge on it is the 2 px white stroke.</p>
   <ol>
     <li><b>Glow</b> — a blurred copy of the art behind the card, so its colour bleeds past the corners.</li>
     <li><b>The trailer</b>, mounted and at full opacity from the moment focus arrives — underneath the picture, where it cannot be seen until the picture goes.</li>
@@ -76,7 +76,7 @@
     <li><b>Show tint</b> — two radial gradients in the show colour, bottom-left strong, bottom-right lighter.</li>
     <li><b>Tagline shade</b> — a near-black wash off the top-left corner, just enough to hold the line.</li>
     <li><b>Logo scrim</b> — a 29° rake that keeps the lockup and buttons readable over anything.</li>
-    <li><b>Text</b>, then the <b>travelling accent stroke</b>.</li>
+    <li><b>Text</b>, then the <b>travelling white stroke</b>.</li>
   </ol>
 
   <h3>Spec</h3>
@@ -85,7 +85,7 @@
     <li>Tagline x244 y233, 44 px SemiBold, 1.18 line height, two lines maximum, ending on an ellipsis.</li>
     <li>Title block 588 wide, anchored off the button row so the buttons never move; logo box 520 × 180 bottom-aligned, 20 to the meta, 14 to the callout, 40 from the group to the CTA row.</li>
     <li>Meta 18 px; callout 20 px / 24.5 bold uppercase in the show accent.</li>
-    <li>Card stroke 2 px inside, radius 35, show accent. Lit arc 34 % of the sweep, head on the bottom-right, one clockwise lap every 8 s.</li>
+    <li>Card stroke 2 px inside, radius 35, white. Lit arc 34 % of the sweep, head on the bottom-right, one clockwise lap every 8 s.</li>
     <li>Buttons 60 px tall, 32 px side padding, radius 12, 32 px icons, 13 px apart.</li>
   </ul>
 
