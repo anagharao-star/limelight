@@ -106,7 +106,8 @@
    so the two can only ever be in register. No shadow, glow, blur or
    outline — it is a photograph, not an effect. */
 .fb-over { position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; object-position: var(--focal, 50% 50%); }
+  object-fit: cover; object-position: var(--focal, 50% 50%);
+  transform: var(--over-t, none); transform-origin: 50% 92%; }
 
 /* z2 / z4 — the fades. Two sets: one for rest, one for while the clip is
    running, crossfading between them. Separate elements rather than one

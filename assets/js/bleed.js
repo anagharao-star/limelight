@@ -41,6 +41,7 @@
        overlay must not get one: a feathered lift under a clean cut is the
        halo the guardrails rule out. No img.halo, no lift. */
     '--halo': s.img.halo ? url(s.img.halo) : 'none',
+    '--over-t': s.img.bleedOverTransform || 'none',
     '--seed': s.bg,
     '--accent': s.card.accent
   });

@@ -122,7 +122,8 @@
 .cu-win, .cu-cutwin { position: absolute; inset: 0; }
 
 .cu-win {
-  clip-path: inset(var(--c-t) var(--c-r) var(--c-b) var(--c-l) round var(--card-r) var(--card-r) var(--card-r) var(--card-r)); }
+  clip-path: inset(var(--c-t) var(--c-r) var(--c-b) var(--c-l) round var(--card-r) var(--card-r) var(--card-r) var(--card-r));
+  background-color: var(--seed, #121212); }
 
 /* The top side is open, so whatever the card was clipping off the top of
    the picture carries on above it. Everything else is the card exactly. */
@@ -142,7 +143,7 @@
   transform: translate(var(--tx), var(--ty)) scale(var(--s)); }
 
 .cu-art, .cu-cut, .cu-video { position: absolute; left: 0; top: 0;
-  width: 1920px; height: 1080px; display: block; }
+  width: 1920px; height: 1080px; display: block; object-fit: cover; object-position: center center; }
 
 /* Rich, saturated and lit. The cutout carries the identical filter, to
    the letter: it is the same photograph, and a cutout a few per cent
@@ -151,7 +152,7 @@
    figures are lit by the glow behind them, not by a filter on them. */
 .cu-art, .cu-cut, .cu-video { filter: saturate(1.18) contrast(1.06) brightness(1.04); }
 
-.cu-video { opacity: 0; object-fit: cover; will-change: opacity;
+.cu-video { opacity: 0; will-change: opacity;
   transition: opacity var(--exit) var(--e) 0ms; }
 
 /* ================= THE CORNER =================

@@ -137,20 +137,19 @@
 
   function clearTimers() { clearTimeout(dwellT); clearTimeout(outT); dwellT = outT = 0; }
 
-  /* Where the wordmark parks while the clip runs: local y 591 with the box
-     capped at 110 tall, so its baseline sits at 701 in card space. The drop
-     is measured rather than hard-coded because a different wordmark is a
-     different box, and the scale rides on transform-origin left bottom so
-     the corner the drop aims at is the corner that stays put. */
-  const PLAY_LOGO_BOTTOM = 701, PLAY_LOGO_H = 110, REST_LOGO_H = 180;
+  const LOGO_GAP_ABOVE_CTA = 24;
 
   function measureDrop() {
-    if (!card || !logobox) return;
+    if (!card || !logobox || !block) return;
     const s = TV.scale || 1;
     const cb = card.getBoundingClientRect();
-    const bottom = (logobox.getBoundingClientRect().bottom - cb.top) / s;
-    card.style.setProperty('--logo-drop', (PLAY_LOGO_BOTTOM - bottom).toFixed(1) + 'px');
-    card.style.setProperty('--logo-scale', (PLAY_LOGO_H / REST_LOGO_H).toFixed(4));
+    const ctas = block.querySelector('.ll-ctas');
+    if (!ctas) return;
+    const logoBottom = (logobox.getBoundingClientRect().bottom - cb.top) / s;
+    const ctaTop = (ctas.getBoundingClientRect().top - cb.top) / s;
+    const targetBottom = ctaTop - LOGO_GAP_ABOVE_CTA;
+    card.style.setProperty('--logo-drop', (targetBottom - logoBottom).toFixed(1) + 'px');
+    card.style.setProperty('--logo-scale', '1');
   }
 
   /* The clip is rolled before the dwell is up, not when it is wanted. A video

@@ -136,8 +136,13 @@
     const c = s.cut;
     const sc = Math.max(COVER, c.s || COVER);
     const ty = CARD.y - (c.out || 0) - sc * (c.ink || 0);
-    const anchor = c.anchorX != null ? c.anchorX : 0.5;
-    const tx = CARD.x + CARD.w * anchor - sc * (c.inkX != null ? c.inkX : W / 2);
+    /* Always center the plate horizontally so the scaled frame covers the
+       card window — shifting tx for composition leaves a gap that reads as
+       a dark bar inside the clip. */
+    let tx = CARD.x + (CARD.w - W * sc) / 2;
+    const cardL = CARD.x, cardR = CARD.x + CARD.w;
+    if (tx > cardL) tx = cardL;
+    if (tx + W * sc < cardR) tx = cardR - W * sc;
     /* If a show ever asks for more breakout than its scale can pay for,
        the art would lift off the card floor. Say so rather than shipping
        a hairline of page colour under the picture. */

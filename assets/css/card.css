@@ -207,7 +207,7 @@
    is. Nothing clips it: the box is big enough for the widest wordmark at
    full height, object-fit does the fitting, and there is no overflow rule
    on it or on anything above it. */
-.ll-logobox { width: 520px; height: 180px; }
+.ll-logobox { width: 400px; height: 110px; flex: none; }
 .ll-logo { display: block; width: 100%; height: 100%;
   object-fit: contain; object-position: left bottom; }
 
@@ -475,12 +475,14 @@
    translate puts it, whatever the wordmark's own proportions are. */
 .ll-logobox { transform-origin: left bottom; transition: transform 900ms var(--ease) 0ms; }
 
-.ll.playing .ll-quipin,
-.ll.playing .ll-meta    { opacity: 0; transform: translateY(20px); transition-delay: 200ms;
+.ll.playing .ll-quipin { opacity: 0; transform: translateY(20px); transition-delay: 200ms;
   pointer-events: none; }
+.ll.playing .ll-block { gap: 24px; }
+.ll.playing .ll-title { gap: 0; margin: 0; }
+.ll.playing .ll-meta { display: none; }
 .ll.playing .ll-artdim  { opacity: .32; transition-delay: 200ms; }
-.ll.playing .ll-logobox { transition-delay: 200ms;
-  transform: translateY(var(--logo-drop)) scale(var(--logo-scale)); }
+/* Logo sits above the CTA row with a fixed gap — no measured drop into the buttons. */
+.ll.playing .ll-logobox { transform: none; transition-delay: 200ms; margin: 0; }
 
 /* Beat 3, and all of it is one direction: the key art and the blurred copy
    of it go, uncovering a clip that was already there at full opacity. The
