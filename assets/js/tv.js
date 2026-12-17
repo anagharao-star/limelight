@@ -132,16 +132,11 @@
       <div class="tab icon profile" role="button" aria-label="Profile" data-f="nav-profile" data-group="nav" data-label="Profile" data-sub="Opens profile menu">${ICONS.user}</div>
     </header>`));
 
-    const shelfHtml = (s, sid, gid, fpre) => `
-      <section class="shelf" data-section="${sid}">
+    page.insertAdjacentHTML('beforeend', (window.SHELVES || []).map((s, i) => `
+      <section class="shelf" data-section="shelf-${i}">
         <h2>${s.title}</h2>
-        <div class="rail">${s.items.map(([t, bg], j) => `<div class="card" data-f="${fpre}${j}" data-group="${gid}" data-label="${t}" data-sub="Opens details" style="${TV.cardBg(bg)}"><span class="cap">${t}</span></div>`).join('')}</div>
-      </section>`;
-    if (window.SHELVES_TOP) {
-      page.insertAdjacentHTML('afterbegin', shelfHtml(SHELVES_TOP, 'shelf-top', 'shelf-top', 'stop-'));
-    }
-    page.insertAdjacentHTML('beforeend', (window.SHELVES || []).map((s, i) =>
-      shelfHtml(s, `shelf-${i}`, `shelf-${i}`, `s${i}-`)).join(''));
+        <div class="rail">${s.items.map(([t, bg], j) => `<div class="card" data-f="s${i}-${j}" data-group="shelf-${i}" data-label="${t}" data-sub="Opens details" style="${TV.cardBg(bg)}"><span class="cap">${t}</span></div>`).join('')}</div>
+      </section>`).join(''));
   };
 
   /* ---------------------------------------------------------------
@@ -161,10 +156,8 @@
     if (cfg.shell !== false && !$('.nav')) TV.shell({ selected: cfg.selectedTab });
 
     // Default routes for the shell, then prototype routes on top.
-    const topEnter = cfg.topShelf || (window.SHELVES_TOP ? 'stop-0' : cfg.primary);
     const base = {
-      '@nav': { up: null, down: () => topEnter },
-      '@shelf-top': { up: 'nav-home', down: () => cfg.primary },
+      '@nav': { up: null, down: () => cfg.primary },
       '@shelf-0': { up: () => cfg.primary },
       '@player': {
         up: (el) => (el.dataset.f === 'player-explore' ? 'player-cc' : null),
@@ -183,12 +176,6 @@
     addEventListener('resize', fit);
     if (!EMBED) addEventListener('keydown', onKey);
     stage.addEventListener('click', e => { const f = e.target.closest('[data-f]'); if (f) { setFocus(f, 'click'); select(f); } });
-    const vp = $('.viewport');
-    if (vp) vp.addEventListener('wheel', e => {
-      if (TV.playerOpen) return;
-      e.preventDefault();
-      input(e.deltaY > 0 ? 'down' : 'up');
-    }, { passive: false });
     applyFlags();
     setFocus(byId(cfg.start), 'init');
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); drawMap(); });
@@ -301,7 +288,7 @@
   function scrollInto(el) {
     const sec = el.closest('[data-section]');
     if (sec) {
-      const want = sec.offsetTop - (TV.cfg.rowTop != null ? TV.cfg.rowTop : 164);
+      const want = sec.dataset.section === 'hero' ? 0 : sec.offsetTop - (TV.cfg.rowTop != null ? TV.cfg.rowTop : 164);
       const ty = -Math.max(0, Math.min(want, page.scrollHeight - H));
       page.style.transform = `translateY(${ty}px)`;
       stage.classList.toggle('scrolled', ty < 0);

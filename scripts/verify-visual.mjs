@@ -53,13 +53,18 @@ async function calloutRgb(page) {
   });
 }
 
-async function scrollShelfShot(page, proto) {
-  await page.evaluate(() => TV.focusById('stop-0', 'script'));
-  await page.waitForTimeout(400);
-  await shot(page, `${proto}-scroll-top-shelf.png`, `${proto} top shelf`);
-  await page.evaluate(() => TV.focusById('cta-1', 'script'));
-  await page.waitForTimeout(500);
-  await shot(page, `${proto}-scroll-limelight.png`, `${proto} limelight in view`);
+async function layoutChecks(page, proto) {
+  return page.evaluate(() => ({
+    noTopShelf: !document.querySelector('[data-section="shelf-top"]'),
+    noStopFocus: !document.querySelector('[data-f="stop-0"]'),
+    heroAtTop: (() => {
+      const t = document.querySelector('.page')?.style.transform || '';
+      const m = t.match(/translateY\((-?\d+\.?\d*)px\)/);
+      return !m || Math.abs(parseFloat(m[1])) < 2;
+    })(),
+    ctaFocusable: !!document.querySelector('[data-f="cta-1"]'),
+    noCutoutRim: !document.querySelector('.cu-rim')
+  }));
 }
 
 async function cutoutBarGap(page) {
@@ -78,7 +83,7 @@ const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
 
 const pageA = await ctx.newPage();
 await pageA.goto(`${ROOT}/prototypes/a-showcase.html`, { waitUntil: 'networkidle', timeout: 60000 });
-await scrollShelfShot(pageA, 'A');
+console.log('A layout:', await layoutChecks(pageA, 'A'));
 await pickShow(pageA, 'murder');
 await pageA.evaluate(() => TV.focusById('cta-1', 'script'));
 await pageA.click('[data-f="cta-1"]');
@@ -106,7 +111,9 @@ await pageA.close();
 
 const pageB = await ctx.newPage();
 await pageB.goto(`${ROOT}/prototypes/b-full-bleed.html`, { waitUntil: 'networkidle' });
-await scrollShelfShot(pageB, 'B');
+console.log('B layout:', await layoutChecks(pageB, 'B'));
+await focusCta(pageB);
+await shot(pageB, 'B-cta-focused.png', 'B CTA focus');
 for (const key of ['baywatch', 'doc', 'bear', 'bestmed', 'sports', 'news']) {
   await pickShow(pageB, key);
   const rgbB = await calloutRgb(pageB);
@@ -119,7 +126,9 @@ await pageB.close();
 
 const pageC = await ctx.newPage();
 await pageC.goto(`${ROOT}/prototypes/c-cutout.html`, { waitUntil: 'networkidle' });
-await scrollShelfShot(pageC, 'C');
+console.log('C layout:', await layoutChecks(pageC, 'C'));
+await focusCta(pageC);
+await shot(pageC, 'C-cta-focused.png', 'C CTA focus');
 for (const key of CUT_ORDER) {
   await pickShow(pageC, key);
   const rgbC = await calloutRgb(pageC);

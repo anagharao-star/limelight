@@ -145,7 +145,8 @@ window.SHOWS = {
     meta: ['Drama', 'Season 1'], rating: 'TV-14',
     synopsis: 'The lifeguards of Los Angeles County are back on the sand, and the water is the least of their problems.',
     img: { hero: 'assets/content/baywatch/hero.jpg', tile: 'assets/content/baywatch/tile.jpg', logo: 'assets/content/baywatch/logo.png', clip: 'assets/content/baywatch/clip.mp4', poster: 'assets/content/baywatch/poster.jpg',
-          bleedFocal: '70% 30%', bleedSize: '112%',
+          bleedFocal: '74% 18%', bleedSize: '106%',
+          bleedOrigin: '56% 10%', bleedPanY: '0px',
           /* Full Bleed runs the same new key art and puts the lifeguard back
              on top of it as a character overlay, so the long top melt can
              never cross his face. Cut from this very file and registered to
@@ -162,17 +163,17 @@ window.SHOWS = {
       accent: '#00FF0D',
       ombre: ['#8A7200', '#FFF106', '#FFE566'],
       tint: '28, 82, 138', shade: '10, 28, 48',
-      focal: '64% 17%', keysize: '114%'
+      focal: '72% 16%', keysize: '114%'
     },
     /* The new key art, and the lifeguard lifted out of it: located by
        matching the supplied cutout against the art at 694 wide, (566, 80).
        He is the first figure this title has had with a head in frame. */
     cut: {
       cut: 'assets/content/baywatch/cut.png', ink: 80, inkX: 913, cutX: 566, cutY: 1079,
-      out: 90,
+      s: .93, out: 90, frameBias: .06,
       glow: '255, 228, 72',   /* sunny yellow card glow */
-      base: '8, 22, 40', base2: '12, 36, 58',
-      glowOp: .72
+      base: '4, 14, 28', base2: '8, 28, 48',
+      glowOp: .58
     }
   },
   murder: {
@@ -197,7 +198,7 @@ window.SHOWS = {
     },
     cut: {
       cut: 'assets/content/murder-small-town/cut.png', ink: 142, inkX: 1365, cutX: 1200, cutY: 624,
-      s: .87, out: 67,
+      s: .87, out: 67, frameBias: .12,
       glow: '47, 211, 163',
       base: '6, 18, 14',
       glowOp: 1
@@ -229,7 +230,7 @@ window.SHOWS = {
     },
     cut: {
       cut: 'assets/content/doc/cut.png', ink: 19, inkX: 1371, cutX: 850, cutY: 963,
-      out: 63,
+      out: 63, frameBias: .18,
       glow: '255, 106, 31',   /* #FF6A1F */
       base: '38, 21, 52',
       glowOp: 1
@@ -241,7 +242,7 @@ window.SHOWS = {
     meta: ['Adventure', 'Season 2'], rating: 'TV-PG',
     synopsis: 'One drop zone, one guest and forty-eight hours of weather that does not care who they are.',
     img: { hero: 'assets/content/bear/hero.jpg', tile: 'assets/content/bear/tile.jpg', logo: 'assets/content/bear/logo.png', clip: 'assets/content/bear/clip.mp4', poster: 'assets/content/bear/poster.jpg',
-          bleedFocal: '72% 50%', bleedSize: '108%',
+          bleedFocal: '72% 42%', bleedSize: '106%', bleedOrigin: '50% 18%',
           overlay: 'assets/content/bear/cut.png' },
     bg: '#5b7183', pos: '58% 42%',
     card: {
@@ -258,7 +259,7 @@ window.SHOWS = {
     /* Cutout located against the key art at 698 wide, (630, 186). */
     cut: {
       cut: 'assets/content/bear/cut.png', ink: 186, inkX: 979, cutX: 630, cutY: 1078,
-      s: .89, out: 69,
+      s: .89, out: 69, frameBias: .14,
       glow: '143, 203, 79',   /* #8FCB4F */
       base: '10, 18, 13', base2: '20, 34, 22',
       glowOp: 1
@@ -286,7 +287,7 @@ window.SHOWS = {
     },
     cut: {
       cut: 'assets/content/best-medicine/cut.png', ink: 78, inkX: 1063, cutX: 895, cutY: 806,
-      out: 76,
+      out: 76, frameBias: .22,
       glow: '46, 155, 255',
       base: '6, 14, 22',
       glowOp: 1
@@ -298,7 +299,7 @@ window.SHOWS = {
     meta: ['Racing', 'NTT IndyCar Series'], rating: 'TV-G',
     synopsis: 'Two hundred and fifty miles on the oldest oval in motorsport, live on FOX.',
     img: { hero: 'assets/content/sports/hero.jpg', tile: 'assets/content/sports/tile.jpg', logo: 'assets/content/sports/logo.png', clip: 'assets/content/sports/clip.mp4', poster: 'assets/content/sports/poster.jpg',
-          bleedFocal: '62% 42%', bleedSize: '106%',
+          bleedFocal: '62% 36%', bleedSize: '104%', bleedOrigin: '50% 16%',
           overlay: 'assets/content/sports/cut.png' },
     bg: '#6c5a46', pos: '50% 45%',
     card: {
@@ -317,7 +318,7 @@ window.SHOWS = {
        one all three clear and no head is ever cut by the card edge. */
     cut: {
       cut: 'assets/content/sports/cut.png', ink: 90, inkX: 971, cutX: 374, cutY: 1079,
-      out: 87,
+      out: 87, frameBias: .72,
       glow: '255, 209, 102',
       base: '26, 18, 8', base2: '44, 30, 12',
       glowOp: 1
@@ -347,7 +348,7 @@ window.SHOWS = {
     /* Cutout located against the key art at 595 wide, (730, 198). */
     cut: {
       cut: 'assets/content/news/cut.png', ink: 198, inkX: 1027, cutX: 730, cutY: 1079,
-      s: .90, out: 60,
+      s: .90, out: 60, frameBias: .16,
       glow: '46, 155, 255',
       base: '6, 14, 22',
       glowOp: 1
@@ -357,21 +358,6 @@ window.SHOWS = {
 
 /* The slate prototype C runs, in order. */
 window.CUT_ORDER = ['baywatch', 'murder', 'doc', 'bear', 'bestmed', 'sports', 'news'];
-
-/* One full row above the Limelight unit — scroll up from the card to see it. */
-window.SHELVES_TOP = {
-  title: 'Continue Watching',
-  items: [
-    ['Doc · S1 E4', 'doc'],
-    ['Murder in a Small Town', 'murder'],
-    ['Best Medicine · S2 E5', 'bestmed'],
-    ['Running Wild · S1 E1', 'bear'],
-    ['Milwaukee Mile 250', 'sports'],
-    ['FOX News @ Night', 'news'],
-    ['Accused', 'linear-gradient(120deg,#1e1a18 0%,#5a4a40 100%)'],
-    ['The Cleaning Lady', 'linear-gradient(120deg,#243540 0%,#5a7a8c 100%)']
-  ]
-};
 
 /* Rails below the Limelight. A card's second value is either a SHOWS key, which
    draws the real tile art, or a gradient sampled from the comp for the titles we

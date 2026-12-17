@@ -69,15 +69,16 @@
   const body = s => `
     <div class="cu-topclip" aria-hidden="true"><div class="cu-above">${aboveRow()}</div></div>
     <div class="cu-glow" aria-hidden="true">
-      <i class="cu-halo"></i><i class="cu-rim"></i><i class="cu-crown"></i><i class="cu-dither"></i>
+      <i class="cu-halo"></i><i class="cu-crown"></i><i class="cu-dither"></i>
     </div>
     <div class="cu-win">
       <div class="cu-plate">
         <img class="cu-art" src="${TV.root}${s.img.hero}" alt="">
         <video class="cu-video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
       </div>
-      <div class="cu-cornerblur"></div>
       <div class="cu-corner"></div>
+      <div class="cu-vignette" aria-hidden="true"></div>
+      <div class="cu-lockshade" aria-hidden="true"></div>
     </div>
     ${s.cut.cut ? `<div class="cu-cutwin" aria-hidden="true">
       <div class="cu-plate">
@@ -108,9 +109,9 @@
      and the art has to keep covering the card, which is the floor:
        ty + H*s >= cardBottom   and   ty <= cardTop
 
-     The horizontal is centred on the card rather than on the canvas,
-     because at a cover fit the art is exactly the card's width and has
-     nothing to spare on either side. */
+     Horizontally, any slack from zooming past a cover fit is spent with
+     frameBias (0 = figure right / clear of lockup, 1 = figure left) within
+     the horizontal slack. */
   /* The corner fall, evaluated the way the browser evaluates it: the
      same 72° line, the same stops as cutout.css, times the same
      vertical ease. Kept here so the guard below is reading the real
@@ -137,11 +138,10 @@
     const c = s.cut;
     const sc = Math.max(COVER, c.s || COVER);
     const ty = CARD.y - (c.out || 0) - sc * (c.ink || 0);
-    /* Always center the plate horizontally so the scaled frame covers the
-       card window — shifting tx for composition leaves a gap that reads as
-       a dark bar inside the clip. */
-    let tx = CARD.x + (CARD.w - W * sc) / 2;
     const cardL = CARD.x, cardR = CARD.x + CARD.w;
+    const slack = W * sc - CARD.w;
+    const bias = c.frameBias != null ? c.frameBias : 0.5;
+    let tx = slack > 0.5 ? cardL - slack * bias : cardL + (CARD.w - W * sc) / 2;
     if (tx > cardL) tx = cardL;
     if (tx + W * sc < cardR) tx = cardR - W * sc;
     /* If a show ever asks for more breakout than its scale can pay for,

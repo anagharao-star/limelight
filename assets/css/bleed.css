@@ -9,7 +9,7 @@
    Fixed geometry on the 1920 × 1080 canvas, all of it absolute, so
    nothing in the unit ever reflows and the morph never touches layout:
 
-     media      x0 y96, 1920 × 908
+     media      x0 y0, full unit height (sky runs behind nav fade)
 
    Rest and playing share one anchored container, .fb-ui. Its left edge is
    read off the My Watchlist heading below the unit at runtime, so the two
@@ -70,7 +70,9 @@
    be above the overlay — would also paint over the poster, the green line
    and the buttons. Scoped here, they are above the overlay and below
    everything that comes after .fb-media in the markup. */
-.fb-media { position: absolute; left: 0; right: 0; top: 96px; bottom: 0; overflow: hidden; isolation: isolate; z-index: 0; }
+.fb-media { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; isolation: isolate; z-index: 0;
+  border: 0; outline: none; box-shadow: none; }
+.fb-zoom, .fb-zoom-front, .fb-art, .fb-over, .fb-halo { border: 0; outline: none; box-shadow: none; }
 
 /* z1. Brightness is the whole of the emphasis — no vignette, no scrim,
    nothing positioned over a face. The overlay carries the identical
@@ -79,7 +81,9 @@
 .fb-art, .fb-over { filter: brightness(1.04); }
 
 /* Art and overlays share one zoom via matched .fb-zoom wrappers (pixel-locked). */
-.fb-zoom { position: absolute; inset: 0; transform: scale(var(--bleed-scale, 1)); transform-origin: center center; }
+.fb-zoom { position: absolute; inset: 0;
+  transform: translate(var(--bleed-pan-x, 0), var(--bleed-pan-y, 0)) scale(var(--bleed-scale, 1));
+  transform-origin: var(--bleed-origin, 50% 24%); }
 .fb-zoom-front { z-index: 4; pointer-events: none; }
 
 .fb-art { position: absolute; inset: 0; background-color: var(--seed, #0b0b0d);

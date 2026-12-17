@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Limelight A · Showcase · FOX One prototype</title>
-<link rel="stylesheet" href="../assets/css/tv.css?v=specfix6">
-<link rel="stylesheet" href="../assets/css/player.css?v=specfix6">
-<link rel="stylesheet" href="../assets/css/card.css?v=specfix6">
+<link rel="stylesheet" href="../assets/css/tv.css?v=specfix9">
+<link rel="stylesheet" href="../assets/css/player.css?v=specfix9">
+<link rel="stylesheet" href="../assets/css/card.css?v=specfix9">
 </head>
 <body>
 <div class="viewport">
@@ -101,10 +101,10 @@
   </ul>
 </template>
 
-<script src="../assets/js/data.js?v=specfix6"></script>
-<script src="../assets/js/tv.js?v=specfix6"></script>
-<script src="../assets/js/player.js?v=specfix6"></script>
-<script src="../assets/js/card.js?v=specfix6"></script>
+<script src="../assets/js/data.js?v=specfix9"></script>
+<script src="../assets/js/tv.js?v=specfix9"></script>
+<script src="../assets/js/player.js?v=specfix9"></script>
+<script src="../assets/js/card.js?v=specfix9"></script>
 <script>
 (() => {
   const ORDER = CUT_ORDER;
@@ -176,9 +176,8 @@
        to it and the shift plus the white button are what say so. */
     start: 'nav-home',
     primary: 'cta-1',
-    topShelf: 'stop-0',
     routes: {
-      '@cta': { up: 'stop-0', down: 's0-0' }
+      '@cta': { up: 'nav-home', down: 's0-0' }
     },
     pick: [
       {

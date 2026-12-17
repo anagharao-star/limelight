@@ -76,11 +76,8 @@
    way light leaves a backlit panel: around the corners, not through a
    rectangle laid over them.
 
-     halo   the card's shape, shadow blur 104 and no spread, at under
-            half opacity. The falloff is long and nowhere near full
-            strength, so there is no ring in it to see
-     rim    the same shape, blur 34, at .15 — just enough that the edge
-            of the card has a line of light along it
+     halo   the card's shape, zero spread — only outward blur so the edge
+            never reads as a stroke or rim
      crown  a short capsule on the top edge under the cutout, fainter
             still, so whoever breaks out is backlit
 
@@ -92,7 +89,7 @@
    within 36 px of the carousel or 24 px of My Watchlist, and there is
    no hard line at either end. */
 .cu-glow { position: absolute; inset: 0; pointer-events: none;
-  mix-blend-mode: plus-lighter; opacity: var(--glow-op, 1);
+  mix-blend-mode: screen; opacity: var(--glow-op, .65);
   will-change: opacity;
   -webkit-mask-image: linear-gradient(to bottom, transparent 124px, #000 168px, #000 944px, transparent 980px);
   mask-image: linear-gradient(to bottom, transparent 124px, #000 168px, #000 944px, transparent 980px);
@@ -102,24 +99,23 @@
   left: var(--card-x); top: var(--card-y);
   width: var(--card-w); height: var(--card-h); border-radius: var(--card-r); }
 
-.cu-halo { box-shadow: 0 0 140px 12px rgba(var(--glow), .28); filter: blur(2px); }
-.cu-rim  { box-shadow: 0 0 56px 4px rgba(var(--glow), .10); filter: blur(1px); }
+.cu-halo { box-shadow: 0 0 148px 0 rgba(var(--glow), .26); filter: blur(2px); }
 .cu-crown {
   left: calc(var(--gx) - 300px); top: calc(var(--card-y) - 8px);
   width: 600px; height: 56px; border-radius: 28px;
-  box-shadow: 0 0 100px 8px rgba(var(--glow), .16); filter: blur(3px); }
+  box-shadow: 0 0 100px 0 rgba(var(--glow), .14); filter: blur(3px); }
 
 /* A whisper of noise over the field. A wide gradient on a flat dark page
    is exactly where 8-bit banding shows, and a couple of per cent of
    dither is enough to break the steps without being visible. */
 .cu-glow i.cu-dither { left: 0; top: 0; width: 1920px; height: 1080px; border-radius: 0;
-  opacity: .05; mix-blend-mode: overlay;
+  opacity: 0; mix-blend-mode: normal;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 
 /* ================= THE TWO WINDOWS =================
    Same canvas, same plate, same transform. Only the clip differs, and
    only on the top side. */
-.cu-win, .cu-cutwin { position: absolute; inset: 0; }
+.cu-win, .cu-cutwin { position: absolute; inset: 0; border: 0; outline: none; box-shadow: none; }
 
 .cu-win {
   clip-path: inset(var(--c-t) var(--c-r) var(--c-b) var(--c-l) round var(--card-r) var(--card-r) var(--card-r) var(--card-r));
@@ -150,7 +146,7 @@
    brighter than the plate behind it draws its own silhouette as surely
    as an outline would. Inside the card the two read as one image. The
    figures are lit by the glow behind them, not by a filter on them. */
-.cu-art, .cu-cut, .cu-video { filter: saturate(1.1) contrast(1.04) brightness(1.0); }
+.cu-art, .cu-cut, .cu-video { filter: saturate(1.06) contrast(1.03) brightness(.96); }
 
 .cu-video { opacity: 0; will-change: opacity;
   transition: opacity var(--exit) var(--e) 0ms; }
@@ -213,12 +209,26 @@
     rgba(0,0,0,.90) 560px, rgba(0,0,0,.98) 700px, #000 860px);
 }
 
-.cu-corner { position: absolute; inset: 0; pointer-events: none;
+.cu-lockshade { position: absolute;
+  left: var(--card-x); bottom: calc(1080px - var(--card-y) - var(--card-h));
+  width: 58%; height: var(--card-h); pointer-events: none; z-index: 3;
+  background: linear-gradient(72deg,
+    rgba(0, 0, 0, .96) 0%, rgba(0, 0, 0, .90) 18%, rgba(0, 0, 0, .62) 36%,
+    rgba(0, 0, 0, .28) 50%, transparent 62%); }
+
+.cu-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background:
+    radial-gradient(120% 90% at 0% 100%, rgba(0, 0, 0, .92) 0%, rgba(0, 0, 0, .55) 32%, transparent 58%),
+    radial-gradient(90% 70% at 100% 0%, rgba(0, 0, 0, .62) 0%, rgba(0, 0, 0, .28) 28%, transparent 52%),
+    radial-gradient(80% 60% at 100% 100%, rgba(0, 0, 0, .48) 0%, transparent 45%),
+    radial-gradient(70% 50% at 0% 0%, rgba(0, 0, 0, .42) 0%, transparent 40%); }
+
+.cu-corner { position: absolute; inset: 0; pointer-events: none; z-index: 2;
   will-change: opacity; background:
   linear-gradient(72deg,
-    rgba(var(--base), .88) 0%, rgba(var(--base), .82) 8%, rgba(var(--base2), .68) 15%,
-    rgba(var(--base2), .52) 22%, rgba(var(--base2), .36) 28%, rgba(var(--base2), .22) 31.8%,
-    rgba(var(--base2), .14) 34.7%, rgba(var(--base2), .08) 37.6%, rgba(var(--base2), .04) 40.6%,
+    rgba(0, 0, 0, .94) 0%, rgba(0, 0, 0, .90) 6%, rgba(var(--base), .86) 12%,
+    rgba(var(--base), .78) 18%, rgba(var(--base2), .58) 24%, rgba(var(--base2), .38) 30%,
+    rgba(var(--base2), .22) 34%, rgba(var(--base2), .12) 37%, rgba(var(--base2), .05) 40%,
     rgba(var(--base2), 0) 43%);
   -webkit-mask-image: var(--fall-y); mask-image: var(--fall-y);
   /* The corner gradient stays in both states — it is the card's own
@@ -236,9 +246,9 @@
 .cu-cutwin .cu-cutcorner {
   background:
   linear-gradient(72deg,
-    rgba(var(--base), .88) 0%, rgba(var(--base), .82) 8%, rgba(var(--base2), .68) 15%,
-    rgba(var(--base2), .52) 22%, rgba(var(--base2), .36) 28%, rgba(var(--base2), .22) 31.8%,
-    rgba(var(--base2), .14) 34.7%, rgba(var(--base2), .08) 37.6%, rgba(var(--base2), .04) 40.6%,
+    rgba(0, 0, 0, .94) 0%, rgba(0, 0, 0, .90) 6%, rgba(var(--base), .86) 12%,
+    rgba(var(--base), .78) 18%, rgba(var(--base2), .58) 24%, rgba(var(--base2), .38) 30%,
+    rgba(var(--base2), .22) 34%, rgba(var(--base2), .12) 37%, rgba(var(--base2), .05) 40%,
     rgba(var(--base2), 0) 43%);
   -webkit-mask-image: var(--cut-mask), var(--fall-y);
           mask-image: var(--cut-mask), var(--fall-y);
@@ -249,13 +259,6 @@
   -webkit-mask-repeat: no-repeat, no-repeat;
           mask-repeat: no-repeat, no-repeat;
   -webkit-mask-composite: source-in; mask-composite: intersect; }
-
-.cu-cornerblur { position: absolute; inset: 0; pointer-events: none;
-  -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px);
-  -webkit-mask-image: var(--fall-d), var(--fall-y);
-  mask-image: var(--fall-d), var(--fall-y);
-  -webkit-mask-composite: source-in; mask-composite: intersect;
-  /* Stays too: nothing expands, so nothing has to pay for it. */ }
 
 /* The player's own scrim is gone with the player: the clip runs inside
    the card, so there is no full-screen black for a scrim to sit on. */
@@ -353,13 +356,12 @@
   transition: opacity var(--ui) var(--e) 0ms, transform var(--ui) var(--e) 0ms; }
 .cu.play .cu-video   { opacity: 1; transition: opacity var(--cross) var(--e) 0ms; }
 
-/* Autoplay: no glassy corner blur — darker tinted gradient keeps logo + CTAs crisp. */
-.cu.play .cu-cornerblur { opacity: 0; }
+/* Autoplay: darker tinted scrim only — no blur or glass. */
 .cu.play .cu-corner { background:
   linear-gradient(72deg,
-    rgba(var(--base), .94) 0%, rgba(var(--base), .88) 8%, rgba(var(--base2), .78) 15%,
-    rgba(var(--base2), .62) 22%, rgba(var(--base2), .46) 28%, rgba(var(--base2), .30) 31.8%,
-    rgba(var(--base2), .20) 34.7%, rgba(var(--base2), .12) 37.6%, rgba(var(--base2), .06) 40.6%,
+    rgba(0, 0, 0, .96) 0%, rgba(0, 0, 0, .92) 6%, rgba(var(--base), .90) 12%,
+    rgba(var(--base), .82) 18%, rgba(var(--base2), .68) 24%, rgba(var(--base2), .50) 30%,
+    rgba(var(--base2), .34) 34%, rgba(var(--base2), .20) 37%, rgba(var(--base2), .10) 40%,
     rgba(var(--base2), 0) 43%); }
 
 /* Reduced motion: the changes stay and the movement does not. */
@@ -377,7 +379,10 @@
 /* The unit has to be able to reach the full height of the canvas when it
    opens, so it is not clipped by the section it sits in; it is clipped by
    its own two windows instead, and it sits above the rails below it. */
-.cu-anim .limelight { height: 1004px; overflow: visible; position: relative; z-index: 5; background: #121212; }
+.cu-anim .limelight { height: 1004px; overflow: visible; position: relative; z-index: 5; background: #121212;
+  border: 0; outline: none; box-shadow: none; }
+.cu-anim .cu-win, .cu-anim .cu-cutwin, .cu-anim .cu-plate {
+  border: 0; outline: none; box-shadow: none; }
 .cu-anim .shelf { position: relative; z-index: 1; }
 .cu-anim .rail { gap: 42px; }
 
