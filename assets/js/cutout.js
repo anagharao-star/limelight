@@ -39,14 +39,15 @@
      flex column actually resolves. Worked out rather than measured off
      the DOM, so the travel into the player is right on the first frame,
      before anything has been laid out or scaled. */
-  const LOCK = { x: CARD.x + 84, ctaBottom: CARD.y + CARD.h - 67, ctaH: 60, gap: 32, logoH: 150 };
+  const LOCK = { x: CARD.x + 84, ctaBottom: CARD.y + CARD.h - 67, ctaH: 60, gap: 42, logoH: 150 };
 
   /* Where the wordmark parks while the clip runs — in the card now, not
      on a player frame, because there is no player frame any more. Canvas
      coordinates: left 243, top 735, capped at 98 tall, so its baseline
      lands at 833. The left edge is a pixel off the lockup's own, which is
      what makes the travel read as a drop rather than a drift. */
-  const PARK = { logoX: 243, logoTop: 696, logoH: 98 };
+  /* Parked logo: generous gap above the CTA row (CTA top ≈ 797 at 1080 canvas). */
+  const PARK = { logoX: 243, logoTop: 638, logoH: 126 };
 
   let host = null, show = null, root = null, stage = null;
   let video = null, meta = null, lock = null;

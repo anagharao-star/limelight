@@ -33,6 +33,16 @@ async function logoCtaGapA(page) {
   });
 }
 
+async function logoCtaGapC(page) {
+  return page.evaluate(() => {
+    const lock = document.querySelector('.cu-lock');
+    const lb = lock?.querySelector('.cu-logobox');
+    const ctas = lock?.querySelector('.cu-ctas');
+    if (!lb || !ctas) return null;
+    return ctas.getBoundingClientRect().top - lb.getBoundingClientRect().bottom;
+  });
+}
+
 async function cutoutBarGap(page) {
   return page.evaluate(() => {
     const win = document.querySelector('.cu-win');
@@ -80,6 +90,8 @@ for (const key of CUT_ORDER) {
   await shot(pageC, `C-${key}-rest.png`, `C ${key} rest`);
   await focusCta(pageC);
   await pageC.waitForTimeout(3300);
+  const logoGap = await logoCtaGapC(pageC);
+  console.log(`C ${key} autoplay logo-cta gap (px, want > 12):`, logoGap);
   const playGap = await cutoutBarGap(pageC);
   console.log(`C ${key} autoplay bar gaps:`, playGap);
   await shot(pageC, `C-${key}-autoplay.png`, `C ${key} autoplay`);

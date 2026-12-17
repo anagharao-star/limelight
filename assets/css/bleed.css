@@ -78,10 +78,14 @@
    and not the other would draw the cut as a line. */
 .fb-art, .fb-over { filter: brightness(1.04); }
 
+/* Art, clip and overlays share one zoom/pan so cutouts never drift off the plate. */
+.fb-plate { position: absolute; inset: 0; transform: scale(var(--bleed-scale, 1)); transform-origin: center center; }
+
 .fb-art { position: absolute; inset: 0; background-color: var(--seed, #0b0b0d);
   background-image: var(--key); background-size: cover; background-position: var(--focal, 50% 50%); }
 
-.fb-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.fb-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  object-position: var(--focal, 50% 50%); opacity: 0; }
 
 /* The lift. A cutout with a hard alpha edge laid over a darkened picture
    draws its own outline: the characters are at full brightness and the
@@ -106,8 +110,7 @@
    so the two can only ever be in register. No shadow, glow, blur or
    outline — it is a photograph, not an effect. */
 .fb-over { position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; object-position: var(--focal, 50% 50%);
-  transform: var(--over-t, none); transform-origin: 50% 92%; }
+  object-fit: cover; object-position: var(--focal, 50% 50%); }
 
 /* z2 / z4 — the fades. Two sets: one for rest, one for while the clip is
    running, crossfading between them. Separate elements rather than one

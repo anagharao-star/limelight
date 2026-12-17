@@ -35,7 +35,7 @@
    The box is the card plus that reach; the art is painted inside it at the
    card's own position (40 px proud on each side) and the radial mask takes
    the blur smoothly to nothing at the box edge. */
-.ll-aura { position: absolute; left: -100px; top: -30px; width: 2141px; height: 1204px; opacity: .8;
+.ll-aura { position: absolute; left: -100px; top: -30px; width: 2141px; height: 1204px; opacity: .55;
   background-image: var(--key); background-repeat: no-repeat;
   background-position: 220px 202px; background-size: 1701px 802px;
   filter: blur(90px);
@@ -67,7 +67,7 @@
 
 /* 6 — card bleed. A copy of the art inset 24 px and blurred hard, so a tight
    halo of the show's own colour peeks out from under the card edges. */
-.ll-bleed { position: absolute; inset: 24px; border-radius: 35px; opacity: .45; filter: blur(48px);
+.ll-bleed { position: absolute; inset: 24px; border-radius: 35px; opacity: .28; filter: blur(72px);
   background-image: var(--key); background-size: cover; background-position: var(--focal, 50% 50%); }
 
 .ll-card { position: absolute; inset: 0; border-radius: 35px; overflow: hidden; }

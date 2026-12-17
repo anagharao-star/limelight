@@ -46,7 +46,7 @@
   /* The card as insets from the 1920 x 1080 canvas — the resting clip. */
   --c-t: 200px; --c-r: 139px; --c-b: 156px; --c-l: 160px;
 
-  --pad-x: 84px; --lock-b: 67px; --lock-w: 588px; --gap: 32px;
+  --pad-x: 84px; --lock-b: 67px; --lock-w: 588px; --gap: 42px;
   --play-drop: 56px;
   --logo-w: 420px; --logo-h: 150px;
 
@@ -102,12 +102,12 @@
   left: var(--card-x); top: var(--card-y);
   width: var(--card-w); height: var(--card-h); border-radius: var(--card-r); }
 
-.cu-halo { box-shadow: 0 0 104px 0 rgba(var(--glow), .46); }
-.cu-rim  { box-shadow: 0 0 34px 0 rgba(var(--glow), .15); }
+.cu-halo { box-shadow: 0 0 140px 12px rgba(var(--glow), .28); filter: blur(2px); }
+.cu-rim  { box-shadow: 0 0 56px 4px rgba(var(--glow), .10); filter: blur(1px); }
 .cu-crown {
   left: calc(var(--gx) - 300px); top: calc(var(--card-y) - 8px);
   width: 600px; height: 56px; border-radius: 28px;
-  box-shadow: 0 0 80px 0 rgba(var(--glow), .22); }
+  box-shadow: 0 0 100px 8px rgba(var(--glow), .16); filter: blur(3px); }
 
 /* A whisper of noise over the field. A wide gradient on a flat dark page
    is exactly where 8-bit banding shows, and a couple of per cent of
@@ -216,9 +216,9 @@
 .cu-corner { position: absolute; inset: 0; pointer-events: none;
   will-change: opacity; background:
   linear-gradient(72deg,
-    rgba(var(--base), .94) 0%, rgba(var(--base), .92) 8%, rgba(var(--base2), .85) 15%,
-    rgba(var(--base2), .73) 22%, rgba(var(--base2), .55) 28%, rgba(var(--base2), .37) 31.8%,
-    rgba(var(--base2), .28) 34.7%, rgba(var(--base2), .19) 37.6%, rgba(var(--base2), .105) 40.6%,
+    rgba(var(--base), .52) 0%, rgba(var(--base), .48) 8%, rgba(var(--base2), .40) 15%,
+    rgba(var(--base2), .30) 22%, rgba(var(--base2), .20) 28%, rgba(var(--base2), .12) 31.8%,
+    rgba(var(--base2), .08) 34.7%, rgba(var(--base2), .05) 37.6%, rgba(var(--base2), .025) 40.6%,
     rgba(var(--base2), 0) 43%);
   -webkit-mask-image: var(--fall-y); mask-image: var(--fall-y);
   /* The corner gradient stays in both states — it is the card's own
@@ -236,9 +236,9 @@
 .cu-cutwin .cu-cutcorner {
   background:
   linear-gradient(72deg,
-    rgba(var(--base), .94) 0%, rgba(var(--base), .92) 8%, rgba(var(--base2), .85) 15%,
-    rgba(var(--base2), .73) 22%, rgba(var(--base2), .55) 28%, rgba(var(--base2), .37) 31.8%,
-    rgba(var(--base2), .28) 34.7%, rgba(var(--base2), .19) 37.6%, rgba(var(--base2), .105) 40.6%,
+    rgba(var(--base), .52) 0%, rgba(var(--base), .48) 8%, rgba(var(--base2), .40) 15%,
+    rgba(var(--base2), .30) 22%, rgba(var(--base2), .20) 28%, rgba(var(--base2), .12) 31.8%,
+    rgba(var(--base2), .08) 34.7%, rgba(var(--base2), .05) 37.6%, rgba(var(--base2), .025) 40.6%,
     rgba(var(--base2), 0) 43%);
   -webkit-mask-image: var(--cut-mask), var(--fall-y);
           mask-image: var(--cut-mask), var(--fall-y);
@@ -251,7 +251,7 @@
   -webkit-mask-composite: source-in; mask-composite: intersect; }
 
 .cu-cornerblur { position: absolute; inset: 0; pointer-events: none;
-  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px);
   -webkit-mask-image: var(--fall-d), var(--fall-y);
   mask-image: var(--fall-d), var(--fall-y);
   -webkit-mask-composite: source-in; mask-composite: intersect;

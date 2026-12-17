@@ -36,12 +36,16 @@
        the melt here is long and Molly's hairline has to clear the nav at
        y 96, so the art rides lower in this prototype than in the card. */
     '--focal': s.img.bleedFocal || s.card.focal || s.pos || '50% 50%',
+    '--bleed-scale': (() => {
+      const z = s.img.bleedSize;
+      if (z && String(z).endsWith('%')) return String(parseFloat(z) / 100);
+      return '1';
+    })(),
     /* The overlay's own alpha, feathered 60 px — see .fb-halo. Named
        rather than derived from the overlay's filename, because a hard-edged
        overlay must not get one: a feathered lift under a clean cut is the
        halo the guardrails rule out. No img.halo, no lift. */
     '--halo': s.img.halo ? url(s.img.halo) : 'none',
-    '--over-t': s.img.bleedOverTransform || 'none',
     '--seed': s.bg,
     '--accent': s.card.accent
   });
@@ -67,12 +71,14 @@
     return `
       <div class="fb-above" aria-hidden="true">${aboveRow()}</div>
       <div class="fb-media">
-        <div class="fb-art"></div>
-        <video class="fb-video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+        <div class="fb-plate">
+          <div class="fb-art"></div>
+          <video class="fb-video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+          ${halo}
+          ${over}
+        </div>
         <div class="fb-top"></div>
         <div class="fb-wash"></div>
-        ${halo}
-        ${over}
         <div class="fb-bot"></div>
         <div class="fb-botv"></div>
         <div class="fb-glass"></div>

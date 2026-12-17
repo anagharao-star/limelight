@@ -145,24 +145,24 @@ window.SHOWS = {
     meta: ['Drama', 'Season 1'], rating: 'TV-14',
     synopsis: 'The lifeguards of Los Angeles County are back on the sand, and the water is the least of their problems.',
     img: { hero: 'assets/content/baywatch/hero.jpg', tile: 'assets/content/baywatch/tile.jpg', logo: 'assets/content/baywatch/logo.png', clip: 'assets/content/baywatch/clip.mp4', poster: 'assets/content/baywatch/poster.jpg',
-          bleedFocal: '40% 36%',
+          bleedFocal: '68% 30%', bleedSize: '118%',
           /* Full Bleed runs the same new key art and puts the lifeguard back
              on top of it as a character overlay, so the long top melt can
              never cross his face. Cut from this very file and registered to
              it pixel for pixel, with no halo: the edge is hard and stays
              hard. */
           overlay: 'assets/content/baywatch/overlay.png' },
-    bg: '#9A6610', pos: '85% 40%',
+    bg: '#1a4a6e', pos: '85% 40%',
     card: {
       quip: ['The sand is the easy part…'],
       meta: ['45m', '2026', 'Drama', 'TV-14'],
       status: 'Premieres Thursday, Jan 8 · 9/8c',
       cta: { primary: { label: 'Add to My Stuff', icon: 'plus', act: 'add' },
              secondary: { icon: 'info', act: 'info', label: 'More info' } },
-      accent: '#C9922E',
-      ombre: ['#9A6610', '#C9922E', '#E8B84A'],
-      tint: '150, 92, 36', shade: '26, 16, 8',
-      focal: '35% 20%', keysize: '106%'
+      accent: '#FFF106',
+      ombre: ['#1a4a6e', '#2d6a9a', '#FFE566'],
+      tint: '28, 82, 138', shade: '10, 28, 48',
+      focal: '58% 18%', keysize: '112%'
     },
     /* The new key art, and the lifeguard lifted out of it: located by
        matching the supplied cutout against the art at 694 wide, (566, 80).
@@ -170,9 +170,9 @@ window.SHOWS = {
     cut: {
       cut: 'assets/content/baywatch/cut.png', ink: 80, inkX: 913, cutX: 566, cutY: 1079,
       out: 90,
-      glow: '168, 96, 8',   /* deeper gold */
-      base: '40, 24, 10', base2: '66, 40, 16',
-      glowOp: 1
+      glow: '255, 228, 72',   /* sunny yellow card glow */
+      base: '12, 32, 52', base2: '18, 48, 72',
+      glowOp: .72
     }
   },
   murder: {
@@ -212,8 +212,7 @@ window.SHOWS = {
           overlay: 'assets/content/doc/overlay.png', halo: 'assets/content/doc/halo.png',
           /* Full Bleed only: the melt runs 272 px down from the nav, so the
              art drops until the forehead and hairline are clear of it. */
-          bleedFocal: '50% 86%',
-          bleedOverTransform: 'translateY(14%) scale(0.94)' },
+          bleedFocal: '50% 74%' },
     bg: '#2b2724', pos: '50% 50%',
     card: {
       quip: ['Eight years are missing.', 'The instinct is not…'],
@@ -242,7 +241,7 @@ window.SHOWS = {
     meta: ['Adventure', 'Season 2'], rating: 'TV-PG',
     synopsis: 'One drop zone, one guest and forty-eight hours of weather that does not care who they are.',
     img: { hero: 'assets/content/bear/hero.jpg', tile: 'assets/content/bear/tile.jpg', logo: 'assets/content/bear/logo.png', clip: 'assets/content/bear/clip.mp4', poster: 'assets/content/bear/poster.jpg',
-          bleedFocal: '62% 40%' },
+          bleedFocal: '58% 62%', bleedSize: '128%' },
     bg: '#5b7183', pos: '58% 42%',
     card: {
       quip: ['One drop zone.', 'No way back…'],
