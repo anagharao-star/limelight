@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Limelight C · Cutout · FOX One prototype</title>
-<link rel="stylesheet" href="../assets/css/tv.css?v=121820b">
-<link rel="stylesheet" href="../assets/css/cutout.css?v=121820b">
+<link rel="stylesheet" href="../assets/css/tv.css?v=r7">
+<link rel="stylesheet" href="../assets/css/cutout.css?v=r7">
 </head>
 <body>
 <div class="viewport">
@@ -32,12 +32,11 @@
   <h3>The cutout</h3>
   <ul>
     <li><b>It is the key art's own pixels.</b> Each cutout was lifted out of that show's photograph, so it is drawn at the exact size and offset the art is drawn at, from the same three custom properties, by the same CSS rule. Hide it and show it and nothing inside the card moves by a pixel — nothing in there is being drawn twice. The only new thing on screen is the part above the card, which the card was cropping off.</li>
-    <li>Three of the five were supplied as tight crops with no canvas. They were located in their key art by matching them against it and composited back onto the full 1920 × 1080 frame, untouched — no re-cut, no feather, no filter. All five sit within an RMSE of about 3 of the art underneath, which is the JPEG noise floor.</li>
+    <li>Most were supplied as tight crops with no canvas. They were located in their key art by matching them against it and composited back onto the full 1920 × 1080 frame, untouched — no re-cut, no feather, no filter. The four cut this round register to an RMSE of 4.8 to 10.8 against the art underneath — Baywatch 8.4, Bear Grylls 10.8, the Milwaukee Mile 8.6, FOX News @ Night 4.8 — each checked on a gamma-lifted difference composite, which shows a misregistration as a doubled outline and shows none here.</li>
     <li><b>Two windows, one plate.</b> The card is a clip on all four sides with a 35 px radius; the cutout is the identical clip with its top side left open. Each holds a copy of the same 1920 × 1080 plate under the same transform, so the two can only ever be in register, in any state and anywhere between two states. At the floor the cutout ends exactly where the card does and follows its bottom radius; nothing hangs below it.</li>
-    <li>Nothing is drawn on the cutout — no shadow, outline, rim, feather, blur or glow — and nothing is drawn on the plate that is not also drawn on the cutout. Both carry the same <code>saturate(1.18) contrast(1.06) brightness(1.04)</code> and nothing else. The card's corner fall never lands on a figure at more than 9 % — four levels on a dark dress, across a soft ramp — so there is no treatment anywhere that one of them gets and the other does not. The figures read as lit because of what is behind them, not because of anything on them.</li>
-    <li><b>Accused is the production key art, used as it came.</b> One figure is lifted out of it — the second woman, supplied as her own cutout and located in the art by matching her against it: 157 wide at (1076, 248), RMSE 7.4 over her whole silhouette. Person only, hard edges, no strips. She is drawn at the art's own transform, so inside the card she <i>is</i> the art and nothing is doubled; above it she is the only thing there.</li>
-    <li>Her hair rises 20 px over the card and the rest of the cast is contained by it. The man in glasses stands 48 px higher in the frame than she does, and one shared transform is what makes a cutout register — so there is no line that is both below her hair and above his. Either nobody comes out of the card, or he meets its top edge. He meets it, with 27 px of hair above his forehead, and the breakout is kept small for exactly that reason.</li>
-    <li>It is also the only thing that decides the framing. Each show declares its breakout and the resting transform follows from that: the art is a plain cover fit of the card unless the figure starts too low in the frame to clear the top edge, in which case it zooms just far enough to buy the difference — 3 % for Murder, 7 % for Accused.</li>
+    <li>Nothing is drawn on the cutout — no shadow, outline, rim, feather, blur or glow — and nothing is drawn on the plate that is not also drawn on the cutout. Both carry the same <code>saturate(1.18) contrast(1.06) brightness(1.04)</code> and nothing else. The card's corner fall now reaches the figure in a show or two — Baywatch's lifeguard stands 31 % into it — so the fall is drawn a second time over the cutout, masked by the cutout's own alpha from the same three properties that place the plate. The figure takes exactly the shade the plate takes, and the join cannot draw a silhouette. The figures read as lit because of what is behind them, not because of anything on them.</li>
+    <li><b>The Milwaukee Mile is the framing to watch.</b> Three drivers stand shoulder to shoulder and the two outer ones are lower in the frame than the one in the middle, so the breakout is set by the shortest of them: 87 px, which brings the centre driver's helmet and hair clear of the card and leaves nobody's head cut by the top edge.</li>
+    <li>It is also the only thing that decides the framing. Each show declares its breakout and the resting transform follows from that: the art is a plain cover fit of the card unless the figure starts too low in the frame to clear the top edge, in which case it zooms just far enough to buy the difference — 3 % for Murder, 11 % for Bear Grylls.</li>
   </ul>
 
   <h3>Light</h3>
@@ -45,7 +44,7 @@
     <li><b>The glow hugs the card's own shape.</b> Every layer is the card's rounded rectangle and every one of them is a box-shadow — the only blur in CSS that follows a radius, so the light leaves the card the way light leaves a backlit panel: around the corners, not through a rectangle laid over them. A <b>halo</b> at blur 104 and .46, a <b>rim</b> at blur 34 and .15 so the card's edge keeps a line of light, and a faint <b>crown</b> on the top edge under the cutout.</li>
     <li>Soft rather than bright: long falloff, low opacity, and the tight layer cut to .15, so there is no ring edge anywhere in it. Measured on the page, the light reaches about <b>100 px</b> out at the sides and the page's own black past that.</li>
     <li>It is fenced at both ends. The carousel above finishes at 88 and My Watchlist below starts at 1004; the group is masked clear above 124 and below 980, which brings the glow to a stop <b>66 px</b> above the card and <b>46 px</b> below it — 46 px clear of the row above and 34 px clear of the rail, with no hard line at either end.</li>
-    <li>One clean hue per show, never another show's: Murder sea green <code>#2FD3A3</code> · Doc sunset orange <code>#FF7A3D</code> · Accused <code>#FFA24A</code> · Best Medicine ocean blue <code>#2E9BFF</code> · Baywatch warm yellow <code>#FFC93C</code>. Added to the page rather than composited over it, so it reads as light and not as paint.</li>
+    <li>One clean hue per show, never another show's: Baywatch warm gold <code>#FFD166</code> · Murder sea green <code>#3CFF8A</code> · Doc sunset orange <code>#FF6A1F</code> · Bear Grylls field green <code>#8FCB4F</code> · Best Medicine ocean blue <code>#7FD8FF</code> · the Milwaukee Mile warm gold. Added to the page rather than composited over it, so it reads as light and not as paint. <b>FOX News @ Night is the exception on purpose</b>: its accent <code>#00FFFB</code> is used for text only, and its card, glass, scrim and glow take the same neutral cool slate Best Medicine does. There is no cyan on any surface.</li>
     <li><b>Nothing coloured is laid over the art.</b> There is no tint, grade or wash on the picture.</li>
   </ul>
 
@@ -54,40 +53,42 @@
     <li>A soft angle, taken off the player overlay — its iso-lines measure 12–20° off horizontal. The fall runs at <b>72°</b>, nearly across the frame and tilted up to the right. That is the one direction that gives a long wordmark the same cover at both ends: a fall rooted in the corner cannot, because the right-hand end of a title is up <i>and</i> right of the corner.</li>
     <li>Flattened from 80° this round, which does two things: along the card's floor it now ends at x 926 rather than 922, further right than the old angle reached at any row above the floor; and down the left edge it starts lower, falling from .86 to .77 at the card's top-left corner before the vertical ease. Nothing else about it changed.</li>
     <li>It covers the whole lockup, the buttons included, and lightly: .91 at the card's bottom-left, .74 under the wordmark's left, .27 at its right, .29 across the CTA row. At nothing by <b>47 % of the card's width</b>, and sooner than that anywhere above the floor — toggled over Best Medicine, the brightest plate in the set, the difference is at the screenshot's own noise floor by 49 % and zero past it.</li>
-    <li>Each show mixes it in its own two tones: Doc a deep purple, Accused a rich dark orange <code>#3A1606 → #5C240A</code>, Baywatch a maroon, Murder and Best Medicine near-blacks.</li>
+    <li>Each show mixes it in its own two tones: Doc a deep purple, Baywatch a warm dark brown <code>#281809 → #422810</code>, Bear Grylls a deep forest green, Murder, Best Medicine and FOX News @ Night near-blacks.</li>
     <li>It is what holds <b>Best Medicine</b>'s white wordmark against a white sky: measured over the logo's own box, 4.3:1 against the backdrop and 1.9:1 against its brightest 5 %, from 2.6 and 1.5 before any of this.</li>
   </ul>
 
-  <h3>Autoplay · the card opens</h3>
+  <h3>Autoplay · in the card</h3>
   <ul>
-    <li>Idle-triggered. Focus on either button plus three seconds of nothing starts it, and every input — a key, a pointer move, stepping between the two buttons — clears that timer and starts it again from zero. So ◀ ▶ ◀ ▶ and then a pause plays it once, three seconds after the last move, as many times as you care to do it.</li>
-    <li><b>One continuous 1000 ms motion, and the card becomes the screen before anything else moves.</b> <b>0–200</b>, the corner's live blur goes, so no frame of the expand pays for a backdrop filter. <b>0–300</b>, the tagline and the buttons fade. <b>0–600</b>, the card opens to the full 1920 × 1080 and its radius to 0 while the plate travels to its natural size, so the picture grows with the card; over the same window the corner's colour fades out as the player's black scrim fades in, each one exactly what the other is not, so the colour melts into the black. <b>0–400</b>, the cutout and the glow go, a clear 200 ms before the card fills the screen. <b>500–900</b>, and only now, with the video filling the screen, the title and the meta glide to their exact places on the player frame. <b>700–1000</b>, the controls arrive.</li>
-    <li>The lockup is laid out against the canvas, not the card, so while the card opens underneath it the title does not move at all — it is already where it will be until 500 ms, and then it travels once, landing on the frame rather than near it.</li>
-    <li>Only transform, opacity and the one clip-path that is the card itself. No width, height, top, left, filter or shadow is animated, and everything that moves is promoted before it is asked to. Measured over ten motions, five shows in and out: <b>135 frames each, worst frame 13.8 ms, none over 32</b>.</li>
-    <li>The clip is rolled before the idle fires — started muted at opacity 0 the moment focus arrives and paused on a decoded frame a third of a second later — so there is no black frame when it appears. The overlay and the cutout are decoded at the same time. Nothing is added, removed or swapped mid-motion.</li>
-    <li>Any input reverses it on the same timings mirrored, checked property by property — the controls go first, the title comes home, the card closes last — and lands on Add to My Stuff. Back at rest the timer starts again, so pausing replays it every time.</li>
+    <li><b>The card never becomes the screen.</b> There is no jump to a full-screen player any more — no scrim, no transport controls, no scrubber, no EXPLORE. The clip plays inside the same 1621 × 724 rounded rectangle the art was in, the backlight stays lit, and the nav, the carousel above and My Watchlist below are not touched, dimmed or moved at any point.</li>
+    <li>Idle-triggered. Focus on a CTA plus three seconds of nothing starts it, and every input — a key, a pointer move, stepping along the row — clears that timer and starts it again from zero. So ◀ ▶ ◀ ▶ and then a pause plays it once, three seconds after the last move, as many times as you care to do it.</li>
+    <li><b>Three states, and the transition between them is 650 ms on cubic-bezier(.22, 1, .36, 1).</b> <b>0–550</b>, the cutout fades out and drifts 8 px down. <b>0–600</b>, the clip crossfades up over the key art. <b>0–400</b>, the meta, the status line, the progress bar and the buttons fade out, drift 6 px down and stop taking the pointer. <b>0–600</b>, the wordmark glides down to x 243, y 735, capped at 98 tall. The cutout finishes 50 ms before the crossfade does, on purpose: a cut-out figure still legible over a frame of video it was never cut from is the one thing in this sequence that would read as a mistake.</li>
+    <li>Playing, the card holds the clip and the wordmark and nothing else — no meta, no status, no progress, no buttons.</li>
+    <li>Only transform and opacity. No width, height, top, left, clip-path, filter or shadow is animated, and everything that moves is promoted before it is asked to.</li>
+    <li>The clip is rolled before the idle fires — started muted at opacity 0 the moment focus arrives and paused on a decoded frame a third of a second later — so there is no black frame when it appears. Nothing is added, removed or swapped mid-motion.</li>
+    <li><b>Bear Grylls, the Milwaukee Mile and FOX News @ Night dissolve to a still</b> rather than to a clip. Their masters arrived as .mov files of 66 to 108 MB, past what can be served here and with no transcoder to hand; the sequence is identical and what it lands on simply does not move. Drop an MP4 in and it takes over with no other change.</li>
+    <li>Any input reverses all of it in 350 ms and lands back on the first CTA. Back at rest the timer starts again, so pausing replays it every time.</li>
   </ul>
 
   <h3>Spec</h3>
   <ul>
     <li>Card x160 y200, 1621 × 724, radius 35 — thinner than Showcase's 804.</li>
     <li>Lockup x84 inside the card, 56 up from its floor, 588 wide, 32 px gaps. Logo box <b>420 × 150</b>, contained and bottom-aligned — smaller than Showcase's 520 × 180, because the card is thinner.</li>
-    <li>Breakout per show: Murder 67 · Doc 63 · Accused 20, one figure · Best Medicine 76 · Baywatch none.</li>
+    <li>Breakout per show: Baywatch 90 · Murder 67 · Doc 63 · Bear Grylls 69 · Best Medicine 76 · Milwaukee Mile 87 · FOX News @ Night 60.</li>
     <li>Living room only. One fixed 1920 × 1080 canvas, scaled to the window, never reflowed.</li>
-    <li>Flip through the slate with <b>Title ‹ ›</b> in the review bar, or <kbd>1</kbd>–<kbd>5</kbd>. <code>?idle=</code> sets the dwell; <code>?perf=1</code> logs the frame times of every motion.</li>
+    <li>Flip through the slate with <b>Title ‹ ›</b> in the review bar. <code>?idle=</code> sets the dwell; <code>?perf=1</code> logs the frame times of every motion.</li>
   </ul>
 
   <h3>Questions for review</h3>
   <ul>
-    <li><b>Accused cannot have both.</b> The man in glasses stands 48 px higher in the frame than the woman who breaks out, so the card's top edge cannot be below her hair and above his: the cast is contained only if nobody comes out. The breakout is 20 px — small on purpose — and he keeps 27 px of hair. Say the word and it goes to nobody out and everybody whole, or to a second cutout for him, which would be two figures out.</li>
-    <li>Only one figure breaks out in Murder and in Accused, because that is what the supplied cutouts contain. The rest of each cast stays inside the card, which reads well, but it is a choice worth making deliberately.</li>
-    <li>Both buttons are deferred actions, as in A and B. Where does <b>Watch now</b> live for a title that is already streaming?</li>
+    <li>Only one figure breaks out in Murder, because that is what the supplied cutout contains. The rest of the cast stays inside the card, which reads well, but it is a choice worth making deliberately.</li>
+    <li>Three titles dissolve to a still rather than a clip. That reads as deliberate at this size, but it is worth deciding whether a still is an acceptable resting end state or whether those three should simply not autoplay until there is footage.</li>
+    <li>With the player gone, there is nothing on screen during the clip that says how to get out of it. Every input does it, but nothing advertises it.</li>
   </ul>
 </template>
 
-<script src="../assets/js/data.js?v=121820b"></script>
-<script src="../assets/js/tv.js?v=121820b"></script>
-<script src="../assets/js/cutout.js?v=121820b"></script>
+<script src="../assets/js/data.js?v=r7"></script>
+<script src="../assets/js/tv.js?v=r7"></script>
+<script src="../assets/js/cutout.js?v=r7"></script>
 <script>
 (() => {
   const ORDER = CUT_ORDER;
@@ -95,19 +96,12 @@
 
   Cutout.mount(document.getElementById('unit'), SHOWS[ORDER[idx]]);
 
-  /* Per-show state for the two deferred CTAs. */
-  const added = new Set(), reminded = new Set();
+  /* Per-show state for the deferred CTA. */
+  const added = new Set();
 
   function paint() {
-    const k = ORDER[idx], s = SHOWS[k];
-    const on = added.has(k), rem = reminded.has(k);
-    const add = document.querySelector('[data-f="cta-add"]');
-    const rmd = document.querySelector('[data-f="cta-remind"]');
-    document.getElementById('cu-add').textContent = on ? 'In My Stuff' : 'Add to My Stuff';
-    document.getElementById('cu-remind').textContent = rem ? 'Reminder set' : 'Remind Me';
-    add.firstElementChild.outerHTML = TV.icon(on ? 'check' : 'plus');
-    rmd.firstElementChild.outerHTML = TV.icon(rem ? 'check' : 'bellplus');
-    return s;
+    TV.paintAdd(document.getElementById('unit'), added.has(ORDER[idx]));
+    return SHOWS[ORDER[idx]];
   }
 
   /* Re-skins the card with another title. The picker lives in the review
@@ -118,7 +112,7 @@
     Cutout.set(SHOWS[ORDER[idx]]);
     paint();
     TV.current = null;
-    TV.focusById(was && was.startsWith('cta-') ? was : 'cta-add', 'script');
+    TV.focusById(was && was.startsWith('cta-') ? was : 'cta-1', 'script');
   }
 
   const inUnit = el => el && el.dataset.group === 'cta';
@@ -127,7 +121,7 @@
     /* Starts off the unit, so the resting card is what you see first and
        the white button is what says focus has arrived. */
     start: 'nav-home',
-    primary: 'cta-add',
+    primary: 'cta-1',
     routes: {
       '@cta': { up: 'nav-home', down: 's0-0' }
     },
@@ -141,16 +135,14 @@
     onFocus(el) {
       Cutout.autoplay(inUnit(el), inUnit(el) ? el : null);
     },
+    /* The CTAs are per show now, so the routing is by position and what a
+       button does is read off the button, not off its id. */
     onSelect(el) {
-      const f = el.dataset.f, k = ORDER[idx], s = SHOWS[k];
-      if (f === 'cta-add') {
-        added.has(k) ? added.delete(k) : added.add(k); paint();
-        TV.toast(added.has(k) ? 'Added to My Stuff' : 'Removed from My Stuff', s.title); return true;
-      }
-      if (f === 'cta-remind') {
-        reminded.has(k) ? reminded.delete(k) : reminded.add(k); paint();
-        TV.toast(reminded.has(k) ? 'Reminder set' : 'Reminder removed', s.title + ' · ' + s.card.tagline); return true;
-      }
+      const act = el.dataset.act, k = ORDER[idx], s = SHOWS[k];
+      if (act === 'add') { added.has(k) ? added.delete(k) : added.add(k); paint();
+        TV.toast(added.has(k) ? 'Added to My Stuff' : 'Removed from My Stuff', s.title); return true; }
+      if (act === 'watch') { TV.toast(el.dataset.label, s.title); return true; }
+      if (act === 'info')  { TV.toast('Series details', s.title + ' · ' + s.card.status); return true; }
       return false;
     }
   });

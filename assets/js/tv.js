@@ -50,6 +50,67 @@
      artVars keeps the generated-gradient path alive for the live event in C,
      which has no supplied key art. The rest draw the real images, painted over
      the title's dominant tone so a slow load shows that rather than black. */
+  /* ---------------------------------------------------------------
+     The CTA row and the status line, shared by all three prototypes.
+
+     The copy, the order and the shape of these are the same in A, B and
+     C — that is the point of them living here rather than three times
+     over. A show declares what its buttons say in data.js and every
+     prototype renders the identical row from it.
+
+     Two buttons. The first is the primary, the second is either a second
+     text button or a 60 x 60 icon-only square, which is what `act:
+     "info"` means. Both hug their text; nothing is stretched to a width.
+
+     Ids are positional — cta-1 and cta-2 — because the labels change per
+     show and the routing cannot. `data-act` is what the prototype's
+     onSelect switches on. */
+  TV.ctaRow = function (c, cls) {
+    return [c.cta.primary, c.cta.secondary].map((d, i) => {
+      const only = d.act === 'info';
+      return `<div class="${cls}${only ? ' icon' : ''}" role="button" tabindex="0"`
+        + ` data-f="cta-${i + 1}" data-group="cta" data-act="${d.act}"`
+        + ` data-label="${esc(d.label)}" aria-label="${esc(d.label)}">${TV.icon(d.icon)}`
+        + (only ? '' : `<span data-cta="${i}">${esc(d.label)}</span>`) + '</div>';
+    }).join('');
+  };
+
+  /* The status line, and the progress bar that sits inline to the right
+     of it on the one title that is part-way through. */
+  TV.statusRow = (c, cls) => `<div class="${cls}"><span class="st-t">${esc(c.status)}</span>`
+    + (c.progress ? `<i class="st-bar"><b style="width:${Math.round(c.progress * 100)}%"></b></i>` : '')
+    + '</div>';
+
+  /* Re-labels whichever of the two buttons is the Add to My Stuff one,
+     wherever it sits in the row, and leaves the other alone. */
+  TV.paintAdd = function (root, on) {
+    const b = root.querySelector('[data-act="add"]');
+    if (!b) return;
+    const sp = b.querySelector('span');
+    if (sp) sp.textContent = on ? 'In My Stuff' : 'Add to My Stuff';
+    b.firstElementChild.outerHTML = TV.icon(on ? 'check' : 'plus');
+  };
+
+  /* ---------------- The autoplay source ----------------
+     Three of the slate arrived without an MP4 — Bear Grylls, the Milwaukee
+     Mile and FOX News @ Night ship as .mov masters far past what can be
+     served here, and there is no transcoder on this machine. Rather than
+     let those three simply have no autoplay, the show names a still and the
+     video element takes it as its poster: the whole sequence runs exactly
+     as it does for a clip, and what it dissolves into is a frame that does
+     not move. Drop an MP4 in as img.clip and it takes over with no other
+     change. hasMedia is what every prototype gates its dwell on, so a show
+     with neither stays at rest instead of running a sequence to nothing. */
+  TV.setMedia = function (video, s) {
+    if (!video) return false;
+    video.removeAttribute('src');
+    video.removeAttribute('poster');
+    if (s.img.clip) video.src = TV.root + s.img.clip;
+    else if (s.img.still) video.poster = TV.root + s.img.still;
+    return TV.hasMedia(video);
+  };
+  TV.hasMedia = v => !!(v && (v.getAttribute('src') || v.getAttribute('poster')));
+
   TV.artVars = a => Object.entries(a).map(([k, v]) => `--${k}:${v}`).join(';');
   const esc = s => String(s).replace(/"/g, '&quot;');
   /* single-quoted url() so these can sit inside a double-quoted style attribute */

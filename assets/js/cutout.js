@@ -26,9 +26,6 @@
   const QS = new URLSearchParams(location.search);
 
   const NET_LOGO = 'assets/img/fox-logo.png';
-  /* The supplied player overlay, trimmed of the one-pixel frame it was
-     exported with and resampled to the canvas. */
-  const SCRIM = 'assets/img/player-scrim.png';
 
   /* The canvas and the card, the two fixed things in here. */
   const W = 1920, H = 1080;
@@ -44,16 +41,12 @@
      before anything has been laid out or scaled. */
   const LOCK = { x: CARD.x + 84, ctaBottom: CARD.y + CARD.h - 56, ctaH: 60, gap: 32, logoH: 150 };
 
-  /* The player frame, to its own coordinates. The logo box there has the
-     same 2.8 aspect as the card's, which is what lets one uniform scale
-     carry any of the five logos from one to the other and land exactly:
-     object-fit resolves the same way in both, so the travel is a scale
-     and a translate and nothing else. */
-  const PLAYER = {
-    logoW: 240.8, logoH: 86,          /* 420 x 150 at 0.573333 */
-    logoX: 84, logoBottom: 727,
-    metaX: 90, metaTop: 744, metaK: 1.5
-  };
+  /* Where the wordmark parks while the clip runs — in the card now, not
+     on a player frame, because there is no player frame any more. Canvas
+     coordinates: left 243, top 735, capped at 98 tall, so its baseline
+     lands at 833. The left edge is a pixel off the lockup's own, which is
+     what makes the travel read as a drop rather than a drift. */
+  const PARK = { logoX: 243, logoTop: 735, logoH: 98 };
 
   let host = null, show = null, root = null, stage = null;
   let video = null, meta = null, lock = null;
@@ -65,27 +58,6 @@
 
   const aboveRow = () => ((window.SHELVES && SHELVES[1] && SHELVES[1].items) || [])
     .slice(0, 7).map(([, bg]) => `<i style="${TV.cardBg(bg)}"></i>`).join('');
-
-  /* The player's own furniture, straight off the frame. Chapter ticks as
-     a share of the scrubber, so they stay put at any width. */
-  const TICKS = [34.9, 48.9, 63.2, 77.2];
-  const player = () => `
-    <div class="cu-player" aria-hidden="true">
-      <div class="cu-pctrls">
-        <i><svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4 4.5v4.2h4.2"/></svg></i>
-        <i><svg class="solid" viewBox="0 0 24 24"><path d="M5 5.4v13.2c0 .8.9 1.3 1.6.9l9.2-6.6c.6-.4.6-1.4 0-1.8L6.6 4.5C5.9 4.1 5 4.6 5 5.4z"/><rect x="17.6" y="4.3" width="2.1" height="15.4" rx="1"/></svg></i>
-        <i><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2.4"/><path d="M10 10.3a2.6 2.6 0 1 0 0 3.4M17.5 10.3a2.6 2.6 0 1 0 0 3.4"/></svg></i>
-      </div>
-      <div class="cu-scrub">
-        <div class="cu-track">
-          <i class="cu-fill"></i>
-          ${TICKS.map(t => `<i class="cu-tick" style="left:${t}%"></i>`).join('')}
-          <i class="cu-knob"></i>
-        </div>
-        <div class="cu-times"><span class="cu-now">26m</span><span class="cu-dur">1h 35m</span></div>
-      </div>
-      <div class="cu-explore">EXPLORE <svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></div>
-    </div>`;
 
   /* Two windows on one plate. The plate is written out twice because the
      two windows clip differently — the card on all four sides, the cutout
@@ -110,21 +82,17 @@
       <div class="cu-plate">
         <img class="cu-cut" src="${TV.root}${s.cut.cut}" alt="">
       </div>
+      <div class="cu-cutcorner"></div>
     </div>` : ''}
-    <div class="cu-scrim" aria-hidden="true"><img src="${TV.root}${SCRIM}" alt=""></div>
     <div class="cu-ui">
       <div class="cu-lock">
         <div class="cu-logobox"><img class="cu-logo" src="${TV.root}${s.img.logo}" alt="${esc(s.title)}"></div>
         <div class="cu-meta">
           ${metaRow(s.card)}
-          <div class="cu-tagline">${esc(s.card.tagline)}</div>
+          ${TV.statusRow(s.card, 'cu-tagline')}
         </div>
-        <div class="cu-ctas">
-          <div class="cu-btn" role="button" tabindex="0" data-f="cta-add" data-group="cta" data-label="Add to My Stuff" data-sub="Adds the title to My Stuff">${TV.icon('plus')}<span id="cu-add">Add to My Stuff</span></div>
-          <div class="cu-btn" role="button" tabindex="0" data-f="cta-remind" data-group="cta" data-label="Remind Me" data-sub="Sets a reminder for the premiere">${TV.icon('bellplus')}<span id="cu-remind">Remind Me</span></div>
-        </div>
+        <div class="cu-ctas">${TV.ctaRow(s.card, 'cu-btn')}</div>
       </div>
-      ${player()}
     </div>`;
 
   /* ---------------- The plate ----------------
@@ -191,31 +159,38 @@
     if (c.cut && c.cutX != null && c.cutY != null) {
       const a = fallAt(tx + sc * c.cutX, Math.min(CARD.y + CARD.h, ty + sc * c.cutY));
       if (a > 0.12) {
-        console.warn('[limelight] cutout: the corner fall reaches the cutout for',
-          s.title, { alphaOnTheFigure: +a.toFixed(3) });
+        console.info('[limelight] cutout: the corner fall reaches the cutout for',
+          s.title, { alphaOnTheFigure: +a.toFixed(3) },
+          '- matched on the figure by .cu-cutcorner, so there is no seam.');
       }
     }
+    /* The same translate and scale again, written as a mask placement,
+       so the copy of the corner fall that rides on the cutout is masked
+       by the cutout in exactly the place the cutout is drawn. */
     return {
       '--tx': tx.toFixed(2) + 'px',
       '--ty': ty.toFixed(2) + 'px',
       '--s': sc.toFixed(5),
-      '--gx': gx.toFixed(1) + 'px'
+      '--gx': gx.toFixed(1) + 'px',
+      '--cut-mask': c.cut ? `url('${TV.root}${c.cut}')` : 'none',
+      '--cut-size': (W * sc).toFixed(2) + 'px ' + (H * sc).toFixed(2) + 'px',
+      '--cut-pos': tx.toFixed(2) + 'px ' + ty.toFixed(2) + 'px'
     };
   }
 
-  /* Where the title and the meta line have to travel to land on the
-     player frame. Both are one transform about a corner that is easy to
-     reason about — the logo about its bottom-left, the meta about its
-     top-left — so the travel is exact rather than nearly right. */
+  /* Where the wordmark travels to while the clip runs. One transform
+     about its bottom-left corner, so the scale cannot move the corner the
+     translate is aiming at and the landing is exact rather than nearly
+     right. The meta no longer travels at all — it fades where it stands,
+     along with the status line and the buttons. */
   function travel() {
     if (!meta || !lock) return;
     const gap = parseFloat(getComputedStyle(lock).rowGap) || LOCK.gap;
     const metaTop = LOCK.ctaBottom - LOCK.ctaH - gap - meta.offsetHeight;
     const logoBottom = metaTop - gap;
+    const parkBottom = PARK.logoTop + PARK.logoH;
     root.style.setProperty('--logo-tf',
-      `translate(${(PLAYER.logoX - LOCK.x).toFixed(2)}px, ${(PLAYER.logoBottom - logoBottom).toFixed(2)}px) scale(${(PLAYER.logoH / LOCK.logoH).toFixed(6)})`);
-    root.style.setProperty('--meta-tf',
-      `translate(${(PLAYER.metaX - LOCK.x).toFixed(2)}px, ${(PLAYER.metaTop - metaTop).toFixed(2)}px) scale(${PLAYER.metaK})`);
+      `translate(${(PARK.logoX - LOCK.x).toFixed(2)}px, ${(parkBottom - logoBottom).toFixed(2)}px) scale(${(PARK.logoH / LOCK.logoH).toFixed(6)})`);
   }
 
   const vars = s => Object.assign({
@@ -232,7 +207,9 @@
      own controls — so there is nothing here to keep in step with it;
      this only decides when it starts and when the clip is paused on the
      way out. */
-  const MOTION = 1000;
+  /* 650 in, 350 out. The sequence happens inside the card now, so there
+     is no screen to open and nothing that needs a second to travel. */
+  const MOTION = 650, EXIT = 350;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /* A frame-time recorder for review. Off unless ?perf=1, and it only
@@ -286,7 +263,7 @@
      wait for. */
   let rolled = false, rollT = 0;
   function preroll() {
-    if (rolled || !video || !video.src) return;
+    if (rolled || !TV.hasMedia(video) || !video.getAttribute('src')) return;
     rolled = true;
     try { video.currentTime = 0; } catch (e) {}
     const p = video.play();
@@ -306,7 +283,7 @@
 
   function dwell() {
     clearTimeout(dwellT); dwellT = 0;
-    if (!armed || playing || !video || !video.src) return;
+    if (!armed || playing || !TV.hasMedia(video)) return;
     dwellT = setTimeout(() => { dwellT = 0; start(); }, IDLE_MS);
   }
 
@@ -341,7 +318,7 @@
       outT = 0;
       if (!playing && video) video.pause();
       dwell();
-    }, still.matches ? 0 : MOTION);
+    }, still.matches ? 0 : EXIT);
   }
 
   /* Every key is an input. At rest it restarts the dwell; with the card
@@ -356,7 +333,7 @@
     if (!open) return;
     const swallow = e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'
       || e.key === 'Escape' || e.key === 'Backspace';
-    if (swallow) { e.preventDefault(); e.stopPropagation(); TV.focusById('cta-add', 'script'); }
+    if (swallow) { e.preventDefault(); e.stopPropagation(); TV.focusById('cta-1', 'script'); }
   }
 
   window.Cutout = {
@@ -421,9 +398,9 @@
       video.playsInline = true;
       /* No loop. The clip plays once and the card puts itself back. */
       video.loop = false;
-      video.addEventListener('ended', () => { stop(); TV.focusById('cta-add', 'script'); });
+      video.addEventListener('ended', () => { stop(); TV.focusById('cta-1', 'script'); });
       rolled = false; clearTimeout(rollT); rollT = 0;
-      if (s.img.clip) video.src = TV.root + s.img.clip;
+      TV.setMedia(video, s);
 
       /* Decode the overlay and the cutout off the critical path, so the
          first frame of the expand is not the first time either is

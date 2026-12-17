@@ -187,13 +187,19 @@
    The title block — logo, meta, callout — is now one group, and the gap from
    it to the buttons is 40 rather than 24. That is the whole of Vida's second
    note: the title reads as a unit and the buttons read as a separate thing to
-   act on, instead of one long column of evenly spaced items. */
-.ll-block { position: absolute; left: 84px; bottom: 66px; width: 588px;
+   act on, instead of one long column of evenly spaced items.
+
+   The whole lockup then rides 70 px higher than it did (bottom 66 -> 153):
+   the art is large now, and the copy sitting that bit further up keeps the
+   buttons clear of the lower edge and gives the figure more room below. At
+   804 tall that puts the CTA row at y 591, the title block at 492 and the
+   logo baseline at 464. */
+.ll-block { position: absolute; left: 84px; bottom: 153px; width: 588px;
   display: flex; flex-direction: column; align-items: flex-start; gap: 40px; }
 
 /* Logo, meta and callout, grouped. The meta sits directly under the logo and
    the callout directly under the meta: 20 and 14, against the 40 below. */
-.ll-title { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.ll-title { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
 .ll-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 
 /* The logo safe area. 520 x 180, contained, bottom-left, so the baseline
@@ -214,7 +220,11 @@
    37 px the spec asks for between the mark and the first meta item. */
 .ll-net { width: 37px; height: 16px; margin-right: 22px; object-fit: contain; }
 
-.ll-callout { font-size: 20px; line-height: 24.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .045em; color: var(--accent, #3CFF8A); }
+.ll-callout { display: flex; align-items: center; gap: 18px;
+  font-size: 20px; line-height: 24.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .045em; color: var(--accent, #3CFF8A); }
+/* The progress bar that rides on a status line lives in tv.css: all three
+   prototypes draw it, and only tv.css is loaded by all three. */
 
 /* ================= 13 — THE BUTTONS =================
    The primary is solid white and stays solid white, so the card says what it
@@ -234,9 +244,14 @@
   font-size: 24px; line-height: 32px; font-weight: 600; white-space: nowrap; }
 .ll-btn .ico { width: 32px; height: 32px; stroke-width: 2; }
 
-.ll-btn.solid  { background: #fff; color: #171717; }
-.ll-btn.glass  { background: rgba(255,255,255,.14); color: #F3F3F3;
+/* Primary by position, not by a class on the markup: the shared row in
+   tv.js emits the same two buttons for every prototype, and which one is
+   solid is this card's decision rather than the data's. */
+.ll-ctas .ll-btn:first-child { background: #fff; color: #171717; }
+.ll-ctas .ll-btn:not(:first-child) { background: rgba(255,255,255,.14); color: #F3F3F3;
   -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+/* An info button is a 60 x 60 square with the glyph and nothing else. */
+.ll-btn.icon { width: 60px; padding: 0; gap: 0; }
 .ll-btn.liquid { background: rgba(255,255,255,.10); color: #F3F3F3;
   -webkit-backdrop-filter: blur(32px) saturate(1.6); backdrop-filter: blur(32px) saturate(1.6);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,255,255,.22); }
@@ -248,8 +263,14 @@
 .ll-btn.focused::after { opacity: 1; }
 
 /* ================= 14 — THE CARD EDGE =================
-   A 2 px bright pink stroke inside the card, on the card's own
-   35 px radius, and the lit part of it travels.
+   A 2 px stroke inside the card, on the card's own 35 px radius, in that
+   show's accent — and it is an ombre rather than one flat colour: three
+   stops, dark to light, that shift around the perimeter as it turns.
+
+   This replaces the bright pink comet. Pink was not any show's colour and
+   the lit head read as a loading indicator — something was happening,
+   once a lap, forever. A soft shift of the show's own accent says the
+   same thing the card says, quietly, and goes on saying it.
 
    Drawn as a gradient in the padding box with the content box masked
    out, which is the only way to put a gradient in a border and keep the
@@ -257,26 +278,19 @@
    a 2 px line at the very edge of the card is the one thing nothing
    should be allowed to cover.
 
-   The travelling version is a conic gradient whose `from` angle is a
-   registered custom property, so the browser interpolates it as an angle
-   rather than stepping it as an unknown token — that registration is the
-   whole trick, and without it the stroke would jump rather than turn.
-   One lap every 8 s, linear, and 476 − 116 = 360, so the loop closes on
-   itself and there is no seam at the start point.
+   The `from` angle is a registered custom property, so the browser
+   interpolates it as an angle rather than stepping it as an unknown
+   token — that registration is the whole trick, and without it the
+   stroke would jump rather than turn. One lap every 8 s, linear.
 
-   A conic gradient measures clockwise from twelve o'clock, and on a
-   1621 × 804 card the bottom-right corner sits at atan2(810.5, 402) =
-   116.4°. The lit arc runs from 0° to 122° of the gradient's own space,
-   and because the pattern rotates clockwise the end with the larger
-   offset is the leading one — so the head sits 116° ahead of `--edge-a`,
-   the stops run transparent at the tail up to full pink at the head,
-   and the sweep starts at 0° to put that head on the bottom-right
-   corner. 122° is 34 % of the sweep. (34 % of
-   the angle is not exactly 34 % of the perimeter on a rectangle this
-   wide — the corners fall at 63.6° and 116.4° rather than at 45° — but
-   it is within a couple of points of it, and the same tolerance makes
-   the head sweep the short sides faster than the long ones, which is
-   what a conic gradient does and what reads as a sweep.) */
+   The stop list is palindromic — omb1, omb2, omb3, omb2, omb1 at 0, 90,
+   180, 270 and 360 — so the colour at 360° is the colour at 0° and the
+   loop closes on itself with no seam to find.
+
+   Two shows ask for less of it: FOX News @ Night carries its stroke at
+   .65, because its accent is text-only and a full-strength cyan edge
+   would be the cyan surface the brief rules out. --omb-op is how a show
+   says so. */
 @property --edge-a {
   syntax: '<angle>';
   inherits: false;
@@ -289,16 +303,13 @@
 }
 
 .ll-edge { position: absolute; inset: 0; border-radius: 35px; padding: 2px; pointer-events: none;
-  background: conic-gradient(from var(--edge-a) at 50% 50%,
-    color-mix(in srgb, #ff1493 0%, transparent) 0deg,
-    color-mix(in srgb, #ff1493 5%, transparent) 24deg,
-    color-mix(in srgb, #ff1493 15%, transparent) 52deg,
-    color-mix(in srgb, #ff1493 36%, transparent) 80deg,
-    color-mix(in srgb, #ff1493 66%, transparent) 101deg,
-    #ff1493 114deg,
-    #ff1493 118deg,
-    color-mix(in srgb, #ff1493 0%, transparent) 122deg,
-    color-mix(in srgb, #ff1493 0%, transparent) 360deg);
+  opacity: var(--omb-op, 1);
+  background: conic-gradient(from var(--edge-a),
+    var(--omb1, #3CFF8A)   0deg,
+    var(--omb2, #3CFF8A)  90deg,
+    var(--omb3, #3CFF8A) 180deg,
+    var(--omb2, #3CFF8A) 270deg,
+    var(--omb1, #3CFF8A) 360deg);
   animation: ll-edge-lap 8s linear infinite;
   -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
           mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
@@ -315,22 +326,14 @@
    for as long as the card is up is exactly what is being asked about. */
 .ll.edge-static .ll-edge {
   animation: none;
-  background: radial-gradient(1500px 900px at 100% 100%,
-    #ff1493 0%, #ff1493 10%,
-    color-mix(in srgb, #ff1493 55%, transparent) 34%,
-    color-mix(in srgb, #ff1493 22%, transparent) 54%,
-    color-mix(in srgb, #ff1493 6%, transparent) 72%,
-    transparent 88%); }
+  background: linear-gradient(135deg,
+    var(--omb1, #3CFF8A) 0%, var(--omb2, #3CFF8A) 50%, var(--omb3, #3CFF8A) 100%); }
 
 @media (prefers-reduced-motion: reduce) {
   .ll-edge {
     animation: none;
-    background: radial-gradient(1500px 900px at 100% 100%,
-      #ff1493 0%, #ff1493 10%,
-      color-mix(in srgb, #ff1493 55%, transparent) 34%,
-      color-mix(in srgb, #ff1493 22%, transparent) 54%,
-      color-mix(in srgb, #ff1493 6%, transparent) 72%,
-      transparent 88%); }
+    background: linear-gradient(135deg,
+      var(--omb1, #3CFF8A) 0%, var(--omb2, #3CFF8A) 50%, var(--omb3, #3CFF8A) 100%); }
 }
 
 /* ================= Parallax =================
@@ -464,19 +467,25 @@
    image, and they are what hold the lockup legible over whatever the clip
    is doing. The soft wedge goes with the shade, because it is a blurred
    copy of the key art and over a different picture it reads as a ghost. */
-.ll { --logo-drop: 0px; }
+.ll { --logo-drop: 0px; --logo-scale: 1; }
 
 .ll-ctas    { transition: opacity 400ms var(--ease) 700ms, transform 400ms var(--ease) 700ms; }
 .ll-quipin,
 .ll-meta    { transition: opacity 500ms var(--ease) 400ms, transform 500ms var(--ease) 400ms; }
 .ll-artdim  { transition: transform 600ms var(--ease), opacity 500ms var(--ease) 400ms; }
-.ll-logobox { transition: transform 900ms var(--ease) 0ms; }
+/* The origin is the bottom-left corner because that is the corner the drop
+   is aimed at: scaling about it leaves the baseline exactly where the
+   translate puts it, whatever the wordmark's own proportions are. */
+.ll-logobox { transform-origin: left bottom; transition: transform 900ms var(--ease) 0ms; }
 
-.ll.playing .ll-ctas    { opacity: 0; transform: translateY(10px); transition-delay: 0ms; }
+.ll.playing .ll-ctas    { opacity: 0; transform: translateY(10px); transition-delay: 0ms;
+  pointer-events: none; }
 .ll.playing .ll-quipin,
-.ll.playing .ll-meta    { opacity: 0; transform: translateY(20px); transition-delay: 200ms; }
+.ll.playing .ll-meta    { opacity: 0; transform: translateY(20px); transition-delay: 200ms;
+  pointer-events: none; }
 .ll.playing .ll-artdim  { opacity: .32; transition-delay: 200ms; }
-.ll.playing .ll-logobox { transform: translateY(var(--logo-drop)); transition-delay: 200ms; }
+.ll.playing .ll-logobox { transition-delay: 200ms;
+  transform: translateY(var(--logo-drop)) scale(var(--logo-scale)); }
 
 /* Beat 3, and all of it is one direction: the key art and the blurred copy
    of it go, uncovering a clip that was already there at full opacity. The

@@ -51,18 +51,20 @@
 
   --page: #121212;
   --e: cubic-bezier(.22, 1, .36, 1);
-  --fall: 400ms;   /* the title's glide, the cutout and the glow clearing */
-  --open: 600ms;   /* the card opening to the screen                       */
-  --ui: 300ms;     /* the player's controls, the tagline and the buttons   */
-  --blur-t: 200ms; /* the corner's live blur, dropped before anything moves */
+  /* The sequence is 650 ms in and 350 ms out, and all of it happens
+     inside the card: nothing opens to the screen any more. */
+  --cut-out: 550ms;  /* the cutout clearing                                */
+  --cross: 600ms;    /* the clip coming up over the art                    */
+  --logo-mv: 600ms;  /* the wordmark's glide down to its parked place      */
+  --ui: 400ms;       /* the meta, the status line and the buttons leaving  */
+  --exit: 350ms;     /* every one of the above, on the way back            */
   --focus: 160ms;
 }
 
 /* The row above, scrolled past. Page context, clipped to the strip above
    the card so it can never reach past the nav. Not a focus target. */
 .cu-topclip { position: absolute; left: 0; top: 0; width: 1920px; height: var(--card-y);
-  overflow: hidden; pointer-events: none;
-  transition: opacity var(--ui) var(--e) 700ms; }
+  overflow: hidden; pointer-events: none; }
 .cu-above { position: absolute; left: var(--card-x); top: -54px; display: flex; gap: 42px; }
 .cu-above i { flex: none; display: block; width: 252px; height: 142px; border-radius: 12px; }
 
@@ -93,8 +95,8 @@
   will-change: opacity;
   -webkit-mask-image: linear-gradient(to bottom, transparent 124px, #000 168px, #000 944px, transparent 980px);
   mask-image: linear-gradient(to bottom, transparent 124px, #000 168px, #000 944px, transparent 980px);
-  /* 600–1000 coming back, the mirror of the 0–400 it goes out over. */
-  transition: opacity var(--fall) var(--e) 600ms; }
+  /* The glow stays lit all the way through: the card never stops being a
+     card, so there is nothing for it to stop backlighting. */ }
 .cu-glow i { position: absolute; display: block;
   left: var(--card-x); top: var(--card-y);
   width: var(--card-w); height: var(--card-h); border-radius: var(--card-r); }
@@ -119,26 +121,24 @@
 .cu-win, .cu-cutwin { position: absolute; inset: 0; }
 
 .cu-win {
-  clip-path: inset(var(--c-t) var(--c-r) var(--c-b) var(--c-l) round var(--card-r) var(--card-r) var(--card-r) var(--card-r));
-  will-change: clip-path;
-  transition: clip-path var(--open) var(--e) 400ms; }
+  clip-path: inset(var(--c-t) var(--c-r) var(--c-b) var(--c-l) round var(--card-r) var(--card-r) var(--card-r) var(--card-r)); }
 
 /* The top side is open, so whatever the card was clipping off the top of
    the picture carries on above it. Everything else is the card exactly. */
 .cu-cutwin { pointer-events: none;
   clip-path: inset(0px var(--c-r) var(--c-b) var(--c-l) round 0px 0px var(--card-r) var(--card-r));
-  will-change: clip-path, opacity;
-  transition: opacity var(--fall) var(--e) 600ms, clip-path var(--open) var(--e) 400ms; }
+  will-change: opacity, transform;
+  transition: opacity var(--exit) var(--e) 0ms, transform var(--exit) var(--e) 0ms; }
 
 /* The one transform. Both plates carry this rule and read the same three
    properties, so art and cutout are the same pixels in the same place by
-   construction rather than by two calculations agreeing. At rest it is a
-   cover fit of the card; playing, it is the identity — the art at its own
-   1920 x 1080 — so the picture grows as the window opens. */
+   construction rather than by two calculations agreeing. It is a cover
+   fit of the card in both states — the card stays a card, so the picture
+   never has to grow — which is also what keeps the clip in register with
+   the art it is dissolving over. */
 .cu-plate { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
-  transform-origin: 0 0; will-change: transform;
-  transform: translate(var(--tx), var(--ty)) scale(var(--s));
-  transition: transform var(--open) var(--e) 400ms; }
+  transform-origin: 0 0;
+  transform: translate(var(--tx), var(--ty)) scale(var(--s)); }
 
 .cu-art, .cu-cut, .cu-video { position: absolute; left: 0; top: 0;
   width: 1920px; height: 1080px; display: block; }
@@ -150,8 +150,8 @@
    figures are lit by the glow behind them, not by a filter on them. */
 .cu-art, .cu-cut, .cu-video { filter: saturate(1.18) contrast(1.06) brightness(1.04); }
 
-.cu-video { opacity: 0; object-fit: cover;
-  transition: opacity var(--open) var(--e) 400ms; }
+.cu-video { opacity: 0; object-fit: cover; will-change: opacity;
+  transition: opacity var(--exit) var(--e) 0ms; }
 
 /* ================= THE CORNER =================
    One soft fall of the show's deep base out of the card's bottom-left
@@ -194,10 +194,15 @@
    gentle, so there is no band, and only there to keep the light at the
    top of the picture while the weight sits on the lockup.
 
-   It is also what keeps the fall off every cutout. The leftmost figure
-   in the set is Accused's blonde, at x = 828; the fall is under .09
-   everywhere she stands, which is four levels on a dark dress and
-   cannot draw a silhouette. cutout.js checks it per show. */
+   The cutout used to have to stay out of it: the figure sits above the
+   fall, so where the fall reached a figure the plate under it was shaded
+   and the figure was not, and the join drew a silhouette. That is no
+   longer a constraint anybody has to frame around. .cu-cutcorner is the
+   same fall again, over the cutout, masked by the cutout's own alpha, so
+   the figure takes exactly the shade the plate takes and the two can only
+   ever agree. cutout.js still measures it and still says so, because a
+   figure deep in the fall is a framing choice worth knowing about even
+   when it is no longer a defect. */
 .cu {
   --fall-d: linear-gradient(72deg, #000 0%, rgba(0,0,0,.97) 8%, rgba(0,0,0,.89) 15%,
     rgba(0,0,0,.77) 22%, rgba(0,0,0,.58) 28%, rgba(0,0,0,.39) 31.8%, rgba(0,0,0,.29) 34.7%,
@@ -214,27 +219,44 @@
     rgba(var(--base2), .28) 34.7%, rgba(var(--base2), .19) 37.6%, rgba(var(--base2), .105) 40.6%,
     rgba(var(--base2), 0) 43%);
   -webkit-mask-image: var(--fall-y); mask-image: var(--fall-y);
-  /* 400–1000 on the way back, the mirror of the 0–600 it fades out
-     over; the scrim it swaps with runs on the same two windows. */
-  transition: opacity var(--open) var(--e) 400ms; }
+  /* The corner gradient stays in both states — it is the card's own
+     treatment, and the card is still there. */ }
+
+/* The same fall again, over the cutout and masked to it.
+
+   The mask has to be the cutout in the plate's own place, and the plate's
+   transform is a translate and a uniform scale — which is exactly what
+   mask-position and mask-size are. So the same three custom properties
+   that place the plate place the mask, and registration is guaranteed by
+   construction here as well, rather than by two numbers agreeing. */
+.cu-cutcorner { position: absolute; inset: 0; pointer-events: none;
+  background: inherit; }
+.cu-cutwin .cu-cutcorner {
+  background:
+  linear-gradient(72deg,
+    rgba(var(--base), .94) 0%, rgba(var(--base), .92) 8%, rgba(var(--base2), .85) 15%,
+    rgba(var(--base2), .73) 22%, rgba(var(--base2), .55) 28%, rgba(var(--base2), .37) 31.8%,
+    rgba(var(--base2), .28) 34.7%, rgba(var(--base2), .19) 37.6%, rgba(var(--base2), .105) 40.6%,
+    rgba(var(--base2), 0) 43%);
+  -webkit-mask-image: var(--cut-mask), var(--fall-y);
+          mask-image: var(--cut-mask), var(--fall-y);
+  -webkit-mask-size: var(--cut-size), 100% 100%;
+          mask-size: var(--cut-size), 100% 100%;
+  -webkit-mask-position: var(--cut-pos), 0 0;
+          mask-position: var(--cut-pos), 0 0;
+  -webkit-mask-repeat: no-repeat, no-repeat;
+          mask-repeat: no-repeat, no-repeat;
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
 
 .cu-cornerblur { position: absolute; inset: 0; pointer-events: none;
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   -webkit-mask-image: var(--fall-d), var(--fall-y);
   mask-image: var(--fall-d), var(--fall-y);
   -webkit-mask-composite: source-in; mask-composite: intersect;
-  /* Last thing back, 800–1000 — the mirror of being first to go. */
-  transition: opacity var(--blur-t) var(--e) 800ms; }
+  /* Stays too: nothing expands, so nothing has to pay for it. */ }
 
-/* ================= THE PLAYER'S OWN SCRIM =================
-   The supplied overlay, full bleed, above the picture and below the
-   lockup. The card's corner fades out over exactly the window this
-   fades in over, so the colour in the corner melts into the black
-   rather than being swapped for it. */
-.cu-scrim { position: absolute; inset: 0; pointer-events: none; opacity: 0;
-  will-change: opacity;
-  transition: opacity var(--open) var(--e) 400ms; }
-.cu-scrim img { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+/* The player's own scrim is gone with the player: the clip runs inside
+   the card, so there is no full-screen black for a scrim to sit on. */
 
 /* ================= THE LOCKUP =================
    Above everything in both states. */
@@ -258,126 +280,85 @@
    land exactly on the frame — contain resolves the same way in both. */
 .cu-logobox { width: var(--logo-w); height: var(--logo-h); transform-origin: left bottom;
   will-change: transform;
-  transition: transform var(--fall) var(--e) 100ms; }
+  transition: transform var(--exit) var(--e) 0ms; }
 .cu-logo { display: block; width: 100%; height: 100%;
   object-fit: contain; object-position: left bottom; }
 
 .cu-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 17px; }
-.cu-metarow { display: flex; align-items: center; gap: 19px; font-size: 18px; font-weight: 500; color: #fff;
-  transform-origin: left top; will-change: transform;
-  transition: transform var(--fall) var(--e) 100ms, color var(--fall) var(--e) 100ms; }
+.cu-metarow { display: flex; align-items: center; gap: 19px; font-size: 18px; font-weight: 500; color: #fff; }
 .cu-metarow b { font-weight: 500; }
 .cu-metarow s { text-decoration: none; opacity: .45; font-size: 15px; }
 .cu-net { width: 37px; height: 16px; margin-right: 22px; object-fit: contain; }
-.cu-tagline { font-size: 20px; line-height: 24.5px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .045em; color: var(--accent, #3CFF8A);
-  transition: opacity var(--ui) var(--e) 700ms; }
+/* The status line, and Doc's progress bar inline on the right of it. */
+.cu-tagline { display: flex; align-items: center; gap: 18px;
+  font-size: 20px; line-height: 24.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .045em; color: var(--accent, #3CFF8A); }
 
-.cu-ctas { display: flex; gap: 13px;
-  transition: opacity var(--ui) var(--e) 700ms; }
-.cu-btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+/* The meta, the status line and the buttons all leave together and come
+   back together, so the fade sits on the two blocks rather than on each
+   line inside them. */
+.cu-meta, .cu-ctas { will-change: opacity, transform;
+  transition: opacity var(--exit) var(--e) 0ms, transform var(--exit) var(--e) 0ms; }
+
+.cu-ctas { display: flex; gap: 13px; }
+.cu-btn { display: inline-flex; align-items: center; justify-content: center; gap: 13px;
   height: 60px; padding: 0 32px; border-radius: 12px;
   font-size: 24px; line-height: 32px; font-weight: 600; white-space: nowrap;
   background: rgba(255,255,255,.16); color: #F3F3F3;
   -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
   transition: background var(--focus), color var(--focus); }
+.cu-ctas .cu-btn:first-child { background: #fff; color: #171717; }
+.cu-btn.icon { width: 60px; padding: 0; gap: 0; }
 .cu-btn .ico { width: 32px; height: 32px; stroke-width: 2; }
-.cu-btn.focused { background: #fff; color: #242424; }
+.cu-btn.focused { background: #fff; color: #242424;
+  box-shadow: 0 0 0 3px rgba(255,255,255,.38); }
 .cu-btn:focus, .cu-btn:focus-visible { outline: none; }
 
-/* ================= THE PLAYER =================
-   Everything below is the attached frame, to its own coordinates. It is
-   not in the card's flow and never moves; it simply is not there until
-   the card has become the screen. */
-.cu-player { position: absolute; inset: 0; pointer-events: none; opacity: 0;
-  will-change: opacity;
-  transition: opacity var(--ui) var(--e) 0ms; }
-
-.cu-pctrls { position: absolute; left: 90px; top: 838px; display: flex; align-items: center; gap: 45px; }
-.cu-pctrls i { display: flex; align-items: center; justify-content: center; width: 32px; height: 34px; }
-.cu-pctrls svg { width: 30px; height: 30px; fill: none; stroke: #fff; stroke-width: 1.9;
-  stroke-linecap: round; stroke-linejoin: round; }
-.cu-pctrls svg.solid { fill: #fff; stroke: none; }
-
-.cu-scrub { position: absolute; left: 90px; right: 90px; top: 912px; }
-.cu-track { position: relative; height: 6px; border-radius: 3px; background: rgba(255,255,255,.3); }
-.cu-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 21.4%; border-radius: 3px;
-  background: linear-gradient(90deg, #E7DCCB, #D9CDBB); }
-.cu-tick { position: absolute; top: 0; width: 14px; height: 6px; border-radius: 3px;
-  background: rgba(255,255,255,.55); transform: translateX(-7px); }
-.cu-knob { position: absolute; left: 21.4%; top: 3px; width: 32px; height: 32px; border-radius: 50%;
-  background: #fff; transform: translate(-50%, -50%); }
-.cu-times { position: relative; margin-top: 18px; height: 26px;
-  font-size: 22px; font-weight: 500; line-height: 26px; }
-.cu-now { position: absolute; left: 21.4%; transform: translateX(-50%); color: #fff; }
-.cu-dur { position: absolute; right: 0; color: rgba(255,255,255,.5); }
-
-.cu-explore { position: absolute; left: 0; right: 0; top: 1002px;
-  display: flex; align-items: center; justify-content: center; gap: 12px;
-  font-size: 20px; font-weight: 600; letter-spacing: .09em; color: #fff; }
-.cu-explore svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2;
-  stroke-linecap: round; stroke-linejoin: round; }
-
 /* ================= AUTOPLAY =================
-   One continuous 1000 ms motion, and the order is: the card becomes the
-   screen first, and only then does the lockup move.
+   Three states, and the card never stops being the card. There is no jump
+   to a full-screen player any more: the clip plays inside the same
+   1621 x 724 rounded rectangle the art was in, the glow stays lit, and
+   the page behind it is untouched.
 
-     0–200    the corner's backdrop blur goes. It is the one expensive
-              thing in the unit — a live blur of whatever is behind it —
-              and it is gone before anything moves, so no frame of the
-              expand has to pay for it
-     0–300    the tagline and both buttons fade out
-     0–600    the card opens to the full 1920 x 1080 and its radius to 0
-              while the plate travels to its natural size, so the picture
-              grows with the card, and the clip crossfades up over the
-              art. Over the same window the card's corner colour fades
-              out as the player's black scrim fades in, each exactly what
-              the other is not, so the colour melts rather than swaps
-     0–400    the cutout and the glow fade out, a clear 200 ms before the
-              card finishes filling the screen. Neither ever lingers
-     500–900  and only now, with the video filling the screen, the title
-              and the meta line glide to their exact places on the player
-              frame — one transform each, landing on the frame rather
-              than near it, so there is nothing to snap at the end
-     700–1000 the controls, the scrubber and EXPLORE arrive
+     Rest          the cutout breaking the top edge, the lockup, the meta,
+                   the status line and the buttons
+     Transition    650 ms on cubic-bezier(.22, 1, .36, 1)
+                     0–550  the cutout fades out and drifts 8 px down
+                     0–600  the clip crossfades up over the key art
+                     0–400  the meta, the status line, the progress bar
+                            and the buttons fade out and drift 6 px down,
+                            and stop taking the pointer
+                     0–600  the wordmark glides down to x 243, y 735,
+                            capped at 98 tall
+     Autoplay      the clip in the card, the wordmark parked on it, and
+                   nothing else
+     Exit          all of it reversed in 350 ms
 
-   The lockup is laid out against the canvas, not the card, so while the
-   card is opening underneath it the title does not move at all — it is
-   already where it will be until 500 ms.
+   The cutout goes 50 ms before the crossfade finishes rather than after
+   it: a cut-out figure still legible over a frame of video it was never
+   cut from is the one thing in this sequence that reads as a mistake.
 
-   Nothing here animates a size, a position, a filter or a shadow. It is
-   transform, opacity and the one clip-path that is the card itself, and
-   every element that moves is promoted before it is asked to.
+   Nothing here animates a size, a position, a filter or a shadow — it is
+   transform and opacity, and every element that moves is promoted before
+   it is asked to. The delays live on the resting rules, which is what the
+   way out uses, so the return is the same motion mirrored. */
 
-   The delays above are written on the resting rules, which is what the
-   way out uses; the entering delays are on the .play rules below. So the
-   return is the same order reversed: the controls go first, the title
-   comes home, and the card closes last. */
+.cu.play .cu-logobox { transform: var(--logo-tf);
+  transition: transform var(--logo-mv) var(--e) 0ms; }
+.cu.play .cu-meta,
+.cu.play .cu-ctas    { opacity: 0; transform: translateY(6px); pointer-events: none;
+  transition: opacity var(--ui) var(--e) 0ms, transform var(--ui) var(--e) 0ms; }
 
-.cu.play .cu-logobox { transform: var(--logo-tf); transition-delay: 500ms; }
-.cu.play .cu-metarow { transform: var(--meta-tf); color: rgba(255,255,255,.62); transition-delay: 500ms; }
-.cu.play .cu-tagline,
-.cu.play .cu-ctas    { opacity: 0; transition-delay: 0ms; }
-.cu.play .cu-cornerblur { opacity: 0; transition-delay: 0ms; }
-
-.cu.play .cu-win,
-.cu.play .cu-cutwin  { clip-path: inset(0px 0px 0px 0px round 0px 0px 0px 0px); transition-delay: 0ms; }
-.cu.play .cu-cutwin  { opacity: 0;
-  transition: opacity var(--fall) var(--e) 0ms, clip-path var(--open) var(--e) 0ms; }
-.cu.play .cu-plate   { transform: none; transition-delay: 0ms; }
-.cu.play .cu-video   { opacity: 1; transition-delay: 0ms; }
-.cu.play .cu-corner  { opacity: 0; transition-delay: 0ms; }
-.cu.play .cu-scrim   { opacity: 1; transition-delay: 0ms; }
-.cu.play .cu-glow    { opacity: 0; transition: opacity var(--fall) var(--e) 0ms; }
-.cu.play .cu-topclip { opacity: 0; transition: opacity var(--ui) var(--e) 0ms; }
-.cu.play .cu-player  { opacity: 1; transition-delay: 700ms; }
+.cu.play .cu-cutwin  { opacity: 0; transform: translateY(8px);
+  transition: opacity var(--cut-out) var(--e) 0ms, transform var(--cut-out) var(--e) 0ms; }
+.cu.play .cu-video   { opacity: 1; transition: opacity var(--cross) var(--e) 0ms; }
 
 /* Reduced motion: the changes stay and the movement does not. */
 @media (prefers-reduced-motion: reduce) {
-  .cu-plate { transition: none; }
-  .cu.play .cu-plate { transform: none; }
-  .cu-logobox, .cu-metarow { transition: none; }
-  .cu-win, .cu-cutwin { transition: opacity 300ms linear, clip-path 300ms linear; }
+  .cu-logobox { transition: none; }
+  .cu.play .cu-logobox { transform: var(--logo-tf); transition: none; }
+  .cu-cutwin, .cu-video, .cu-meta, .cu-ctas {
+    transition: opacity 200ms linear; transform: none !important; }
 }
 
 /* ---- Shared chrome, overridden for this prototype only ----
@@ -391,13 +372,9 @@
 .cu-anim .shelf { position: relative; z-index: 1; }
 .cu-anim .rail { gap: 42px; }
 
-/* The nav goes with the rest of the page when the card becomes the
-   screen: at full screen the clip is the whole canvas, and the only
-   things on it are the player frame. */
-.cu-anim .nav { transition: opacity var(--open, 600ms) cubic-bezier(.22, 1, .36, 1) 400ms; }
-.cu-anim.playing .nav { opacity: 0; transition-delay: 0ms; }
-
-.cu-anim .page, .cu-anim .rail { transition: transform var(--open, 600ms) cubic-bezier(.22, 1, .36, 1); }
+/* The nav and the page stay exactly where they are while the clip runs.
+   The card never becomes the screen, so nothing outside it moves, fades
+   or is covered — which is the whole point of the change. */
 
 /* The blocked-move bump is a keyframe with an overshooting middle step,
    which is the one thing the motion rules here do not allow. */

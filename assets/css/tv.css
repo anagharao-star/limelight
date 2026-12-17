@@ -175,3 +175,13 @@ html.bar2 { --bar-h: 92px; }
 @media (prefers-reduced-motion: reduce) {
   .page, .rail, .btn, .card, .tab { transition-duration: .01s !important; }
 }
+
+/* ================= THE STATUS PROGRESS BAR =================
+   Shared by all three prototypes, because all three draw it and tv.css is
+   the only sheet all three load. The one title part-way through carries a
+   bar inline to the right of its status line: 161 x 5, filled to where the
+   viewer got to, in the show's accent. */
+.st-bar { position: relative; display: block; flex: none;
+  width: 161px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.26); }
+.st-bar b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px;
+  background: var(--accent, #3CFF8A); }

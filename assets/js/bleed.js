@@ -20,9 +20,9 @@
 
   const NET_LOGO = 'assets/img/fox-logo.png';
 
-  /* What the green line says while the clip runs. The row is set in
-     uppercase, so this is written plainly. */
-  const ROLLING = 'Trailer playing';
+  /* The status line is the show's own status in both states now. It used to
+     cross over to "Trailer playing" while the clip ran; it no longer does,
+     and nothing on screen announces the trailer in words. */
 
   let host = null, show = null, root = null;
   let video = null, meta = null;
@@ -32,9 +32,15 @@
        the character overlay was cut from the series-detail art, so that is
        what has to be underneath it. Everything else uses the same hero. */
     '--key': url(s.img.bleed || s.img.hero),
-    '--focal': s.card.focal || s.pos || '50% 50%',
-    /* The overlay's own alpha, feathered 60 px — see .fb-halo. */
-    '--halo': s.img.overlay ? url(s.img.overlay.replace(/overlay\.png$/, 'halo.png')) : 'none',
+    /* Full Bleed can frame a show differently from Showcase. Doc does:
+       the melt here is long and Molly's hairline has to clear the nav at
+       y 96, so the art rides lower in this prototype than in the card. */
+    '--focal': s.img.bleedFocal || s.card.focal || s.pos || '50% 50%',
+    /* The overlay's own alpha, feathered 60 px — see .fb-halo. Named
+       rather than derived from the overlay's filename, because a hard-edged
+       overlay must not get one: a feathered lift under a clean cut is the
+       halo the guardrails rule out. No img.halo, no lift. */
+    '--halo': s.img.halo ? url(s.img.halo) : 'none',
     '--seed': s.bg,
     '--accent': s.card.accent
   });
@@ -54,8 +60,9 @@
        stack cares, so a show without one is a quieter unit, not an error. */
     const over = s.img.overlay
       ? `<img class="fb-over" src="${TV.root}${s.img.overlay}" alt="" aria-hidden="true">` : '';
-    /* The lift only exists where there is a silhouette to soften. */
-    const halo = s.img.overlay ? '<div class="fb-halo"></div>' : '';
+    /* The lift only exists where the show names one. Baywatch does not:
+       its overlay is a hard cut and stays a hard cut. */
+    const halo = s.img.halo ? '<div class="fb-halo"></div>' : '';
     return `
       <div class="fb-above" aria-hidden="true">${aboveRow()}</div>
       <div class="fb-media">
@@ -79,14 +86,8 @@
         <div class="fb-morph">
           <img class="fb-poster" src="${TV.root}${s.img.poster}" alt="">
         </div>
-        <div class="fb-status">
-          <span class="fb-s0">${esc(c.tagline)}</span>
-          <span class="fb-s1">${esc(ROLLING)}</span>
-        </div>
-        <div class="fb-ctas">
-          <div class="fb-btn" role="button" tabindex="0" data-f="cta-add" data-group="cta" data-label="Add to My Stuff" data-sub="Adds the title to My Stuff">${TV.icon('plus')}<span id="fb-add">Add to My Stuff</span></div>
-          <div class="fb-btn" role="button" tabindex="0" data-f="cta-remind" data-group="cta" data-label="Remind Me" data-sub="Sets a reminder for the premiere">${TV.icon('bellplus')}<span id="fb-remind">Remind Me</span></div>
-        </div>
+        ${TV.statusRow(c, 'fb-status')}
+        <div class="fb-ctas">${TV.ctaRow(c, 'fb-btn')}</div>
       </div>
       <div class="fb-seal"></div>`;
   };
@@ -176,7 +177,7 @@
   function dwell() {
     clearTimeout(dwellT); dwellT = 0;
     if (!armed || needInput || at >= 0 || unwinding) return;
-    if (!video || !video.src) return;
+    if (!TV.hasMedia(video)) return;
     dwellT = setTimeout(() => { dwellT = 0; stepUp(); }, IDLE_MS);
   }
 
@@ -249,7 +250,7 @@
     }
   }
 
-  function rest() { TV.focusById('cta-add', 'script'); }
+  function rest() { TV.focusById('cta-1', 'script'); }
 
   window.FullBleed = {
     get show() { return show; },
@@ -330,7 +331,7 @@
       /* No loop. The clip plays once and the unit puts itself away. */
       video.loop = false;
       video.addEventListener('ended', () => { unwind(); rest(); });
-      if (s.img.clip) video.src = TV.root + s.img.clip;
+      TV.setMedia(video, s);
     },
 
     /* Focus is on one of this unit's buttons, or it is not. Either one is

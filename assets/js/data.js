@@ -46,7 +46,14 @@ window.PROTOS = [
      tile   640×360  — selector tiles and rail cards
      logo   800 wide — transparent title treatment, trimmed to its ink
      clip   1280×~630 H.264 — the trailer the Limelight autoplays, cut from
-            the supplied masters in Content/ and capped at 12 s
+            the supplied masters in Content/ and capped at 12 s. Optional:
+            see `still`
+     still  optional 1920×1080 — what autoplay dissolves to where there is
+            no clip. Bear Grylls, the Milwaukee Mile and FOX News @ Night
+            arrived as .mov masters of 66 to 108 MB, past what can be
+            served and with no transcoder to hand, so those three land on
+            a frame that does not move. The sequence is otherwise
+            identical. Add a `clip` and it takes over with no other change
      poster 440×660 — the supplied poster, normalised to 2:3 by a centred
             cover crop, never stretched. Full Bleed morphs into this.
      bleed  optional — a different 1920×1080 master for Full Bleed, where
@@ -54,6 +61,14 @@ window.PROTOS = [
      overlay optional — the characters cut out of that same master on the
             same canvas, so Full Bleed can put the top fade and the left
             wash under them and keep the shadows off their faces.
+     halo   optional — a feathered copy of that overlay's alpha, for the
+            soft lift under a silhouette. Named rather than derived,
+            because a hard-edged overlay must not have one: Baywatch's is
+            a clean cut and gets no halo.
+     bleedFocal optional — Full Bleed's own background-position, where that
+            prototype has to frame a show differently from the card. Doc
+            does: the top melt runs 272 px down from the nav and the art
+            has to drop until the hairline is clear of it.
 
    bg   dominant tone, painted under the image so there is no flash on load.
    pos  background-position for the hero.
@@ -63,10 +78,12 @@ window.PROTOS = [
    show's own key art, on the same 1920 x 1080 canvas and at the same
    scale, so laying one over the other is a no-op inside the card and the
    only new thing on screen is whatever the card was cropping off the top.
-   The three supplied as tight crops were located in the key art by
-   matching them against it — all five land within an RMSE of about 3 of
-   the art underneath, which is JPEG noise — and composited back onto the
-   full canvas untouched.
+   Those supplied as tight crops were located in the key art by matching
+   them against it and composited back onto the full canvas untouched.
+   The four cut this round register at an RMSE of 4.8 to 10.8 — Baywatch
+   8.4, Bear Grylls 10.8, the Milwaukee Mile 8.6, FOX News @ Night 4.8 —
+   each checked on a gamma-lifted difference composite, which shows a
+   misregistration as a doubled outline and shows none.
      cut      that registered 1920 x 1080 cutout; absent for a title with
               no cutout, which is then plain key art and nothing else
      ink      the ink line the breakout is measured from, on that canvas.
@@ -78,8 +95,10 @@ window.PROTOS = [
      cutY     cutout's ink reaches on that canvas — the corner of it
               nearest the card's corner fall. Nothing is ever drawn on a
               cutout, so cutout.js uses these two to work out how much
-              of the fall lands on a figure, and says so if it is ever
-              enough to see
+              of the fall lands on a figure and logs it. It is no longer
+              a defect when it does: the fall is drawn a second time over
+              the cutout, masked by the cutout's own alpha, so the figure
+              takes exactly the shade the plate takes
      out      how far that line should rise above the card's top edge
      s        the plate's scale at rest; defaults to a plain cover fit of
               the card, and is only raised where a show's figure starts
@@ -97,86 +116,61 @@ window.PROTOS = [
    re-skins itself, with no CSS changes:
      quip     1–2 line headline, one array item per line
      meta     runtime, year, genre, rating — joined with bullets
-     tagline  availability line, set in accent
-     accent   tagline colour
+     status   the availability line, set in accent. One per show: a single
+              line for the whole slate was wrong for half of it
+     progress optional 0–1 — a title part-way through draws a 161 x 5 bar
+              inline on the right of its status, filled to here
+     cta      { primary, secondary } — each { label, icon, act }. act is
+              what the button does: 'add' toggles My Stuff, 'watch' starts
+              something, 'info' is the 60 x 60 icon-only square. The D-pad
+              routes by position (cta-1, cta-2), never by label, so the row
+              can differ per show without the focus model changing
+     accent   the status line's colour. FOX News @ Night is the one show
+              where this is text and nothing else: see its own note
+     ombre    three stops, dark to light, for Showcase's 2 px card stroke.
+              They travel around the perimeter, and hold still as a 135°
+              gradient under prefers-reduced-motion
+     ombreOp  optional — how strong that stroke is for this title
      tint     "r, g, b" deep show colour for the two bottom corner gradients
      shade    "r, g, b" near-black tone for the top-left quip shade
      focal    background-position for the art inside the card
+     keysize  how far past a cover fit the art is zoomed. The rule it is
+              tuned to: the art may be as large as it likes, as long as no
+              face is cut by a card edge and no face sits under the copy
    Metadata, quips and synopses are still PLACEHOLDER copy, not final editorial. */
 window.SHOWS = {
-  doc: {
-    title: 'Doc', treat: 't-impact',
-    eyebrow: 'New season',
-    meta: ['Medical drama', 'Season 3'], rating: 'TV-14',
-    synopsis: 'A chief of medicine loses eight years of memory after a crash, and has to rebuild a life she cannot remember choosing.',
-    img: { hero: 'assets/content/doc/hero.jpg', tile: 'assets/content/doc/tile.jpg', logo: 'assets/content/doc/logo.png', clip: 'assets/content/doc/clip.mp4', poster: 'assets/content/doc/poster.jpg',
-          overlay: 'assets/content/doc/overlay.png' },
-    bg: '#2b2724', pos: '50% 50%',
+  baywatch: {
+    title: 'Baywatch', treat: 't-impact',
+    eyebrow: 'Coming soon',
+    meta: ['Drama', 'Season 1'], rating: 'TV-14',
+    synopsis: 'The lifeguards of Los Angeles County are back on the sand, and the water is the least of their problems.',
+    img: { hero: 'assets/content/baywatch/hero.jpg', tile: 'assets/content/baywatch/tile.jpg', logo: 'assets/content/baywatch/logo.png', clip: 'assets/content/baywatch/clip.mp4', poster: 'assets/content/baywatch/poster.jpg',
+          /* Full Bleed runs the same new key art and puts the lifeguard back
+             on top of it as a character overlay, so the long top melt can
+             never cross his face. Cut from this very file and registered to
+             it pixel for pixel, with no halo: the edge is hard and stays
+             hard. */
+          overlay: 'assets/content/baywatch/overlay.png' },
+    bg: '#c08a4a', pos: '50% 40%',
     card: {
-      quip: ['Eight years are missing.', 'The instinct is not…'],
-      callout: 'New season coming soon',
-      meta: ['44m', '2025', 'Medical drama', 'TV-14'],
-      tagline: 'Season 3 now streaming on FOX One',
-      accent: '#3CFF8A',
-      tint: '96, 52, 34', shade: '16, 10, 7',
-      /* The card is wider than 16:9, so the art is cropped top and bottom.
-         Held near the top of the frame to keep the cast's heads well clear of
-         the card edge; the bottom of this one carries nothing. */
-      focal: '42% 26%', keysize: '104%'
+      quip: ['The sand is the easy part…'],
+      meta: ['45m', '2026', 'Drama', 'TV-14'],
+      status: 'Premieres Thursday, Jan 8 · 9/8c',
+      cta: { primary: { label: 'Add to My Stuff', icon: 'plus', act: 'add' },
+             secondary: { icon: 'info', act: 'info', label: 'More info' } },
+      accent: '#FFD166',
+      ombre: ['#D9A438', '#FFD166', '#FFE6A3'],
+      tint: '150, 92, 36', shade: '26, 16, 8',
+      focal: '50% 42%', keysize: '112%'
     },
-    /* The brightest of the set. The supplied cutout is the face cluster,
-       cut from this key art, so it goes back exactly where it came from:
-       1044 wide at (850, 19) on the 1920 canvas.
-
-       Sunset orange behind the card, and the only base that is not a
-       near-black: a deep purple, so the card sits warmly inside its own
-       light instead of being a black hole in the middle of it. */
+    /* The new key art, and the lifeguard lifted out of it: located by
+       matching the supplied cutout against the art at 694 wide, (566, 80).
+       He is the first figure this title has had with a head in frame. */
     cut: {
-      cut: 'assets/content/doc/cut.png', ink: 19, inkX: 1371, cutX: 850, cutY: 963,
-      out: 63,
-      glow: '255, 122, 61',   /* #FF7A3D */
-      base: '38, 21, 52',     /* between #1E1029 and #2A1638 */
-      glowOp: 1
-    }
-  },
-  accused: {
-    title: 'Accused', treat: 't-impact',
-    eyebrow: 'New season',
-    meta: ['Anthology', 'Season 2'], rating: 'TV-14',
-    synopsis: 'Every hour opens in the defendant’s chair. The crime, and whether they did it, comes out as the trial does.',
-    img: { hero: 'assets/content/accused/hero.jpg', tile: 'assets/content/accused/tile.jpg', logo: 'assets/content/accused/logo.png', clip: 'assets/content/accused/clip.mp4', poster: 'assets/content/accused/poster.jpg',
-          bleed: 'assets/content/accused/bleed.jpg', overlay: 'assets/content/accused/overlay.png' },
-    bg: '#1b1008', pos: '63% 50%',
-    card: {
-      quip: ['Every hour opens', 'in the defendant’s chair…'],
-      callout: 'New season coming soon',
-      meta: ['42m', '2024', 'Anthology', 'TV-14'],
-      tagline: 'Season 2 now streaming on FOX One',
-      accent: '#FFB14E',
-      tint: '200, 100, 42', shade: '26, 12, 4',
-      /* Reverted to the original framing. */
-      focal: '50% 46%'
-    },
-    /* The production key art, used as the card's picture as it came.
-       One figure is lifted out of it: the second woman, supplied as her
-       own cutout and located in the art by matching her against it —
-       157 wide at (1076, 248), RMSE 7.4 over her whole silhouette. She
-       is drawn at the art's own transform, so inside the card she is
-       the art and nothing is doubled; above it she is the only thing
-       there.
-
-       Her hair rises 20 px over the card. The man in glasses stands 48
-       px higher in the frame than she does, so with one shared
-       transform — which is what makes the cutout register — there is no
-       line that is both below her hair and above his: either nobody
-       comes out of the card, or he meets its top edge. He meets it, with
-       27 px of hair above his forehead, and the breakout is kept small
-       for exactly that reason. */
-    cut: {
-      cut: 'assets/content/accused/cut.png', ink: 248, inkX: 1155, cutX: 1077, cutY: 863,
-      s: .90, out: 20,
-      glow: '255, 162, 74',   /* #FFA24A */
-      base: '58, 22, 6', base2: '92, 36, 10',    /* #3A1606 -> #5C240A */
+      cut: 'assets/content/baywatch/cut.png', ink: 80, inkX: 913, cutX: 566, cutY: 1079,
+      out: 90,
+      glow: '255, 209, 102',  /* #FFD166 */
+      base: '40, 24, 10', base2: '66, 40, 16',
       glowOp: 1
     }
   },
@@ -186,26 +180,88 @@ window.SHOWS = {
     meta: ['Mystery', 'Season 1'], rating: 'TV-14',
     synopsis: 'A detective trades the city for a quiet harbour town, and finds the quiet is doing a lot of work.',
     img: { hero: 'assets/content/murder-small-town/hero.jpg', tile: 'assets/content/murder-small-town/tile.jpg', logo: 'assets/content/murder-small-town/logo.png', clip: 'assets/content/murder-small-town/clip.mp4', poster: 'assets/content/murder-small-town/poster.jpg',
-          bleed: 'assets/content/murder-small-town/bleed.jpg', overlay: 'assets/content/murder-small-town/overlay.png' },
+          bleed: 'assets/content/murder-small-town/bleed.jpg', overlay: 'assets/content/murder-small-town/overlay.png',
+          halo: 'assets/content/murder-small-town/halo.png' },
     bg: '#2b3f45', pos: '62% 50%',
     card: {
       quip: ['Everyone knows everyone.', 'That’s the problem…'],
-      callout: 'New season coming soon',
       meta: ['81m', '2022', 'Drama', 'TV-PG'],
-      tagline: 'New season streaming on FOX One in 2027',
+      status: 'New episode Thursdays 9/8c',
+      cta: { primary: { label: 'Watch Now', icon: 'play', act: 'watch' },
+             secondary: { label: 'Add to My Stuff', icon: 'plus', act: 'add' } },
       accent: '#3CFF8A',
+      ombre: ['#2FC76C', '#3CFF8A', '#80FFB3'],
       tint: '14, 42, 26', shade: '3, 27, 15',
       focal: '36% 36%', keysize: '118%'
     },
-    /* The man alone — the woman beside him never leaves the card. Cut
-       from this key art at 332 wide and put back at (1200, 142), with a
-       3 % zoom past cover so his head clears the top by 67. Sea green
-       behind the card, off the water. */
     cut: {
       cut: 'assets/content/murder-small-town/cut.png', ink: 142, inkX: 1365, cutX: 1200, cutY: 624,
       s: .87, out: 67,
-      glow: '47, 211, 163',   /* #2FD3A3 */
+      glow: '47, 211, 163',
       base: '6, 18, 14',
+      glowOp: 1
+    }
+  },
+  doc: {
+    title: 'Doc', treat: 't-impact',
+    eyebrow: 'New season',
+    meta: ['Medical drama', 'Season 3'], rating: 'TV-14',
+    synopsis: 'A chief of medicine loses eight years of memory after a crash, and has to rebuild a life she cannot remember choosing.',
+    img: { hero: 'assets/content/doc/hero.jpg', tile: 'assets/content/doc/tile.jpg', logo: 'assets/content/doc/logo.png', clip: 'assets/content/doc/clip.mp4', poster: 'assets/content/doc/poster.jpg',
+          overlay: 'assets/content/doc/overlay.png', halo: 'assets/content/doc/halo.png',
+          /* Full Bleed only: the melt runs 272 px down from the nav, so the
+             art drops until the forehead and hairline are clear of it. */
+          bleedFocal: '50% 78%' },
+    bg: '#2b2724', pos: '50% 50%',
+    card: {
+      quip: ['Eight years are missing.', 'The instinct is not…'],
+      meta: ['44m', '2025', 'Medical drama', 'TV-14'],
+      status: 'S1 E4 · 24m left',
+      /* The only title part-way through: the status line carries a bar. */
+      progress: .6,
+      cta: { primary: { label: 'Continue S1 E4', icon: 'play', act: 'watch' },
+             secondary: { label: 'Add to My Stuff', icon: 'plus', act: 'add' } },
+      accent: '#FF6A1F',
+      ombre: ['#CC4B0A', '#FF6A1F', '#FFA06E'],
+      tint: '96, 52, 34', shade: '16, 10, 7',
+      focal: '42% 26%', keysize: '104%'
+    },
+    cut: {
+      cut: 'assets/content/doc/cut.png', ink: 19, inkX: 1371, cutX: 850, cutY: 963,
+      out: 63,
+      glow: '255, 106, 31',   /* #FF6A1F */
+      base: '38, 21, 52',
+      glowOp: 1
+    }
+  },
+  bear: {
+    title: 'Running Wild with Bear Grylls', treat: 't-impact',
+    eyebrow: 'New season',
+    meta: ['Adventure', 'Season 2'], rating: 'TV-PG',
+    synopsis: 'One drop zone, one guest and forty-eight hours of weather that does not care who they are.',
+    /* No clip: the supplied master is a 108 MB .mov, past what the site can
+       serve and past what a browser will take. `still` is the fallback the
+       autoplay renders in its place until an MP4 arrives. */
+    img: { hero: 'assets/content/bear/hero.jpg', tile: 'assets/content/bear/tile.jpg', logo: 'assets/content/bear/logo.png', poster: 'assets/content/bear/poster.jpg',
+          still: 'assets/content/bear/still.jpg' },
+    bg: '#5b7183', pos: '50% 45%',
+    card: {
+      quip: ['One drop zone.', 'No way back…'],
+      meta: ['44m', '2026', 'Adventure', 'TV-PG'],
+      status: 'Season 2 premieres Jan 8 · 9/8c',
+      cta: { primary: { label: 'Watch S1 E1', icon: 'play', act: 'watch' },
+             secondary: { label: 'Add to My Stuff', icon: 'plus', act: 'add' } },
+      accent: '#8FCB4F',
+      ombre: ['#6B993B', '#8FCB4F', '#B5E085'],
+      tint: '38, 62, 74', shade: '8, 14, 18',
+      focal: '44% 34%', keysize: '114%'
+    },
+    /* Cutout located against the key art at 698 wide, (630, 186). */
+    cut: {
+      cut: 'assets/content/bear/cut.png', ink: 186, inkX: 979, cutX: 630, cutY: 1078,
+      s: .89, out: 69,
+      glow: '143, 203, 79',   /* #8FCB4F */
+      base: '10, 18, 13', base2: '20, 34, 22',
       glowOp: 1
     }
   },
@@ -215,67 +271,93 @@ window.SHOWS = {
     meta: ['Comedy drama', 'Season 2'], rating: 'TV-PG',
     synopsis: 'A big-city doctor restarts his practice in a harbour town where everyone already knows his name, and his business.',
     img: { hero: 'assets/content/best-medicine/hero.jpg', tile: 'assets/content/best-medicine/tile.jpg', logo: 'assets/content/best-medicine/logo.png', clip: 'assets/content/best-medicine/clip.mp4', poster: 'assets/content/best-medicine/poster.jpg',
-          overlay: 'assets/content/best-medicine/overlay.png' },
+          overlay: 'assets/content/best-medicine/overlay.png',
+          halo: 'assets/content/best-medicine/halo.png' },
     bg: '#4d7d9c', pos: '64% 50%',
     card: {
       quip: ['A big-city doctor.', 'A town with opinions…'],
-      callout: 'New season coming soon',
       meta: ['43m', '2025', 'Comedy drama', 'TV-PG'],
-      tagline: 'Season 2 now streaming on FOX One',
+      status: 'New episode · S2 E5 out now',
+      cta: { primary: { label: 'Watch Now', icon: 'play', act: 'watch' },
+             secondary: { label: 'Add to My Stuff', icon: 'plus', act: 'add' } },
       accent: '#7FD8FF',
+      ombre: ['#4BA8D6', '#7FD8FF', '#B8ECFF'],
       tint: '18, 58, 84', shade: '4, 16, 26',
       focal: '36% 20%', keysize: '112%'
     },
-    /* The full-canvas cut of this key art, already in register with it.
-       Ocean blue behind the card and nothing else — this is the plate
-       that used to read as fog, and the only colour on it now is light
-       outside the card. The corner fade is what holds the white wordmark
-       against that white sky. */
     cut: {
       cut: 'assets/content/best-medicine/cut.png', ink: 78, inkX: 1063, cutX: 895, cutY: 806,
       out: 76,
-      glow: '46, 155, 255',   /* #2E9BFF */
+      glow: '46, 155, 255',
       base: '6, 14, 22',
       glowOp: 1
     }
   },
-  baywatch: {
-    title: 'Baywatch', treat: 't-impact',
-    eyebrow: 'Coming soon',
-    meta: ['Drama', 'Season 1'], rating: 'TV-14',
-    synopsis: 'The lifeguards of Los Angeles County are back on the sand, and the water is the least of their problems.',
-    img: { hero: 'assets/content/baywatch/hero.jpg', tile: 'assets/content/baywatch/tile.jpg', logo: 'assets/content/baywatch/logo.png', clip: 'assets/content/baywatch/clip.mp4', poster: 'assets/content/baywatch/poster.jpg' },
-    bg: '#b8241b', pos: '66% 50%',
+  sports: {
+    title: 'Milwaukee Mile 250', treat: 't-impact',
+    eyebrow: 'Live',
+    meta: ['Racing', 'NTT IndyCar Series'], rating: 'TV-G',
+    synopsis: 'Two hundred and fifty miles on the oldest oval in motorsport, live on FOX.',
+    img: { hero: 'assets/content/sports/hero.jpg', tile: 'assets/content/sports/tile.jpg', logo: 'assets/content/sports/logo.png', poster: 'assets/content/sports/poster.jpg',
+          still: 'assets/content/sports/still.jpg' },
+    bg: '#6c5a46', pos: '50% 45%',
     card: {
-      quip: ['The sand is the easy part…'],
-      callout: 'New season coming soon',
-      meta: ['45m', '2026', 'Drama', 'TV-14'],
-      tagline: 'Coming to FOX One in 2027',
+      quip: ['Two hundred and fifty miles.', 'One mile at a time…'],
+      meta: ['NTT IndyCar Series', '2026', 'Racing', 'TV-G'],
+      status: 'Green flag in 2h 15m · FOX',
+      cta: { primary: { label: 'Add to My Stuff', icon: 'plus', act: 'add' },
+             secondary: { icon: 'info', act: 'info', label: 'Event details' } },
       accent: '#FFD166',
-      tint: '140, 24, 18', shade: '30, 5, 4',
-      /* Not reframed: this is the one show the crop cannot help. Left as
-         it was, and flagged as needing new art rather than a new crop. */
-      focal: '50% 40%'
+      ombre: ['#D9A438', '#FFD166', '#FFE6A3'],
+      tint: '120, 80, 30', shade: '18, 12, 6',
+      focal: '50% 36%', keysize: '110%'
     },
-    /* PLACEHOLDER. New Baywatch art is coming and this is the only place
-       it lands: swap the two paths on the line below — the plate and the
-       cutout — and nothing else in C changes. Flagged on canvas under
-       ?debug=1 so nobody reviews it as finished. */
-    /* No cutout: the one supplied is a work in progress, so this card is
-       plain key art with the same treatment as the rest. Framed from the
-       top of the art so her head is in the card. Warm yellow light over
-       a dark maroon base — the red plate carries the red itself. */
+    /* Cutout located against the key art at 1194 wide, (374, 90). The
+       centre driver's crown is the ink line, so the stated breakout is the
+       one all three clear and no head is ever cut by the card edge. */
     cut: {
-      ink: 0, inkX: 1200, out: 0,
-      glow: '255, 201, 60',   /* #FFC93C */
-      base: '58, 10, 18', base2: '78, 15, 26',   /* #3A0A12 -> #4E0F1A */
+      cut: 'assets/content/sports/cut.png', ink: 90, inkX: 971, cutX: 374, cutY: 1079,
+      out: 87,
+      glow: '255, 209, 102',
+      base: '26, 18, 8', base2: '44, 30, 12',
+      glowOp: 1
+    }
+  },
+  news: {
+    title: 'FOX News @ Night', treat: 't-impact',
+    eyebrow: 'Tonight',
+    meta: ['News', 'FOX News'], rating: 'TV-PG',
+    synopsis: 'The day told straight, every night at eight.',
+    img: { hero: 'assets/content/news/hero.jpg', tile: 'assets/content/news/tile.jpg', logo: 'assets/content/news/logo.png', poster: 'assets/content/news/poster.jpg',
+          still: 'assets/content/news/still.jpg' },
+    bg: '#2a3442', pos: '50% 40%',
+    card: {
+      quip: ['The day, told straight.', 'Every night at eight…'],
+      meta: ['FOX News', '2026', 'News', 'TV-PG'],
+      status: 'Tonight 8:00p PT · FOX News · TV-PG',
+      cta: { primary: { label: 'Add to My Stuff', icon: 'plus', act: 'add' },
+             secondary: { icon: 'info', act: 'info', label: 'More info' } },
+      /* Accent TEXT only. Everything that paints a surface — tint, shade,
+         glow, base, the stroke — is the same neutral cool slate Best
+         Medicine uses, so News never gets a cyan wash or a cyan glow. */
+      accent: '#00FFFB',
+      ombre: ['#51707F', '#7FA3B5', '#A9C6D4'], ombreOp: .65,
+      tint: '18, 58, 84', shade: '4, 16, 26',
+      focal: '48% 34%', keysize: '110%'
+    },
+    /* Cutout located against the key art at 595 wide, (730, 198). */
+    cut: {
+      cut: 'assets/content/news/cut.png', ink: 198, inkX: 1027, cutX: 730, cutY: 1079,
+      s: .90, out: 60,
+      glow: '46, 155, 255',
+      base: '6, 14, 22',
       glowOp: 1
     }
   }
 };
 
 /* The slate prototype C runs, in order. */
-window.CUT_ORDER = ['murder', 'doc', 'accused', 'bestmed', 'baywatch'];
+window.CUT_ORDER = ['baywatch', 'murder', 'doc', 'bear', 'bestmed', 'sports', 'news'];
 
 /* Rails below the Limelight. A card's second value is either a SHOWS key, which
    draws the real tile art, or a gradient sampled from the comp for the titles we
@@ -284,11 +366,13 @@ window.SHELVES = [
   {
     title: 'My Watchlist',
     items: [
-      ['Doc', 'doc'],
-      ['Accused', 'accused'],
-      ['Murder in a Small Town', 'murder'],
-      ['Best Medicine', 'bestmed'],
       ['Baywatch', 'baywatch'],
+      ['Murder in a Small Town', 'murder'],
+      ['Doc', 'doc'],
+      ['Running Wild with Bear Grylls', 'bear'],
+      ['Best Medicine', 'bestmed'],
+      ['Milwaukee Mile 250', 'sports'],
+      ['FOX News @ Night', 'news'],
       ['Rescue: HI-Surf', 'linear-gradient(135deg,#43a2aa,#2d808a)'],
       ['Next Level Chef', 'linear-gradient(100deg,#0d0b3d 0%,#2a1a55 55%,#ffe7ff 100%)'],
       ['The Simpsons', 'linear-gradient(120deg,#dcd2ca 0%,#b9957a 45%,#a86f47 100%)']

@@ -34,11 +34,16 @@
   --morph: 600ms;    /* shape and position            */
   --cross: 800ms;    /* anything fading into anything */
   --focus: 300ms;    /* focus states                  */
-  /* The page's own colour, sampled from .stage in tv.css. Every fade in
-     this file lands on exactly this, so the art never melts into a tone
-     that is a shade off the page it sits in. */
-  --page: #121212;
-  --page-0: rgba(18, 18, 18, 0);
+  /* Full Bleed's page colour is pure black, and this prototype's alone:
+     Showcase and Cutout stay on the site's #121212. Every fade in this file
+     lands on exactly this, and the surfaces behind the unit are repainted
+     to match further down, so the art never melts into a tone that is a
+     shade off the page it sits in. A melt that ends one step above black
+     leaves a faint plate the eye finds on a dark frame; ending on #000000
+     with nothing behind it that is not also #000000 is what makes it
+     seamless. Do not carry this to A — A's bleed is tuned to #121212. */
+  --page: #000000;
+  --page-0: rgba(0, 0, 0, 0);
 }
 
 /* The row above, scrolled past and clipped by the top of the screen. The
@@ -121,31 +126,31 @@
    distance is what hides it, not the smoothness. The same ramp carries
    over the clip: there is no lighter version of this one to swap to. */
 .fb-top { background: linear-gradient(180deg,
-  var(--page) 0%, rgba(18,18,18,.92) 3%, rgba(18,18,18,.82) 5%, rgba(18,18,18,.70) 7.5%,
-  rgba(18,18,18,.60) 10%, rgba(18,18,18,.40) 15%, rgba(18,18,18,.22) 20%,
-  rgba(18,18,18,.08) 25%, rgba(18,18,18,.03) 27.5%, var(--page-0) 30%); }
+  var(--page) 0%, rgba(0,0,0,.92) 3%, rgba(0,0,0,.82) 5%, rgba(0,0,0,.70) 7.5%,
+  rgba(0,0,0,.60) 10%, rgba(0,0,0,.40) 15%, rgba(0,0,0,.22) 20%,
+  rgba(0,0,0,.08) 25%, rgba(0,0,0,.03) 27.5%, var(--page-0) 30%); }
 
 .fb-bot { background: linear-gradient(180deg,
-  var(--page-0) 72%, rgba(18,18,18,.05) 75%, rgba(18,18,18,.18) 79%, rgba(18,18,18,.42) 84%,
-  rgba(18,18,18,.68) 89%, rgba(18,18,18,.88) 94%, rgba(18,18,18,.97) 97.5%, var(--page) 100%); }
+  var(--page-0) 72%, rgba(0,0,0,.05) 75%, rgba(0,0,0,.18) 79%, rgba(0,0,0,.42) 84%,
+  rgba(0,0,0,.68) 89%, rgba(0,0,0,.88) 94%, rgba(0,0,0,.97) 97.5%, var(--page) 100%); }
 
 .fb-wash { background: linear-gradient(90deg,
-  rgba(18,18,18,.85) 0%, rgba(18,18,18,.80) 8%, rgba(18,18,18,.66) 17%, rgba(18,18,18,.46) 26%,
-  rgba(18,18,18,.26) 34%, rgba(18,18,18,.10) 40%, rgba(18,18,18,.02) 43%, var(--page-0) 45%); }
+  rgba(0,0,0,.85) 0%, rgba(0,0,0,.80) 8%, rgba(0,0,0,.66) 17%, rgba(0,0,0,.46) 26%,
+  rgba(0,0,0,.26) 34%, rgba(0,0,0,.10) 40%, rgba(0,0,0,.02) 43%, var(--page-0) 45%); }
 
 /* Playing. Much lighter: the clip is the thing now, so the fog comes off
    it. The centre and the right are completely clear — no blur, no scrim,
    no tint — and the only legibility help is in the bottom-left corner
    where the cluster actually sits. */
 .fb-botv { opacity: 0; background: linear-gradient(180deg,
-  var(--page-0) 80%, rgba(18,18,18,.05) 82.5%, rgba(18,18,18,.18) 85.5%, rgba(18,18,18,.42) 89%,
-  rgba(18,18,18,.68) 92.5%, rgba(18,18,18,.88) 96%, rgba(18,18,18,.97) 98.5%, var(--page) 100%); }
+  var(--page-0) 80%, rgba(0,0,0,.05) 82.5%, rgba(0,0,0,.18) 85.5%, rgba(0,0,0,.42) 89%,
+  rgba(0,0,0,.68) 92.5%, rgba(0,0,0,.88) 96%, rgba(0,0,0,.97) 98.5%, var(--page) 100%); }
 
 /* A rake up from the bottom-left corner, gone well before the middle of
    the frame. A gradient across the corner, never a shape sitting on it. */
 .fb-glow { opacity: 0; background: linear-gradient(30deg,
-  rgba(18,18,18,.75) 0%, rgba(18,18,18,.66) 8%, rgba(18,18,18,.50) 16%, rgba(18,18,18,.32) 24%,
-  rgba(18,18,18,.16) 31%, rgba(18,18,18,.06) 37%, rgba(18,18,18,.01) 42%, var(--page-0) 46%); }
+  rgba(0,0,0,.75) 0%, rgba(0,0,0,.66) 8%, rgba(0,0,0,.50) 16%, rgba(0,0,0,.32) 24%,
+  rgba(0,0,0,.16) 31%, rgba(0,0,0,.06) 37%, rgba(0,0,0,.01) 42%, var(--page-0) 46%); }
 
 /* The same corner, lifted off the picture by a little blur. Masked on the
    same rake so its own edge is a gradient and never a line, and never a
@@ -175,33 +180,33 @@
 /* The button row is the fixed point of the whole unit: same x, same y, in
    both states, never animated, never moved. */
 .fb-ctas { position: absolute; left: var(--ui-left, 160px); top: 848px; display: flex; gap: 13px; }
-.fb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; height: 60px;
+/* Same button rules as Showcase and Cutout: every CTA hugs its own text at
+   60 tall with 13 of gap, the primary is solid white and stays solid white,
+   and an icon-only CTA is a 60 x 60 square rather than a pill with nothing
+   in it. */
+.fb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 13px; height: 60px;
   padding: 0 32px; border-radius: 12px; font-size: 24px; line-height: 32px; font-weight: 600; white-space: nowrap;
   background: rgba(255,255,255,.16); color: #F3F3F3;
   -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
   transition: background var(--focus) var(--ease), color var(--focus) var(--ease); }
+.fb-ctas .fb-btn:first-child { background: #fff; color: #171717; }
+.fb-btn.icon { width: 60px; padding: 0; gap: 0; }
 .fb-btn .ico { width: 32px; height: 32px; stroke-width: 2; }
-.fb-btn.focused { background: #fff; color: #242424; }
+.fb-btn.focused { background: #fff; color: #242424;
+  box-shadow: 0 0 0 3px rgba(255,255,255,.38); }
 /* Focus is said by the white fill; the browser's own ring on top of it is
    noise, and these are real focus targets. */
 .fb-btn:focus, .fb-btn:focus-visible { outline: none; }
 
-/* 20 px above the buttons, in both states. Two lines of copy in one grid
-   cell: they cross over each other in place, so the text can change
-   without anything moving. */
-.fb-status { position: absolute; left: var(--ui-left, 160px); top: 803px; display: grid;
+/* 20 px above the buttons, in both states, and it says the same thing in
+   both: the show's status. There is no crossover to a "Trailer playing"
+   line any more — the picture moving is what says the trailer is running.
+   Doc's progress bar rides inline on the right of its text, the same
+   161 x 5 as in Showcase and Cutout. */
+.fb-status { position: absolute; left: var(--ui-left, 160px); top: 803px;
+  display: flex; align-items: center; gap: 18px;
   font-size: 20px; line-height: 24.5px; font-weight: 700; text-transform: uppercase;
   letter-spacing: .045em; color: var(--accent, #3CFF8A); }
-.fb-status span { grid-area: 1 / 1; }
-/* One leaves before the other arrives. Two 800 ms fades crossing in the
-   same cell sat both lines at half opacity through the middle of it, and
-   two lines of uppercase green on top of each other read as a smear. The
-   outgoing one goes first in 200 ms, the incoming one starts when it is
-   already at zero, so they are never both legible. */
-.fb-status .fb-s0 { opacity: 1; transition: opacity 300ms var(--ease) 200ms; }
-.fb-status .fb-s1 { opacity: 0; transition: opacity 200ms var(--ease); }
-.fb.morph .fb-status .fb-s0 { opacity: 0; transition: opacity 200ms var(--ease); }
-.fb.morph .fb-status .fb-s1 { opacity: 1; transition: opacity 300ms var(--ease) 200ms; }
 
 /* ================= THE MORPH =================
    The poster grows out of the title block's footprint and lands in the
@@ -317,12 +322,12 @@
 /* Everything behind and below the unit is the same hex, so a sub-pixel
    gap at a fractional scale can only ever expose more of the same colour
    and never a line. */
-.fb-anim .limelight, .fb-anim .shelf, .fb-anim .page { background: #121212; }
+.fb-anim .limelight, .fb-anim .shelf, .fb-anim .page, .fb-anim.stage { background: #000000; }
 .fb-anim .limelight { border: 0; outline: 0; box-shadow: none; }
 
 /* And the last 4 px of the unit are flat page colour rather than the tail
    of a gradient, which is where a rounded stop can band into a hairline.
-   It overlaps the shelf's first pixels in effect, since both are #121212. */
+   It overlaps the shelf's first pixels in effect, since both are #000000. */
 .fb-seal { position: absolute; left: 0; right: 0; bottom: -2px; height: 6px;
   background: var(--page); z-index: 10; pointer-events: none; }
 

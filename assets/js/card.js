@@ -37,7 +37,13 @@
     '--seed': s.bg,
     '--tint': s.card.tint,
     '--shade': s.card.shade,
-    '--accent': s.card.accent
+    '--accent': s.card.accent,
+    /* The three stops of this show's edge ombre, and how far back it is
+       held. News is the only title that asks to be held back. */
+    '--omb1': (s.card.ombre || [s.card.accent])[0],
+    '--omb2': (s.card.ombre || [s.card.accent, s.card.accent])[1] || s.card.accent,
+    '--omb3': (s.card.ombre || [s.card.accent, s.card.accent, s.card.accent])[2] || s.card.accent,
+    '--omb-op': String(s.card.ombreOp != null ? s.card.ombreOp : 1)
   });
 
   const apply = (el, v) => { for (const k in v) el.style.setProperty(k, v[k]); };
@@ -89,13 +95,10 @@
               <div class="ll-logobox"><img class="ll-logo" src="${TV.root}${s.img.logo}" alt="${esc(s.title)}"></div>
               <div class="ll-meta">
                 ${metaRow(c)}
-                <div class="ll-callout">${esc(c.callout || c.tagline)}</div>
+                ${TV.statusRow(c, 'll-callout')}
               </div>
             </div>
-            <div class="ll-ctas">
-              <div class="ll-btn solid" role="button" tabindex="0" data-f="cta-add" data-group="cta" data-label="Add to My Stuff" data-sub="Adds the title to My Stuff">${TV.icon('plus')}<span id="ll-add">Add to My Stuff</span></div>
-              <div class="ll-btn glass" role="button" tabindex="0" data-f="cta-remind" data-group="cta" data-label="Remind Me" data-sub="Sets a reminder for the premiere">${TV.icon('bellplus')}<span id="ll-remind">Remind Me</span></div>
-            </div>
+            <div class="ll-ctas">${TV.ctaRow(c, 'll-btn')}</div>
           </div>
         </div>
         ${guides()}
@@ -134,10 +137,20 @@
 
   function clearTimers() { clearTimeout(dwellT); clearTimeout(outT); dwellT = outT = 0; }
 
+  /* Where the wordmark parks while the clip runs: local y 591 with the box
+     capped at 110 tall, so its baseline sits at 701 in card space. The drop
+     is measured rather than hard-coded because a different wordmark is a
+     different box, and the scale rides on transform-origin left bottom so
+     the corner the drop aims at is the corner that stays put. */
+  const PLAY_LOGO_BOTTOM = 701, PLAY_LOGO_H = 110, REST_LOGO_H = 180;
+
   function measureDrop() {
-    if (!card || !block || !logobox) return;
-    const drop = block.getBoundingClientRect().bottom - logobox.getBoundingClientRect().bottom;
-    card.style.setProperty('--logo-drop', (drop / (TV.scale || 1)).toFixed(1) + 'px');
+    if (!card || !logobox) return;
+    const s = TV.scale || 1;
+    const cb = card.getBoundingClientRect();
+    const bottom = (logobox.getBoundingClientRect().bottom - cb.top) / s;
+    card.style.setProperty('--logo-drop', (PLAY_LOGO_BOTTOM - bottom).toFixed(1) + 'px');
+    card.style.setProperty('--logo-scale', (PLAY_LOGO_H / REST_LOGO_H).toFixed(4));
   }
 
   /* The clip is rolled before the dwell is up, not when it is wanted. A video
@@ -147,7 +160,7 @@
      on a decoded frame a third of a second later; by the time beat 3 asks
      for it there is a picture to dissolve into. */
   function preroll() {
-    if (rolled || !video || !video.src) return;
+    if (rolled || !TV.hasMedia(video) || !video.getAttribute('src')) return;
     rolled = true;
     try { video.currentTime = 0; } catch (e) {}
     const p = video.play();
@@ -160,7 +173,7 @@
      else — the other button, the nav, the rails, tabbing clean out of the
      card — calls stopPlaying instead. */
   function arm() {
-    if (!video || !video.src) return;
+    if (!TV.hasMedia(video)) return;
     clearTimers();
     measureDrop();
     preroll();
@@ -427,7 +440,7 @@
       video.muted = true;
       video.playsInline = true;
       rolled = false; clearTimeout(rollT); rollT = 0;
-      if (s.img.clip) video.src = TV.root + s.img.clip;
+      TV.setMedia(video, s);
 
       /* The drop depends on the wordmark's box, so it is measured per show —
          once now, and again once the logo has actually arrived. */
