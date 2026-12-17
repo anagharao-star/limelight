@@ -151,7 +151,7 @@ window.SHOWS = {
              it pixel for pixel, with no halo: the edge is hard and stays
              hard. */
           overlay: 'assets/content/baywatch/overlay.png' },
-    bg: '#c08a4a', pos: '50% 40%',
+    bg: '#c08a4a', pos: '72% 42%',
     card: {
       quip: ['The sand is the easy part…'],
       meta: ['45m', '2026', 'Drama', 'TV-14'],
@@ -161,13 +161,13 @@ window.SHOWS = {
       accent: '#FFD166',
       ombre: ['#D9A438', '#FFD166', '#FFE6A3'],
       tint: '150, 92, 36', shade: '26, 16, 8',
-      focal: '50% 42%', keysize: '112%'
+      focal: '58% 34%', keysize: '108%'
     },
     /* The new key art, and the lifeguard lifted out of it: located by
        matching the supplied cutout against the art at 694 wide, (566, 80).
        He is the first figure this title has had with a head in frame. */
     cut: {
-      cut: 'assets/content/baywatch/cut.png', ink: 80, inkX: 913, cutX: 566, cutY: 1079,
+      cut: 'assets/content/baywatch/cut.png', ink: 80, inkX: 1180, cutX: 566, cutY: 1079, anchorX: .72,
       out: 90,
       glow: '255, 209, 102',  /* #FFD166 */
       base: '40, 24, 10', base2: '66, 40, 16',
@@ -211,7 +211,7 @@ window.SHOWS = {
           overlay: 'assets/content/doc/overlay.png', halo: 'assets/content/doc/halo.png',
           /* Full Bleed only: the melt runs 272 px down from the nav, so the
              art drops until the forehead and hairline are clear of it. */
-          bleedFocal: '50% 78%' },
+          bleedFocal: '50% 68%' },
     bg: '#2b2724', pos: '50% 50%',
     card: {
       quip: ['Eight years are missing.', 'The instinct is not…'],
@@ -224,7 +224,7 @@ window.SHOWS = {
       accent: '#FF6A1F',
       ombre: ['#CC4B0A', '#FF6A1F', '#FFA06E'],
       tint: '96, 52, 34', shade: '16, 10, 7',
-      focal: '42% 26%', keysize: '104%'
+      focal: '48% 24%', keysize: '96%'
     },
     cut: {
       cut: 'assets/content/doc/cut.png', ink: 19, inkX: 1371, cutX: 850, cutY: 963,
@@ -239,11 +239,7 @@ window.SHOWS = {
     eyebrow: 'New season',
     meta: ['Adventure', 'Season 2'], rating: 'TV-PG',
     synopsis: 'One drop zone, one guest and forty-eight hours of weather that does not care who they are.',
-    /* No clip: the supplied master is a 108 MB .mov, past what the site can
-       serve and past what a browser will take. `still` is the fallback the
-       autoplay renders in its place until an MP4 arrives. */
-    img: { hero: 'assets/content/bear/hero.jpg', tile: 'assets/content/bear/tile.jpg', logo: 'assets/content/bear/logo.png', poster: 'assets/content/bear/poster.jpg',
-          still: 'assets/content/bear/still.jpg' },
+    img: { hero: 'assets/content/bear/hero.jpg', tile: 'assets/content/bear/tile.jpg', logo: 'assets/content/bear/logo.png', clip: 'assets/content/bear/clip.mp4', poster: 'assets/content/bear/poster.jpg' },
     bg: '#5b7183', pos: '50% 45%',
     card: {
       quip: ['One drop zone.', 'No way back…'],
@@ -254,11 +250,11 @@ window.SHOWS = {
       accent: '#8FCB4F',
       ombre: ['#6B993B', '#8FCB4F', '#B5E085'],
       tint: '38, 62, 74', shade: '8, 14, 18',
-      focal: '44% 34%', keysize: '114%'
+      focal: '68% 36%', keysize: '110%'
     },
     /* Cutout located against the key art at 698 wide, (630, 186). */
     cut: {
-      cut: 'assets/content/bear/cut.png', ink: 186, inkX: 979, cutX: 630, cutY: 1078,
+      cut: 'assets/content/bear/cut.png', ink: 186, inkX: 1150, cutX: 630, cutY: 1078, anchorX: .7,
       s: .89, out: 69,
       glow: '143, 203, 79',   /* #8FCB4F */
       base: '10, 18, 13', base2: '20, 34, 22',
@@ -298,8 +294,7 @@ window.SHOWS = {
     eyebrow: 'Live',
     meta: ['Racing', 'NTT IndyCar Series'], rating: 'TV-G',
     synopsis: 'Two hundred and fifty miles on the oldest oval in motorsport, live on FOX.',
-    img: { hero: 'assets/content/sports/hero.jpg', tile: 'assets/content/sports/tile.jpg', logo: 'assets/content/sports/logo.png', poster: 'assets/content/sports/poster.jpg',
-          still: 'assets/content/sports/still.jpg' },
+    img: { hero: 'assets/content/sports/hero.jpg', tile: 'assets/content/sports/tile.jpg', logo: 'assets/content/sports/logo.png', clip: 'assets/content/sports/clip.mp4', poster: 'assets/content/sports/poster.jpg' },
     bg: '#6c5a46', pos: '50% 45%',
     card: {
       quip: ['Two hundred and fifty miles.', 'One mile at a time…'],
@@ -310,13 +305,13 @@ window.SHOWS = {
       accent: '#FFD166',
       ombre: ['#D9A438', '#FFD166', '#FFE6A3'],
       tint: '120, 80, 30', shade: '18, 12, 6',
-      focal: '50% 36%', keysize: '110%'
+      focal: '62% 30%', keysize: '112%'
     },
     /* Cutout located against the key art at 1194 wide, (374, 90). The
        centre driver's crown is the ink line, so the stated breakout is the
        one all three clear and no head is ever cut by the card edge. */
     cut: {
-      cut: 'assets/content/sports/cut.png', ink: 90, inkX: 971, cutX: 374, cutY: 1079,
+      cut: 'assets/content/sports/cut.png', ink: 90, inkX: 1120, cutX: 374, cutY: 1079, anchorX: .68,
       out: 87,
       glow: '255, 209, 102',
       base: '26, 18, 8', base2: '44, 30, 12',
@@ -328,8 +323,7 @@ window.SHOWS = {
     eyebrow: 'Tonight',
     meta: ['News', 'FOX News'], rating: 'TV-PG',
     synopsis: 'The day told straight, every night at eight.',
-    img: { hero: 'assets/content/news/hero.jpg', tile: 'assets/content/news/tile.jpg', logo: 'assets/content/news/logo.png', poster: 'assets/content/news/poster.jpg',
-          still: 'assets/content/news/still.jpg' },
+    img: { hero: 'assets/content/news/hero.jpg', tile: 'assets/content/news/tile.jpg', logo: 'assets/content/news/logo.png', clip: 'assets/content/news/clip.mp4', poster: 'assets/content/news/poster.jpg' },
     bg: '#2a3442', pos: '50% 40%',
     card: {
       quip: ['The day, told straight.', 'Every night at eight…'],

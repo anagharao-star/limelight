@@ -250,7 +250,7 @@
     }
   }
 
-  function rest() { TV.focusById('cta-1', 'script'); }
+  function rest() { TV.focusById('nav-home', 'script'); }
 
   window.FullBleed = {
     get show() { return show; },

@@ -46,7 +46,8 @@
   /* The card as insets from the 1920 x 1080 canvas — the resting clip. */
   --c-t: 200px; --c-r: 139px; --c-b: 156px; --c-l: 160px;
 
-  --pad-x: 84px; --lock-b: 56px; --lock-w: 588px; --gap: 32px;
+  --pad-x: 84px; --lock-b: 67px; --lock-w: 588px; --gap: 32px;
+  --play-drop: 56px;
   --logo-w: 420px; --logo-h: 150px;
 
   --page: #121212;
@@ -307,7 +308,6 @@
   background: rgba(255,255,255,.16); color: #F3F3F3;
   -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
   transition: background var(--focus), color var(--focus); }
-.cu-ctas .cu-btn:first-child { background: #fff; color: #171717; }
 .cu-btn.icon { width: 60px; padding: 0; gap: 0; }
 .cu-btn .ico { width: 32px; height: 32px; stroke-width: 2; }
 .cu-btn.focused { background: #fff; color: #242424;
@@ -345,19 +345,18 @@
 
 .cu.play .cu-logobox { transform: var(--logo-tf);
   transition: transform var(--logo-mv) var(--e) 0ms; }
-.cu.play .cu-meta,
-.cu.play .cu-ctas    { opacity: 0; transform: translateY(6px); pointer-events: none;
+.cu.play .cu-meta { opacity: 0; transform: translateY(var(--play-drop)); pointer-events: none;
   transition: opacity var(--ui) var(--e) 0ms, transform var(--ui) var(--e) 0ms; }
 
-.cu.play .cu-cutwin  { opacity: 0; transform: translateY(8px);
-  transition: opacity var(--cut-out) var(--e) 0ms, transform var(--cut-out) var(--e) 0ms; }
+.cu.play .cu-cutwin  { opacity: 0; transform: translateY(var(--play-drop));
+  transition: opacity var(--ui) var(--e) 0ms, transform var(--ui) var(--e) 0ms; }
 .cu.play .cu-video   { opacity: 1; transition: opacity var(--cross) var(--e) 0ms; }
 
 /* Reduced motion: the changes stay and the movement does not. */
 @media (prefers-reduced-motion: reduce) {
   .cu-logobox { transition: none; }
   .cu.play .cu-logobox { transform: var(--logo-tf); transition: none; }
-  .cu-cutwin, .cu-video, .cu-meta, .cu-ctas {
+  .cu-cutwin, .cu-video, .cu-meta {
     transition: opacity 200ms linear; transform: none !important; }
 }
 

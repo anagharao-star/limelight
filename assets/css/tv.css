@@ -147,13 +147,16 @@ html, body { height: 100%; background: #050505; color: var(--fg); font-family: v
    row as you step through them. */
 .review-bar [data-pick-name="0"] { min-width: 150px; }
 
-/* A prototype with more than a couple of pickers does not fit on one row at
-   laptop widths, so its bar takes two and the viewport gives up the height.
-   tv.js sets both classes together; everything else keeps the single row. */
-html.bar2 { --bar-h: 92px; }
-.review-bar.wrap { height: var(--bar-h); flex-wrap: wrap; row-gap: 8px; align-content: center; }
-.review-bar.wrap .spacer { flex: 1 1 auto; min-width: 0; }
 .review-bar .dpad button { font-size: 12px; }
+.review-bar .tools-wrap { position: relative; }
+.review-bar .tools-pop { position: absolute; right: 0; bottom: calc(100% + 8px); min-width: 320px; max-width: min(92vw, 520px);
+  padding: 12px 14px 10px; border-radius: 12px; background: #141416; border: 1px solid #2c2c30;
+  box-shadow: 0 16px 48px rgba(0,0,0,.55); display: flex; flex-direction: column; gap: 10px; z-index: 300; }
+.review-bar .tools-pop[hidden] { display: none !important; }
+.review-bar .tools-pickers { display: flex; flex-direction: column; gap: 8px; }
+.review-bar .tools-pickers .grp { flex-wrap: wrap; }
+.review-bar .tools-flags { flex-wrap: wrap; gap: 6px; }
+.review-bar .tools-toggle { font-weight: 600; }
 .review-bar :focus-visible { outline: 2px solid #5aa9ff; outline-offset: 2px; }
 
 .notes { position: fixed; top: 0; right: 0; bottom: var(--bar-h); width: 420px; z-index: 150; padding: 28px 28px 40px; overflow: auto; background: rgba(12,12,13,.94); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-left: 1px solid #262628; color: #d6d6d9; font: 400 14px/1.55 var(--font); transform: translateX(100%); transition: transform .3s var(--ease); }

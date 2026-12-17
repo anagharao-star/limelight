@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Limelight B · Full Bleed · FOX One prototype</title>
-<link rel="stylesheet" href="../assets/css/tv.css?v=ec1dd49">
-<link rel="stylesheet" href="../assets/css/bleed.css?v=ec1dd49">
+<link rel="stylesheet" href="../assets/css/tv.css?v=specfix1">
+<link rel="stylesheet" href="../assets/css/bleed.css?v=specfix1">
 </head>
 <body>
 <div class="viewport">
@@ -87,9 +87,9 @@
   </ul>
 </template>
 
-<script src="../assets/js/data.js?v=ec1dd49"></script>
-<script src="../assets/js/tv.js?v=ec1dd49"></script>
-<script src="../assets/js/bleed.js?v=ec1dd49"></script>
+<script src="../assets/js/data.js?v=specfix1"></script>
+<script src="../assets/js/tv.js?v=specfix1"></script>
+<script src="../assets/js/bleed.js?v=specfix1"></script>
 <script>
 (() => {
   const ORDER = CUT_ORDER;
@@ -113,7 +113,7 @@
     FullBleed.set(SHOWS[ORDER[idx]]);
     paint();
     TV.current = null;
-    TV.focusById(was && was.startsWith('cta-') ? was : 'cta-1', 'script');
+    TV.focusById(was && was.startsWith('cta-') ? was : 'nav-home', 'script');
   }
 
   const inUnit = el => el && el.dataset.group === 'cta';

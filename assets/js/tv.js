@@ -92,15 +92,8 @@
   };
 
   /* ---------------- The autoplay source ----------------
-     Three of the slate arrived without an MP4 — Bear Grylls, the Milwaukee
-     Mile and FOX News @ Night ship as .mov masters far past what can be
-     served here, and there is no transcoder on this machine. Rather than
-     let those three simply have no autoplay, the show names a still and the
-     video element takes it as its poster: the whole sequence runs exactly
-     as it does for a clip, and what it dissolves into is a frame that does
-     not move. Drop an MP4 in as img.clip and it takes over with no other
-     change. hasMedia is what every prototype gates its dwell on, so a show
-     with neither stays at rest instead of running a sequence to nothing. */
+     img.clip is the H.264 the prototypes play. img.still is an optional
+     poster fallback only when no clip exists yet. hasMedia gates dwell. */
   TV.setMedia = function (video, s) {
     if (!video) return false;
     video.removeAttribute('src');
@@ -382,13 +375,17 @@
      number keys drive; the rest are clicked, or driven by a prototype key. */
   const pickers = () => [].concat(TV.cfg.pick || []);
 
-  function pickGroup() {
-    return pickers().map((p, i) => `<div class="grp" title="${p.title || ''}">
+  function pickGroup(indices) {
+    return indices.map(i => {
+      const p = pickers()[i];
+      if (!p) return '';
+      return `<div class="grp" title="${p.title || ''}">
       <span class="label">${p.label}</span>
       <button data-pick="${i}" data-pick-step="-1" aria-label="Previous ${p.label}">‹</button>
       <span class="name pick-name" data-pick-name="${i}">${p.options[p.value || 0]}</span>
       <button data-pick="${i}" data-pick-step="1" aria-label="Next ${p.label}">›</button>
-    </div>`).join('');
+    </div>`;
+    }).join('');
   }
 
   /* Selects the nth option of picker `i`, from the bar, a number key or script. */
@@ -397,8 +394,7 @@
     if (!p) return;
     n = (n + p.options.length) % p.options.length;
     p.value = n;
-    const name = $(`.review-bar [data-pick-name="${i || 0}"]`);
-    if (name) name.textContent = p.options[n];
+    $$(`.review-bar [data-pick-name="${i || 0}"]`).forEach(el => { el.textContent = p.options[n]; });
     p.onPick(n);
   };
 
@@ -407,6 +403,12 @@
     const file = location.pathname.split('/').pop();
     const i = Math.max(0, protos.findIndex(p => p.file === file));
     const cur = protos[i] || { name: document.title }, prev = protos[(i + protos.length - 1) % protos.length], next = protos[(i + 1) % protos.length];
+    const all = pickers();
+    const toolIndices = all.map((_, j) => j).slice(1);
+    const flagBtns = `<button data-flag="safe" aria-pressed="false" title="Title-safe area (5%)">Safe area <kbd>S</kbd></button>
+        <button data-flag="map" aria-pressed="false" title="Show where each D-pad key goes from the focused item">Focus map <kbd>F</kbd></button>
+        <button data-flag="ref" aria-pressed="false" title="Overlay the original comp at 55%">Compare <kbd>C</kbd></button>
+        ${$('#notes') ? '<button data-flag="notes" aria-pressed="false" title="Design notes and routing spec">Notes <kbd>N</kbd></button>' : ''}`;
     const bar = h(`<div class="review-bar">
       <a href="${ROOT}index.html" title="All prototypes">←<span class="label">All prototypes</span></a>
       <div class="grp">
@@ -414,31 +416,44 @@
         <span class="name">${cur.name}</span>
         ${next ? `<a href="${next.file}" title="Next prototype" aria-label="Next prototype">›</a>` : ''}
       </div>
+      ${all.length ? pickGroup([0]) : ''}
       <div class="spacer"></div>
-      ${pickGroup()}
       <div class="grp dpad" title="On-screen remote. Arrow keys, Enter and Esc also work.">
         <button data-k="left" aria-label="Left">◀</button><button data-k="up" aria-label="Up">▲</button><button data-k="down" aria-label="Down">▼</button><button data-k="right" aria-label="Right">▶</button>
         <button data-k="ok">OK</button><button data-k="back">Back</button>
       </div>
       <div class="spacer"></div>
-      <div class="grp">
-        <button data-flag="safe" aria-pressed="false" title="Title-safe area (5%)">Safe area <kbd>S</kbd></button>
-        <button data-flag="map" aria-pressed="false" title="Show where each D-pad key goes from the focused item">Focus map <kbd>F</kbd></button>
-        <button data-flag="ref" aria-pressed="false" title="Overlay the original comp at 55%">Compare <kbd>C</kbd></button>
-        ${$('#notes') ? '<button data-flag="notes" aria-pressed="false" title="Design notes and routing spec">Notes <kbd>N</kbd></button>' : ''}
+      <div class="grp tools-wrap">
+        <button type="button" class="tools-toggle" aria-expanded="false" title="Extra pickers, safe area, focus map, compare and notes">Tools</button>
+        <div class="tools-pop" hidden>
+          ${toolIndices.length ? `<div class="tools-pickers">${pickGroup(toolIndices)}</div>` : ''}
+          <div class="grp tools-flags">${flagBtns}</div>
+        </div>
       </div>
     </div>`);
-    /* More than a couple of pickers will not fit on one row at laptop
-       widths. Two rows, and the viewport gives up the height to match. */
-    if (pickers().length > 2) { bar.classList.add('wrap'); document.documentElement.classList.add('bar2'); }
     document.body.appendChild(bar);
+    const pop = $('.tools-pop', bar);
+    const toggleTools = $('.tools-toggle', bar);
+    const setToolsOpen = open => {
+      if (!pop || !toggleTools) return;
+      pop.hidden = !open;
+      toggleTools.setAttribute('aria-expanded', String(open));
+    };
+    toggleTools && toggleTools.addEventListener('click', e => {
+      e.stopPropagation();
+      setToolsOpen(pop.hidden);
+    });
+    document.addEventListener('click', e => {
+      if (pop && !pop.hidden && !e.target.closest('.tools-wrap')) setToolsOpen(false);
+    });
     bar.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.k) input(b.dataset.k);
-      else if (b.dataset.flag) toggle(b.dataset.flag);
+      else if (b.dataset.flag) { toggle(b.dataset.flag); setToolsOpen(false); }
+      else if (b.classList.contains('tools-toggle')) return;
       else if (b.dataset.pickStep) {
-        const i = +b.dataset.pick || 0, p = pickers()[i];
-        TV.pick((p.value || 0) + +b.dataset.pickStep, i);
+        const pi = +b.dataset.pick || 0, p = pickers()[pi];
+        TV.pick((p.value || 0) + +b.dataset.pickStep, pi);
       }
       b.blur();
     });

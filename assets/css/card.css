@@ -194,7 +194,7 @@
    buttons clear of the lower edge and gives the figure more room below. At
    804 tall that puts the CTA row at y 591, the title block at 492 and the
    logo baseline at 464. */
-.ll-block { position: absolute; left: 84px; bottom: 153px; width: 588px;
+.ll-block { position: absolute; left: 69px; bottom: 67px; width: 588px;
   display: flex; flex-direction: column; align-items: flex-start; gap: 40px; }
 
 /* Logo, meta and callout, grouped. The meta sits directly under the logo and
@@ -241,15 +241,12 @@
 
 .ll-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 12px;
   height: 60px; padding: 0 32px; border-radius: 12px;
-  font-size: 24px; line-height: 32px; font-weight: 600; white-space: nowrap; }
-.ll-btn .ico { width: 32px; height: 32px; stroke-width: 2; }
-
-/* Primary by position, not by a class on the markup: the shared row in
-   tv.js emits the same two buttons for every prototype, and which one is
-   solid is this card's decision rather than the data's. */
-.ll-ctas .ll-btn:first-child { background: #fff; color: #171717; }
-.ll-ctas .ll-btn:not(:first-child) { background: rgba(255,255,255,.14); color: #F3F3F3;
+  font-size: 24px; line-height: 32px; font-weight: 600; white-space: nowrap;
+  background: rgba(255,255,255,.14); color: #F3F3F3;
   -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.ll-btn .ico { width: 32px; height: 32px; stroke-width: 2; }
+.ll-btn.focused { background: #fff; color: #171717;
+  -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* An info button is a 60 x 60 square with the glyph and nothing else. */
 .ll-btn.icon { width: 60px; padding: 0; gap: 0; }
 .ll-btn.liquid { background: rgba(255,255,255,.10); color: #F3F3F3;
@@ -478,8 +475,6 @@
    translate puts it, whatever the wordmark's own proportions are. */
 .ll-logobox { transform-origin: left bottom; transition: transform 900ms var(--ease) 0ms; }
 
-.ll.playing .ll-ctas    { opacity: 0; transform: translateY(10px); transition-delay: 0ms;
-  pointer-events: none; }
 .ll.playing .ll-quipin,
 .ll.playing .ll-meta    { opacity: 0; transform: translateY(20px); transition-delay: 200ms;
   pointer-events: none; }

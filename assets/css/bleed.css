@@ -189,7 +189,6 @@
   background: rgba(255,255,255,.16); color: #F3F3F3;
   -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
   transition: background var(--focus) var(--ease), color var(--focus) var(--ease); }
-.fb-ctas .fb-btn:first-child { background: #fff; color: #171717; }
 .fb-btn.icon { width: 60px; padding: 0; gap: 0; }
 .fb-btn .ico { width: 32px; height: 32px; stroke-width: 2; }
 .fb-btn.focused { background: #fff; color: #242424;
@@ -295,7 +294,10 @@
    return, so the fade in is not delayed. */
 .fb.morph .fb-group { opacity: 0; transform: scale(.96); visibility: hidden;
   transition: opacity var(--morph) var(--ease), transform var(--morph) var(--ease), visibility 0s var(--morph); }
-.fb.morph .fb-meta { opacity: 0; }
+.fb.morph .fb-meta,
+.fb.morph .fb-status { opacity: 0; pointer-events: none; }
+.fb.roll .fb-meta,
+.fb.roll .fb-status { opacity: 0; pointer-events: none; }
 .fb.morph .fb-poster,
 .fb.morph .fb-shadow { opacity: 1; }
 

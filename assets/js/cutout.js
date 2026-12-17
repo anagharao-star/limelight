@@ -39,14 +39,14 @@
      flex column actually resolves. Worked out rather than measured off
      the DOM, so the travel into the player is right on the first frame,
      before anything has been laid out or scaled. */
-  const LOCK = { x: CARD.x + 84, ctaBottom: CARD.y + CARD.h - 56, ctaH: 60, gap: 32, logoH: 150 };
+  const LOCK = { x: CARD.x + 84, ctaBottom: CARD.y + CARD.h - 67, ctaH: 60, gap: 32, logoH: 150 };
 
   /* Where the wordmark parks while the clip runs — in the card now, not
      on a player frame, because there is no player frame any more. Canvas
      coordinates: left 243, top 735, capped at 98 tall, so its baseline
      lands at 833. The left edge is a pixel off the lockup's own, which is
      what makes the travel read as a drop rather than a drift. */
-  const PARK = { logoX: 243, logoTop: 735, logoH: 98 };
+  const PARK = { logoX: 243, logoTop: 696, logoH: 98 };
 
   let host = null, show = null, root = null, stage = null;
   let video = null, meta = null, lock = null;
@@ -136,7 +136,8 @@
     const c = s.cut;
     const sc = Math.max(COVER, c.s || COVER);
     const ty = CARD.y - (c.out || 0) - sc * (c.ink || 0);
-    const tx = CARD.x + (CARD.w - W * sc) / 2;
+    const anchor = c.anchorX != null ? c.anchorX : 0.5;
+    const tx = CARD.x + CARD.w * anchor - sc * (c.inkX != null ? c.inkX : W / 2);
     /* If a show ever asks for more breakout than its scale can pay for,
        the art would lift off the card floor. Say so rather than shipping
        a hairline of page colour under the picture. */
