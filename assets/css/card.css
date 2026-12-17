@@ -164,6 +164,11 @@
 .ll-scrim { background:
   linear-gradient(29.36deg, rgba(5,3,8,.5) 0%, rgba(5,3,8,.28) 35%, rgba(5,3,8,.08) 62%, rgba(5,3,8,0) 100%); }
 
+/* Bottom-left lockup legibility — consistent across rest and autoplay. */
+.ll-lockshade { position: absolute; inset: -24px; pointer-events: none; z-index: 1;
+  background: linear-gradient(32deg,
+    rgba(0,0,0,.82) 0%, rgba(0,0,0,.58) 16%, rgba(0,0,0,.28) 32%, rgba(0,0,0,.08) 48%, transparent 58%); }
+
 /* ================= 12 — TEXT ================= */
 /* No glow and no shadow on any of it; the layers below do that work. */
 
@@ -479,10 +484,11 @@
   pointer-events: none; }
 .ll.playing .ll-block { gap: 24px; }
 .ll.playing .ll-title { gap: 0; margin: 0; }
-.ll.playing .ll-meta { display: none; }
+.ll.playing .ll-meta { max-height: 0; opacity: 0; margin: 0; overflow: hidden; pointer-events: none;
+  transition: max-height 500ms var(--ease) 200ms, opacity 500ms var(--ease) 200ms, margin 500ms var(--ease) 200ms; }
+.ll-meta { max-height: 220px; transition: max-height 500ms var(--ease), opacity 500ms var(--ease), margin 500ms var(--ease); }
 .ll.playing .ll-artdim  { opacity: .32; transition-delay: 200ms; }
-/* Logo sits above the CTA row with a fixed gap — no measured drop into the buttons. */
-.ll.playing .ll-logobox { transform: none; transition-delay: 200ms; margin: 0; }
+.ll.playing .ll-logobox { transform: translateY(var(--logo-drop)); transition-delay: 200ms; margin: 0; }
 
 /* Beat 3, and all of it is one direction: the key art and the blurred copy
    of it go, uncovering a clip that was already there at full opacity. The

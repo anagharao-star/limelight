@@ -71,14 +71,13 @@
     return `
       <div class="fb-above" aria-hidden="true">${aboveRow()}</div>
       <div class="fb-media">
-        <div class="fb-plate">
+        <div class="fb-zoom">
           <div class="fb-art"></div>
           <video class="fb-video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
-          ${halo}
-          ${over}
         </div>
         <div class="fb-top"></div>
         <div class="fb-wash"></div>
+        <div class="fb-zoom fb-zoom-front">${halo}${over}</div>
         <div class="fb-bot"></div>
         <div class="fb-botv"></div>
         <div class="fb-glass"></div>

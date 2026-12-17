@@ -184,6 +184,10 @@ html, body { height: 100%; background: #050505; color: var(--fg); font-family: v
    the only sheet all three load. The one title part-way through carries a
    bar inline to the right of its status line: 161 x 5, filled to where the
    viewer got to, in the show's accent. */
+/* Availability / callout lines — one lime green everywhere in A, B and C. */
+.st-t, .ll-callout, .ll-callout .st-t, .fb-status, .fb-status .st-t, .cu-tagline, .cu-tagline .st-t {
+  color: #00FF0D !important; }
+
 .st-bar { position: relative; display: block; flex: none;
   width: 161px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.26); }
 .st-bar b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px;

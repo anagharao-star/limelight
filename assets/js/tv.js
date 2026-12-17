@@ -41,7 +41,7 @@
     user: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9.5" r="3.2"/><path d="M5.6 18.4c1.3-2.5 3.5-3.7 6.4-3.7s5.1 1.2 6.4 3.7"/></svg>'
   };
 
-  const TV = window.TV = { current: null, scale: 1, memory: {}, cfg: {}, icon: n => ICONS[n] || '', root: ROOT, embed: EMBED };
+  const TV = window.TV = { current: null, scale: 1, memory: {}, cfg: {}, icon: n => ICONS[n] || '', root: ROOT, embed: EMBED, playerOpen: false };
   let stage, page, routes = {}, toastT, mapT, lastKeyAt = 0;
   const flags = { safe: false, map: false, ref: false, notes: false };
   if (!EMBED) { try { Object.assign(flags, JSON.parse(sessionStorage.getItem('tv.flags') || '{}')); } catch (e) { /* storage blocked */ } }
@@ -132,11 +132,16 @@
       <div class="tab icon profile" role="button" aria-label="Profile" data-f="nav-profile" data-group="nav" data-label="Profile" data-sub="Opens profile menu">${ICONS.user}</div>
     </header>`));
 
-    page.insertAdjacentHTML('beforeend', (window.SHELVES || []).map((s, i) => `
-      <section class="shelf" data-section="shelf-${i}">
+    const shelfHtml = (s, sid, gid, fpre) => `
+      <section class="shelf" data-section="${sid}">
         <h2>${s.title}</h2>
-        <div class="rail">${s.items.map(([t, bg], j) => `<div class="card" data-f="s${i}-${j}" data-group="shelf-${i}" data-label="${t}" data-sub="Opens details" style="${TV.cardBg(bg)}"><span class="cap">${t}</span></div>`).join('')}</div>
-      </section>`).join(''));
+        <div class="rail">${s.items.map(([t, bg], j) => `<div class="card" data-f="${fpre}${j}" data-group="${gid}" data-label="${t}" data-sub="Opens details" style="${TV.cardBg(bg)}"><span class="cap">${t}</span></div>`).join('')}</div>
+      </section>`;
+    if (window.SHELVES_TOP) {
+      page.insertAdjacentHTML('afterbegin', shelfHtml(SHELVES_TOP, 'shelf-top', 'shelf-top', 'stop-'));
+    }
+    page.insertAdjacentHTML('beforeend', (window.SHELVES || []).map((s, i) =>
+      shelfHtml(s, `shelf-${i}`, `shelf-${i}`, `s${i}-`)).join(''));
   };
 
   /* ---------------------------------------------------------------
@@ -156,7 +161,18 @@
     if (cfg.shell !== false && !$('.nav')) TV.shell({ selected: cfg.selectedTab });
 
     // Default routes for the shell, then prototype routes on top.
-    const base = { '@nav': { up: null, down: () => cfg.primary }, '@shelf-0': { up: () => cfg.primary } };
+    const topEnter = cfg.topShelf || (window.SHELVES_TOP ? 'stop-0' : cfg.primary);
+    const base = {
+      '@nav': { up: null, down: () => topEnter },
+      '@shelf-top': { up: 'nav-home', down: () => cfg.primary },
+      '@shelf-0': { up: () => cfg.primary },
+      '@player': {
+        up: (el) => (el.dataset.f === 'player-explore' ? 'player-cc' : null),
+        down: (el) => (el.dataset.f === 'player-back' ? 'player-restart' : (el.dataset.f?.startsWith('player-') && el.dataset.f !== 'player-explore' ? 'player-explore' : null)),
+        left: (el) => ({ 'player-next': 'player-restart', 'player-cc': 'player-next', 'player-explore': 'player-cc' }[el.dataset.f] || null),
+        right: (el) => ({ 'player-restart': 'player-next', 'player-next': 'player-cc', 'player-cc': 'player-explore' }[el.dataset.f] || null)
+      }
+    };
     routes = {};
     [base, cfg.routes || {}].forEach(src => Object.keys(src).forEach(k => { routes[k] = Object.assign(routes[k] || {}, src[k]); }));
 
@@ -167,6 +183,12 @@
     addEventListener('resize', fit);
     if (!EMBED) addEventListener('keydown', onKey);
     stage.addEventListener('click', e => { const f = e.target.closest('[data-f]'); if (f) { setFocus(f, 'click'); select(f); } });
+    const vp = $('.viewport');
+    if (vp) vp.addEventListener('wheel', e => {
+      if (TV.playerOpen) return;
+      e.preventDefault();
+      input(e.deltaY > 0 ? 'down' : 'up');
+    }, { passive: false });
     applyFlags();
     setFocus(byId(cfg.start), 'init');
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); drawMap(); });
@@ -205,6 +227,7 @@
     if (repeat && now - lastKeyAt < 110) return;   // throttle held keys like a TV remote does
     lastKeyAt = now;
     flash(k);
+    if (TV.playerOpen && !['back', 'ok', 'up', 'down', 'left', 'right'].includes(k)) return;
     if (TV.cfg.onInput) TV.cfg.onInput(k);
     if (k === 'ok') return select(TV.current);
     if (k === 'back') return back();
@@ -278,7 +301,7 @@
   function scrollInto(el) {
     const sec = el.closest('[data-section]');
     if (sec) {
-      const want = sec.dataset.section === 'hero' ? 0 : sec.offsetTop - (TV.cfg.rowTop != null ? TV.cfg.rowTop : 164);
+      const want = sec.offsetTop - (TV.cfg.rowTop != null ? TV.cfg.rowTop : 164);
       const ty = -Math.max(0, Math.min(want, page.scrollHeight - H));
       page.style.transform = `translateY(${ty}px)`;
       stage.classList.toggle('scrolled', ty < 0);
@@ -296,12 +319,17 @@
 
   function select(el) {
     el.classList.add('pressed'); setTimeout(() => el.classList.remove('pressed'), 130);
+    if (el.dataset.f === 'player-back') { TV.closePlayer && TV.closePlayer(); return true; }
+    if (el.dataset.f === 'player-restart' && document.querySelector('.pv-video')) {
+      const v = document.querySelector('.pv-video'); v.currentTime = 0; v.play(); return true;
+    }
     if (TV.cfg.onSelect && TV.cfg.onSelect(el) === true) return;
     TV.toast(el.dataset.label || el.dataset.f, el.dataset.sub || 'Select · not prototyped');
   }
 
   /* Default Back behaviour: rails -> primary action -> Home tab -> exit prompt. */
   function back() {
+    if (TV.playerOpen && TV.closePlayer) { TV.closePlayer(); return; }
     const cur = TV.current, cfg = TV.cfg;
     if (cfg.onBack && cfg.onBack(cur) === true) return;
     const inNav = cur.closest('.nav'), inHero = cur.closest('[data-section="hero"]');

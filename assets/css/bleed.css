@@ -78,8 +78,9 @@
    and not the other would draw the cut as a line. */
 .fb-art, .fb-over { filter: brightness(1.04); }
 
-/* Art, clip and overlays share one zoom/pan so cutouts never drift off the plate. */
-.fb-plate { position: absolute; inset: 0; transform: scale(var(--bleed-scale, 1)); transform-origin: center center; }
+/* Art and overlays share one zoom via matched .fb-zoom wrappers (pixel-locked). */
+.fb-zoom { position: absolute; inset: 0; transform: scale(var(--bleed-scale, 1)); transform-origin: center center; }
+.fb-zoom-front { z-index: 4; pointer-events: none; }
 
 .fb-art { position: absolute; inset: 0; background-color: var(--seed, #0b0b0d);
   background-image: var(--key); background-size: cover; background-position: var(--focal, 50% 50%); }
@@ -117,9 +118,8 @@
    set of animated stops, because gradients with different stop counts do
    not interpolate and would step. */
 .fb-top, .fb-wash { position: absolute; inset: 0; z-index: 2; }
-.fb-halo { position: absolute; inset: 0; z-index: 3; }
+.fb-halo { position: absolute; inset: 0; z-index: 1; }
 .fb-bot, .fb-botv, .fb-glass, .fb-glow { position: absolute; inset: 0; z-index: 5; }
-.fb-over { z-index: 4; }
 
 /* Rest. Page colour at the very edge in both directions, so there is no
    line at which the art stops — it is the page by the time it gets there. */

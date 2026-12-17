@@ -150,7 +150,7 @@
    brighter than the plate behind it draws its own silhouette as surely
    as an outline would. Inside the card the two read as one image. The
    figures are lit by the glow behind them, not by a filter on them. */
-.cu-art, .cu-cut, .cu-video { filter: saturate(1.18) contrast(1.06) brightness(1.04); }
+.cu-art, .cu-cut, .cu-video { filter: saturate(1.1) contrast(1.04) brightness(1.0); }
 
 .cu-video { opacity: 0; will-change: opacity;
   transition: opacity var(--exit) var(--e) 0ms; }
@@ -216,9 +216,9 @@
 .cu-corner { position: absolute; inset: 0; pointer-events: none;
   will-change: opacity; background:
   linear-gradient(72deg,
-    rgba(var(--base), .52) 0%, rgba(var(--base), .48) 8%, rgba(var(--base2), .40) 15%,
-    rgba(var(--base2), .30) 22%, rgba(var(--base2), .20) 28%, rgba(var(--base2), .12) 31.8%,
-    rgba(var(--base2), .08) 34.7%, rgba(var(--base2), .05) 37.6%, rgba(var(--base2), .025) 40.6%,
+    rgba(var(--base), .88) 0%, rgba(var(--base), .82) 8%, rgba(var(--base2), .68) 15%,
+    rgba(var(--base2), .52) 22%, rgba(var(--base2), .36) 28%, rgba(var(--base2), .22) 31.8%,
+    rgba(var(--base2), .14) 34.7%, rgba(var(--base2), .08) 37.6%, rgba(var(--base2), .04) 40.6%,
     rgba(var(--base2), 0) 43%);
   -webkit-mask-image: var(--fall-y); mask-image: var(--fall-y);
   /* The corner gradient stays in both states — it is the card's own
@@ -236,9 +236,9 @@
 .cu-cutwin .cu-cutcorner {
   background:
   linear-gradient(72deg,
-    rgba(var(--base), .52) 0%, rgba(var(--base), .48) 8%, rgba(var(--base2), .40) 15%,
-    rgba(var(--base2), .30) 22%, rgba(var(--base2), .20) 28%, rgba(var(--base2), .12) 31.8%,
-    rgba(var(--base2), .08) 34.7%, rgba(var(--base2), .05) 37.6%, rgba(var(--base2), .025) 40.6%,
+    rgba(var(--base), .88) 0%, rgba(var(--base), .82) 8%, rgba(var(--base2), .68) 15%,
+    rgba(var(--base2), .52) 22%, rgba(var(--base2), .36) 28%, rgba(var(--base2), .22) 31.8%,
+    rgba(var(--base2), .14) 34.7%, rgba(var(--base2), .08) 37.6%, rgba(var(--base2), .04) 40.6%,
     rgba(var(--base2), 0) 43%);
   -webkit-mask-image: var(--cut-mask), var(--fall-y);
           mask-image: var(--cut-mask), var(--fall-y);
@@ -352,6 +352,15 @@
 .cu.play .cu-cutwin  { opacity: 0; transform: translateY(var(--play-drop));
   transition: opacity var(--ui) var(--e) 0ms, transform var(--ui) var(--e) 0ms; }
 .cu.play .cu-video   { opacity: 1; transition: opacity var(--cross) var(--e) 0ms; }
+
+/* Autoplay: no glassy corner blur — darker tinted gradient keeps logo + CTAs crisp. */
+.cu.play .cu-cornerblur { opacity: 0; }
+.cu.play .cu-corner { background:
+  linear-gradient(72deg,
+    rgba(var(--base), .94) 0%, rgba(var(--base), .88) 8%, rgba(var(--base2), .78) 15%,
+    rgba(var(--base2), .62) 22%, rgba(var(--base2), .46) 28%, rgba(var(--base2), .30) 31.8%,
+    rgba(var(--base2), .20) 34.7%, rgba(var(--base2), .12) 37.6%, rgba(var(--base2), .06) 40.6%,
+    rgba(var(--base2), 0) 43%); }
 
 /* Reduced motion: the changes stay and the movement does not. */
 @media (prefers-reduced-motion: reduce) {

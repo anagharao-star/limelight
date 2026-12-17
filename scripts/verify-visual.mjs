@@ -43,6 +43,25 @@ async function logoCtaGapC(page) {
   });
 }
 
+async function calloutRgb(page) {
+  return page.evaluate(() => {
+    const el = document.querySelector('.ll-callout .st-t, .fb-status .st-t, .cu-tagline .st-t');
+    if (!el) return null;
+    const c = getComputedStyle(el).color;
+    const m = c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    return m ? [+m[1], +m[2], +m[3]] : c;
+  });
+}
+
+async function scrollShelfShot(page, proto) {
+  await page.evaluate(() => TV.focusById('stop-0', 'script'));
+  await page.waitForTimeout(400);
+  await shot(page, `${proto}-scroll-top-shelf.png`, `${proto} top shelf`);
+  await page.evaluate(() => TV.focusById('cta-1', 'script'));
+  await page.waitForTimeout(500);
+  await shot(page, `${proto}-scroll-limelight.png`, `${proto} limelight in view`);
+}
+
 async function cutoutBarGap(page) {
   return page.evaluate(() => {
     const win = document.querySelector('.cu-win');
@@ -59,8 +78,20 @@ const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
 
 const pageA = await ctx.newPage();
 await pageA.goto(`${ROOT}/prototypes/a-showcase.html`, { waitUntil: 'networkidle', timeout: 60000 });
+await scrollShelfShot(pageA, 'A');
+await pickShow(pageA, 'murder');
+await pageA.evaluate(() => TV.focusById('cta-1', 'script'));
+await pageA.click('[data-f="cta-1"]');
+await pageA.waitForTimeout(800);
+const playerOpen = await pageA.evaluate(() => !!document.querySelector('.tv-player.open'));
+console.log('A Watch Now opens player:', playerOpen);
+await shot(pageA, 'A-player-watch-now.png', 'A player');
+await pageA.keyboard.press('Escape');
+await pageA.waitForTimeout(400);
 for (const key of ['baywatch', 'doc', 'bear', 'sports', 'news']) {
   await pickShow(pageA, key);
+  const rgb = await calloutRgb(pageA);
+  console.log(`A ${key} callout rgb (want 0,255,13):`, rgb);
   await shot(pageA, `A-${key}-rest.png`, `A ${key} rest`);
   await focusCta(pageA);
   await pageA.waitForTimeout(2600);
@@ -75,16 +106,24 @@ await pageA.close();
 
 const pageB = await ctx.newPage();
 await pageB.goto(`${ROOT}/prototypes/b-full-bleed.html`, { waitUntil: 'networkidle' });
-for (const key of ['baywatch', 'doc', 'bear', 'sports', 'news']) {
+await scrollShelfShot(pageB, 'B');
+for (const key of ['baywatch', 'doc', 'bear', 'bestmed', 'sports', 'news']) {
   await pickShow(pageB, key);
+  const rgbB = await calloutRgb(pageB);
+  console.log(`B ${key} callout rgb:`, rgbB);
+  const hasOver = await pageB.evaluate(() => !!document.querySelector('.fb-over'));
+  console.log(`B ${key} cutout overlay present:`, hasOver);
   await shot(pageB, `B-${key}-rest.png`, `B ${key} rest`);
 }
 await pageB.close();
 
 const pageC = await ctx.newPage();
 await pageC.goto(`${ROOT}/prototypes/c-cutout.html`, { waitUntil: 'networkidle' });
+await scrollShelfShot(pageC, 'C');
 for (const key of CUT_ORDER) {
   await pickShow(pageC, key);
+  const rgbC = await calloutRgb(pageC);
+  console.log(`C ${key} callout rgb:`, rgbC);
   const restGap = await cutoutBarGap(pageC);
   console.log(`C ${key} rest bar gaps (px, want < 3):`, restGap);
   await shot(pageC, `C-${key}-rest.png`, `C ${key} rest`);

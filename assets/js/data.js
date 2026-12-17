@@ -145,7 +145,7 @@ window.SHOWS = {
     meta: ['Drama', 'Season 1'], rating: 'TV-14',
     synopsis: 'The lifeguards of Los Angeles County are back on the sand, and the water is the least of their problems.',
     img: { hero: 'assets/content/baywatch/hero.jpg', tile: 'assets/content/baywatch/tile.jpg', logo: 'assets/content/baywatch/logo.png', clip: 'assets/content/baywatch/clip.mp4', poster: 'assets/content/baywatch/poster.jpg',
-          bleedFocal: '68% 30%', bleedSize: '118%',
+          bleedFocal: '70% 30%', bleedSize: '112%',
           /* Full Bleed runs the same new key art and puts the lifeguard back
              on top of it as a character overlay, so the long top melt can
              never cross his face. Cut from this very file and registered to
@@ -159,10 +159,10 @@ window.SHOWS = {
       status: 'Premieres Thursday, Jan 8 · 9/8c',
       cta: { primary: { label: 'Add to My Stuff', icon: 'plus', act: 'add' },
              secondary: { icon: 'info', act: 'info', label: 'More info' } },
-      accent: '#FFF106',
-      ombre: ['#1a4a6e', '#2d6a9a', '#FFE566'],
+      accent: '#00FF0D',
+      ombre: ['#8A7200', '#FFF106', '#FFE566'],
       tint: '28, 82, 138', shade: '10, 28, 48',
-      focal: '58% 18%', keysize: '112%'
+      focal: '64% 17%', keysize: '114%'
     },
     /* The new key art, and the lifeguard lifted out of it: located by
        matching the supplied cutout against the art at 694 wide, (566, 80).
@@ -171,7 +171,7 @@ window.SHOWS = {
       cut: 'assets/content/baywatch/cut.png', ink: 80, inkX: 913, cutX: 566, cutY: 1079,
       out: 90,
       glow: '255, 228, 72',   /* sunny yellow card glow */
-      base: '12, 32, 52', base2: '18, 48, 72',
+      base: '8, 22, 40', base2: '12, 36, 58',
       glowOp: .72
     }
   },
@@ -241,7 +241,8 @@ window.SHOWS = {
     meta: ['Adventure', 'Season 2'], rating: 'TV-PG',
     synopsis: 'One drop zone, one guest and forty-eight hours of weather that does not care who they are.',
     img: { hero: 'assets/content/bear/hero.jpg', tile: 'assets/content/bear/tile.jpg', logo: 'assets/content/bear/logo.png', clip: 'assets/content/bear/clip.mp4', poster: 'assets/content/bear/poster.jpg',
-          bleedFocal: '58% 62%', bleedSize: '128%' },
+          bleedFocal: '72% 50%', bleedSize: '108%',
+          overlay: 'assets/content/bear/cut.png' },
     bg: '#5b7183', pos: '58% 42%',
     card: {
       quip: ['One drop zone.', 'No way back…'],
@@ -296,7 +297,9 @@ window.SHOWS = {
     eyebrow: 'Live',
     meta: ['Racing', 'NTT IndyCar Series'], rating: 'TV-G',
     synopsis: 'Two hundred and fifty miles on the oldest oval in motorsport, live on FOX.',
-    img: { hero: 'assets/content/sports/hero.jpg', tile: 'assets/content/sports/tile.jpg', logo: 'assets/content/sports/logo.png', clip: 'assets/content/sports/clip.mp4', poster: 'assets/content/sports/poster.jpg' },
+    img: { hero: 'assets/content/sports/hero.jpg', tile: 'assets/content/sports/tile.jpg', logo: 'assets/content/sports/logo.png', clip: 'assets/content/sports/clip.mp4', poster: 'assets/content/sports/poster.jpg',
+          bleedFocal: '62% 42%', bleedSize: '106%',
+          overlay: 'assets/content/sports/cut.png' },
     bg: '#6c5a46', pos: '50% 45%',
     card: {
       quip: ['Two hundred and fifty miles.', 'One mile at a time…'],
@@ -354,6 +357,21 @@ window.SHOWS = {
 
 /* The slate prototype C runs, in order. */
 window.CUT_ORDER = ['baywatch', 'murder', 'doc', 'bear', 'bestmed', 'sports', 'news'];
+
+/* One full row above the Limelight unit — scroll up from the card to see it. */
+window.SHELVES_TOP = {
+  title: 'Continue Watching',
+  items: [
+    ['Doc · S1 E4', 'doc'],
+    ['Murder in a Small Town', 'murder'],
+    ['Best Medicine · S2 E5', 'bestmed'],
+    ['Running Wild · S1 E1', 'bear'],
+    ['Milwaukee Mile 250', 'sports'],
+    ['FOX News @ Night', 'news'],
+    ['Accused', 'linear-gradient(120deg,#1e1a18 0%,#5a4a40 100%)'],
+    ['The Cleaning Lady', 'linear-gradient(120deg,#243540 0%,#5a7a8c 100%)']
+  ]
+};
 
 /* Rails below the Limelight. A card's second value is either a SHOWS key, which
    draws the real tile art, or a gradient sampled from the comp for the titles we

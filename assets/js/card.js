@@ -89,6 +89,7 @@
           <div class="ll-scrim"></div>
         </div>
         <div class="ll-text">
+          <div class="ll-lockshade" aria-hidden="true"></div>
           <h1 class="ll-quip"><span class="ll-quipin">${c.quip.map(esc).join('<br>')}</span></h1>
           <div class="ll-block">
             <div class="ll-title">
@@ -185,6 +186,7 @@
     state = 'playing';
     clearTimeout(rollT); rollT = 0;
     card.classList.add('playing');
+    requestAnimationFrame(() => requestAnimationFrame(() => measureDrop()));
     const p = video.play();
     if (p && p.catch) p.catch(err => {
       /* Muted + playsinline should never be blocked, so if it is, say so
