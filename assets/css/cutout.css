@@ -98,18 +98,19 @@
 .cu-glow i { position: absolute; display: block;
   left: var(--card-x); top: var(--card-y);
   width: var(--card-w); height: var(--card-h); border-radius: var(--card-r);
-  outline: none; border: 0; box-shadow: none; }
-.cu-glow i.cu-halo,
-.cu-glow i.cu-crown { box-shadow: none; filter: none;
-  background: transparent; }
-.cu-glow i.cu-halo::after,
-.cu-glow i.cu-crown::after { content: ''; position: absolute; inset: -140px;
-  border-radius: inherit; pointer-events: none;
-  box-shadow: 0 0 200px 0 rgba(var(--glow), .55); }
+  outline: none; border: 0; background: transparent; }
 
+.cu-halo {
+  box-shadow:
+    0 0 100px 18px rgba(var(--glow), .72),
+    0 0 180px 36px rgba(var(--glow), .42),
+    0 0 260px 8px rgba(var(--glow), .22);
+  filter: blur(5px); }
 .cu-crown {
   left: calc(var(--gx) - 300px); top: calc(var(--card-y) - 8px);
-  width: 600px; height: 56px; border-radius: 28px; }
+  width: 600px; height: 56px; border-radius: 28px;
+  box-shadow: 0 0 90px 12px rgba(var(--glow), .55);
+  filter: blur(4px); }
 
 /* A whisper of noise over the field. A wide gradient on a flat dark page
    is exactly where 8-bit banding shows, and a couple of per cent of
@@ -219,25 +220,22 @@
 
 .cu-lockshade { position: absolute;
   left: var(--card-x); bottom: calc(1080px - var(--card-y) - var(--card-h));
-  width: 58%; height: var(--card-h); pointer-events: none; z-index: 3;
+  width: 52%; height: calc(var(--card-h) * .62); pointer-events: none; z-index: 3;
   background: linear-gradient(72deg,
-    rgba(0, 0, 0, .96) 0%, rgba(0, 0, 0, .90) 18%, rgba(0, 0, 0, .62) 36%,
-    rgba(0, 0, 0, .28) 50%, transparent 62%); }
+    rgba(0, 0, 0, .42) 0%, rgba(0, 0, 0, .28) 22%, rgba(0, 0, 0, .12) 40%, transparent 58%); }
 
 .cu-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 1;
   background:
-    radial-gradient(120% 90% at 0% 100%, rgba(0, 0, 0, .92) 0%, rgba(0, 0, 0, .55) 32%, transparent 58%),
-    radial-gradient(90% 70% at 100% 0%, rgba(0, 0, 0, .62) 0%, rgba(0, 0, 0, .28) 28%, transparent 52%),
-    radial-gradient(80% 60% at 100% 100%, rgba(0, 0, 0, .48) 0%, transparent 45%),
-    radial-gradient(70% 50% at 0% 0%, rgba(0, 0, 0, .42) 0%, transparent 40%); }
+    radial-gradient(90% 80% at 0% 100%, rgba(var(--base), .38) 0%, rgba(var(--base2), .18) 28%, transparent 52%),
+    radial-gradient(70% 55% at 100% 0%, rgba(var(--base), .22) 0%, transparent 42%),
+    radial-gradient(60% 45% at 100% 100%, rgba(var(--base2), .16) 0%, transparent 40%); }
 
 .cu-corner { position: absolute; inset: 0; pointer-events: none; z-index: 2;
   will-change: opacity; background:
   linear-gradient(72deg,
-    rgba(0, 0, 0, .94) 0%, rgba(0, 0, 0, .90) 6%, rgba(var(--base), .86) 12%,
-    rgba(var(--base), .78) 18%, rgba(var(--base2), .58) 24%, rgba(var(--base2), .38) 30%,
-    rgba(var(--base2), .22) 34%, rgba(var(--base2), .12) 37%, rgba(var(--base2), .05) 40%,
-    rgba(var(--base2), 0) 43%);
+    rgba(0, 0, 0, .48) 0%, rgba(0, 0, 0, .38) 8%, rgba(var(--base), .34) 14%,
+    rgba(var(--base), .26) 20%, rgba(var(--base2), .18) 26%, rgba(var(--base2), .12) 32%,
+    rgba(var(--base2), .07) 36%, rgba(var(--base2), .04) 39%, rgba(var(--base2), 0) 43%);
   -webkit-mask-image: var(--fall-y); mask-image: var(--fall-y);
   /* The corner gradient stays in both states — it is the card's own
      treatment, and the card is still there. */ }
@@ -254,10 +252,9 @@
 .cu-cutwin .cu-cutcorner {
   background:
   linear-gradient(72deg,
-    rgba(0, 0, 0, .94) 0%, rgba(0, 0, 0, .90) 6%, rgba(var(--base), .86) 12%,
-    rgba(var(--base), .78) 18%, rgba(var(--base2), .58) 24%, rgba(var(--base2), .38) 30%,
-    rgba(var(--base2), .22) 34%, rgba(var(--base2), .12) 37%, rgba(var(--base2), .05) 40%,
-    rgba(var(--base2), 0) 43%);
+    rgba(0, 0, 0, .48) 0%, rgba(0, 0, 0, .38) 8%, rgba(var(--base), .34) 14%,
+    rgba(var(--base), .26) 20%, rgba(var(--base2), .18) 26%, rgba(var(--base2), .12) 32%,
+    rgba(var(--base2), .07) 36%, rgba(var(--base2), .04) 39%, rgba(var(--base2), 0) 43%);
   -webkit-mask-image: var(--cut-mask), var(--fall-y);
           mask-image: var(--cut-mask), var(--fall-y);
   -webkit-mask-size: var(--cut-size), 100% 100%;
@@ -367,10 +364,9 @@
 /* Autoplay: darker tinted scrim only — no blur or glass. */
 .cu.play .cu-corner { background:
   linear-gradient(72deg,
-    rgba(0, 0, 0, .96) 0%, rgba(0, 0, 0, .92) 6%, rgba(var(--base), .90) 12%,
-    rgba(var(--base), .82) 18%, rgba(var(--base2), .68) 24%, rgba(var(--base2), .50) 30%,
-    rgba(var(--base2), .34) 34%, rgba(var(--base2), .20) 37%, rgba(var(--base2), .10) 40%,
-    rgba(var(--base2), 0) 43%); }
+    rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, .45) 8%, rgba(var(--base), .40) 14%,
+    rgba(var(--base), .30) 20%, rgba(var(--base2), .22) 26%, rgba(var(--base2), .14) 32%,
+    rgba(var(--base2), .08) 36%, rgba(var(--base2), .04) 39%, rgba(var(--base2), 0) 43%); }
 
 /* Reduced motion: the changes stay and the movement does not. */
 @media (prefers-reduced-motion: reduce) {

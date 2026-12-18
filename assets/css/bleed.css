@@ -9,7 +9,7 @@
    Fixed geometry on the 1920 × 1080 canvas, all of it absolute, so
    nothing in the unit ever reflows and the morph never touches layout:
 
-     media      x0 y0, full unit height (sky runs behind nav fade)
+     media      between top peek row (y124) and unit floor — soft vertical mask
 
    Rest and playing share one anchored container, .fb-ui. Its left edge is
    read off the My Watchlist heading below the unit at runtime, so the two
@@ -46,12 +46,17 @@
   --page-0: rgba(0, 0, 0, 0);
 }
 
-/* The row above, scrolled past and clipped by the top of the screen. The
-   same page context as Showcase: a Limelight is not a hero, it is a unit
-   part-way down a page. Not a focus target — ▲ from the buttons goes to
-   the nav. */
+/* Top peeking carousel — identical boundary to A and C (Figma all three). */
+.fb-topclip { position: absolute; left: 0; top: 0; width: 1920px; height: 124px;
+  overflow: hidden; z-index: 8; pointer-events: none; }
 .fb-above { position: absolute; left: 160px; top: -54px; display: flex; gap: 42px; pointer-events: none; }
 .fb-above i { flex: none; display: block; width: 252px; height: 142px; border-radius: 12px; }
+
+/* Page feather: nav + rails stay dark; does not cover the peeking tiles. */
+.fb-feather { position: absolute; inset: 0; z-index: 7; pointer-events: none;
+  background: linear-gradient(180deg,
+    rgba(0, 0, 0, .88) 0%, rgba(0, 0, 0, .42) 7%, rgba(0, 0, 0, 0) 13%,
+    rgba(0, 0, 0, 0) 81%, rgba(0, 0, 0, .52) 89%, rgba(0, 0, 0, .94) 100%); }
 
 /* ================= THE MEDIA =================
    One wrapper, and the order inside it is the whole point:
@@ -70,8 +75,10 @@
    be above the overlay — would also paint over the poster, the green line
    and the buttons. Scoped here, they are above the overlay and below
    everything that comes after .fb-media in the markup. */
-.fb-media { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; isolation: isolate; z-index: 0;
-  border: 0; outline: none; box-shadow: none; }
+.fb-media { position: absolute; left: 0; right: 0; top: 124px; bottom: 0; overflow: hidden; isolation: isolate; z-index: 1;
+  border: 0; outline: none; box-shadow: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0px, #000 56px, #000 calc(100% - 72px), transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0px, #000 56px, #000 calc(100% - 72px), transparent 100%); }
 .fb-zoom, .fb-zoom-front, .fb-art, .fb-over, .fb-halo { border: 0; outline: none; box-shadow: none; }
 
 /* z1. Brightness is the whole of the emphasis — no vignette, no scrim,

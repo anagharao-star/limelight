@@ -306,8 +306,10 @@
   to   { --edge-a: 360deg; }
 }
 
-.ll-edge { position: absolute; inset: 0; border-radius: 35px; padding: 2px; pointer-events: none;
+.ll-edge { position: absolute; inset: 0; z-index: 30; border-radius: 35px; padding: 2px; pointer-events: none;
   opacity: var(--omb-op, 1);
+  mix-blend-mode: normal;
+  filter: saturate(1.35) brightness(1.12);
   background: conic-gradient(from var(--edge-a),
     var(--omb1, #3CFF8A)   0deg,
     var(--omb2, #3CFF8A)  90deg,

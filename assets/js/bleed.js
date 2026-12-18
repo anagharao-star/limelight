@@ -69,7 +69,8 @@
        its overlay is a hard cut and stays a hard cut. */
     const halo = s.img.halo ? '<div class="fb-halo"></div>' : '';
     return `
-      <div class="fb-above" aria-hidden="true">${aboveRow()}</div>
+      <div class="fb-topclip" aria-hidden="true"><div class="fb-above">${aboveRow()}</div></div>
+      <div class="fb-feather" aria-hidden="true"></div>
       <div class="fb-media">
         <div class="fb-zoom">
           <div class="fb-art"></div>
