@@ -44,26 +44,16 @@
      seamless. Do not carry this to A — A's bleed is tuned to #121212. */
   --page: #000000;
   --page-0: rgba(0, 0, 0, 0);
-  /* Top peeking carousel clip height (tiles only — not a hard art crop). */
-  --fb-band-top: 124px;
-  /* Soft vertical feather: clear carousel, breathe, then full bleed (no hard line). */
-  --fb-vert-mask: linear-gradient(to bottom,
-    transparent 0%, transparent 11%,
-    rgba(0, 0, 0, .04) 12%, rgba(0, 0, 0, .14) 13.5%, rgba(0, 0, 0, .32) 15%,
-    rgba(0, 0, 0, .54) 16.8%, rgba(0, 0, 0, .74) 18.2%, rgba(0, 0, 0, .88) 19.5%, #000 21%,
-    #000 80%,
-    rgba(0, 0, 0, .9) 82%, rgba(0, 0, 0, .72) 85%, rgba(0, 0, 0, .46) 89%,
-    rgba(0, 0, 0, .22) 93%, rgba(0, 0, 0, .08) 96%, transparent 100%);
 }
 
 /* Top peeking carousel — identical boundary to A and C (Figma all three). */
-.fb-topclip { position: absolute; left: 0; top: 0; width: 1920px; height: var(--fb-band-top);
-  overflow: hidden; z-index: 14; pointer-events: none; isolation: isolate; }
+.fb-topclip { position: absolute; left: 0; top: 0; width: 1920px; height: 124px;
+  overflow: hidden; z-index: 8; pointer-events: none; }
 .fb-above { position: absolute; left: 160px; top: -54px; display: flex; gap: 42px; pointer-events: none; }
 .fb-above i { flex: none; display: block; width: 252px; height: 142px; border-radius: 12px; }
 
 /* Page feather: nav + rails stay dark; does not cover the peeking tiles. */
-.fb-feather { position: absolute; inset: 0; z-index: 13; pointer-events: none;
+.fb-feather { position: absolute; inset: 0; z-index: 7; pointer-events: none;
   background: linear-gradient(180deg,
     rgba(0, 0, 0, .88) 0%, rgba(0, 0, 0, .42) 7%, rgba(0, 0, 0, 0) 13%,
     rgba(0, 0, 0, 0) 81%, rgba(0, 0, 0, .52) 89%, rgba(0, 0, 0, .94) 100%); }
@@ -85,19 +75,24 @@
    be above the overlay — would also paint over the poster, the green line
    and the buttons. Scoped here, they are above the overlay and below
    everything that comes after .fb-media in the markup. */
-.fb-media { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; isolation: isolate; z-index: 1;
+.fb-media { position: absolute; left: 0; right: 0; top: 90px; bottom: 0; overflow: hidden; isolation: isolate; z-index: 1;
   border: 0; outline: none; box-shadow: none;
-  -webkit-mask-image: var(--fb-vert-mask); mask-image: var(--fb-vert-mask);
-  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+  -webkit-mask-image: linear-gradient(to bottom,
+    transparent 0%, rgba(0, 0, 0, .05) 3%, rgba(0, 0, 0, .14) 7%, rgba(0, 0, 0, .32) 10%,
+    rgba(0, 0, 0, .58) 13%, rgba(0, 0, 0, .82) 15%, #000 16%, #000 82%,
+    rgba(0, 0, 0, .82) 85%, rgba(0, 0, 0, .58) 88%, rgba(0, 0, 0, .32) 92%,
+    rgba(0, 0, 0, .12) 96%, transparent 100%);
+          mask-image: linear-gradient(to bottom,
+    transparent 0%, rgba(0, 0, 0, .05) 3%, rgba(0, 0, 0, .14) 7%, rgba(0, 0, 0, .32) 10%,
+    rgba(0, 0, 0, .58) 13%, rgba(0, 0, 0, .82) 15%, #000 16%, #000 82%,
+    rgba(0, 0, 0, .82) 85%, rgba(0, 0, 0, .58) 88%, rgba(0, 0, 0, .32) 92%,
+    rgba(0, 0, 0, .12) 96%, transparent 100%); }
 
-/* Cutout layer: same box, focal, and soft vertical mask as the bleed — never a hard crop. */
-.fb-cutlayer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 5;
-  pointer-events: none; overflow: visible; border: 0; outline: none; box-shadow: none;
-  -webkit-mask-image: var(--fb-vert-mask); mask-image: var(--fb-vert-mask);
-  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-.fb-cutlayer .fb-zoom { position: absolute; inset: 0; transform-origin: center center; }
+/* Cutout figures sit above the masked bleed (bright heads) and below nav/UI. */
+.fb-cutlayer { position: absolute; left: 0; right: 0; top: 90px; bottom: 0; z-index: 6;
+  pointer-events: none; overflow: visible; border: 0; outline: none; box-shadow: none; }
+.fb-cutlayer .fb-zoom { position: absolute; inset: 0;
+  transform: scale(var(--bleed-scale, 1)); transform-origin: center center; }
 .fb-zoom, .fb-zoom-front, .fb-art, .fb-over, .fb-halo { border: 0; outline: none; box-shadow: none; }
 
 /* z1. Brightness is the whole of the emphasis — no vignette, no scrim,
@@ -107,8 +102,9 @@
 .fb-art, .fb-over, .fb-halo { filter: brightness(1); }
 
 /* Art and overlays share one zoom via matched .fb-zoom wrappers (pixel-locked). */
-.fb-zoom { position: absolute; inset: 0; transform-origin: center center;
-  transform: translateY(var(--bleed-offset-y, 0px)) scale(var(--bleed-scale, 1)); }
+.fb-zoom { position: absolute; inset: 0;
+  transform: scale(var(--bleed-scale, 1));
+  transform-origin: center center; }
 .fb-zoom-front { z-index: 4; pointer-events: none; }
 
 .fb-art { position: absolute; inset: 0; background-color: var(--seed, #0b0b0d);
@@ -378,6 +374,25 @@
   background: var(--page); z-index: 10; pointer-events: none; }
 
 .fb-anim .rail { gap: 42px; }
+
+/* ================= DOC ONLY · B Full Bleed =================
+   Scoped to Doc — no other title uses translate or per-layer masks.
+   Shift places the hair crown below the top carousel; the mask on the art
+   layers dissolves the flat PNG top into #000 (moves with the image). */
+.fb.is-doc .fb-zoom {
+  transform: translateY(134px) scale(var(--bleed-scale, 1));
+  transform-origin: center center; }
+
+.fb.is-doc .fb-art,
+.fb.is-doc .fb-over,
+.fb.is-doc .fb-halo,
+.fb.is-doc .fb-video {
+  -webkit-mask-image: linear-gradient(to bottom,
+    transparent 0%, rgba(0, 0, 0, .5) 4%, rgba(0, 0, 0, .82) 9%, #000 16%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom,
+    transparent 0%, rgba(0, 0, 0, .5) 4%, rgba(0, 0, 0, .82) 9%, #000 16%, #000 78%, transparent 100%);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 
 /* The blocked-move bump. tv.css plays a 10 px kick that returns to zero
    when a D-pad move has nowhere to go — ◀ on the first button, ▶ on the
