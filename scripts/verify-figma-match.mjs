@@ -4,7 +4,7 @@ import path from 'path';
 
 const ROOT = process.env.LIME_ROOT || 'http://127.0.0.1:8766';
 const OUT = process.env.LIME_SHOTS || '/opt/cursor/artifacts/limelight-verify';
-const V = process.env.LIME_VER || 'specfix11';
+const V = process.env.LIME_VER || 'specfix12';
 fs.mkdirSync(OUT, { recursive: true });
 
 const CUT = ['baywatch', 'murder', 'doc', 'bear', 'bestmed', 'sports', 'news'];
