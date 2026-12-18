@@ -1,27 +1,54 @@
-/* Full-screen player — Figma 12224:173536 · opens on Watch Now click/OK only. */
+/* Full-screen player — Figma 12224:173536 · Watch Now click/OK only. */
 .tv-player {
-  position: absolute; inset: 0; z-index: 120; display: none; overflow: hidden;
-  background: #121214; isolation: isolate; }
-.tv-player.open { display: block; }
+  position: absolute; inset: 0; z-index: 120; overflow: hidden;
+  background: #000; isolation: isolate;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: scale(1.018);
+  transition:
+    opacity 380ms cubic-bezier(.22, 1, .36, 1),
+    transform 380ms cubic-bezier(.22, 1, .36, 1),
+    visibility 0ms linear 380ms; }
+.tv-player.open {
+  opacity: 1; visibility: visible; pointer-events: auto; transform: scale(1);
+  transition:
+    opacity 380ms cubic-bezier(.22, 1, .36, 1),
+    transform 380ms cubic-bezier(.22, 1, .36, 1),
+    visibility 0ms linear 0ms; }
+.tv-player.closing {
+  opacity: 0; transform: scale(1.008); pointer-events: none;
+  transition:
+    opacity 340ms cubic-bezier(.22, 1, .36, 1),
+    transform 340ms cubic-bezier(.22, 1, .36, 1),
+    visibility 0ms linear 340ms; }
 
 .tv-player .pv-video {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; object-position: center center; background: #121214; }
+  object-fit: cover; object-position: center center; background: #000; }
 
-/* Dark diagonal lift from bottom-left (over video, under chrome). */
 .tv-player .pv-shade {
   position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  opacity: 0; transform: translateY(12px);
+  transition: opacity 380ms cubic-bezier(.22, 1, .36, 1) 40ms,
+    transform 380ms cubic-bezier(.22, 1, .36, 1) 40ms;
   background:
     linear-gradient(38deg,
       rgba(0, 0, 0, .94) 0%, rgba(0, 0, 0, .88) 14%, rgba(0, 0, 0, .62) 28%,
       rgba(0, 0, 0, .28) 44%, rgba(0, 0, 0, .08) 56%, rgba(0, 0, 0, 0) 68%),
     linear-gradient(0deg,
       rgba(0, 0, 0, .82) 0%, rgba(0, 0, 0, .52) 12%, rgba(0, 0, 0, .18) 26%, rgba(0, 0, 0, 0) 42%); }
+.tv-player.open .pv-shade { opacity: 1; transform: translateY(0); }
 
 .tv-player .pv-ui {
   position: absolute; inset: 0; z-index: 2; pointer-events: none;
   --pv-left: 160px;
+  opacity: 0; transform: translateY(18px);
+  transition: opacity 380ms cubic-bezier(.22, 1, .36, 1) 70ms,
+    transform 380ms cubic-bezier(.22, 1, .36, 1) 70ms;
   font-family: "FOX One UI", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.tv-player.open .pv-ui { opacity: 1; transform: translateY(0); }
+.tv-player.closing .pv-ui {
+  opacity: 0; transform: translateY(14px);
+  transition-duration: 300ms; transition-delay: 0ms; }
 
 .tv-player .pv-lock {
   position: absolute; left: var(--pv-left); right: 120px; bottom: 198px;
@@ -29,7 +56,8 @@
 
 .tv-player .pv-logo {
   display: block; width: auto; max-width: min(520px, 42vw); height: 118px;
-  object-fit: contain; object-position: left bottom; filter: drop-shadow(0 6px 28px rgba(0, 0, 0, .55)); }
+  object-fit: contain; object-position: left bottom;
+  filter: drop-shadow(0 6px 28px rgba(0, 0, 0, .55)); }
 
 .tv-player .pv-ep {
   margin-top: 6px; font-size: 30px; line-height: 38px; font-weight: 500;
@@ -59,7 +87,7 @@
   border-radius: 2px; background: rgba(255, 255, 255, .28); }
 .tv-player .pv-played {
   position: absolute; left: 0; top: 0; bottom: 0; width: var(--pv-pct, 27.4%);
-  border-radius: 2px; background: rgba(235, 228, 210, .95); }
+  border-radius: 2px; background: #00FF0D; }
 .tv-player .pv-knob {
   position: absolute; top: 50%; left: var(--pv-pct, 27.4%);
   width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%;
@@ -71,7 +99,7 @@
 .tv-player .pv-now {
   position: absolute; top: 28px; left: var(--pv-pct, 27.4%);
   transform: translateX(-50%);
-  font-size: 22px; line-height: 28px; font-weight: 500; color: rgba(255, 255, 255, .94);
+  font-size: 22px; line-height: 28px; font-weight: 500; color: #00FF0D;
   text-shadow: 0 2px 12px rgba(0, 0, 0, .55); white-space: nowrap; }
 .tv-player .pv-dur {
   position: absolute; top: 28px; right: 0;
@@ -86,7 +114,6 @@
 .tv-player .pv-explore .chev {
   font-size: 20px; line-height: 1; transform: translateY(1px); opacity: .9; }
 
-/* Back: screen-reader + D-pad target (not in Figma comp, required for TV exit). */
 .tv-player .pv-back {
   position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;
   pointer-events: auto; }

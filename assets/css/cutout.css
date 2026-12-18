@@ -89,7 +89,7 @@
    within 36 px of the carousel or 24 px of My Watchlist, and there is
    no hard line at either end. */
 .cu-glow { position: absolute; inset: 0; pointer-events: none;
-  mix-blend-mode: screen; opacity: var(--glow-op, .65);
+  mix-blend-mode: screen; opacity: var(--glow-op, .88);
   will-change: opacity;
   -webkit-mask-image: linear-gradient(to bottom, transparent 124px, #000 168px, #000 944px, transparent 980px);
   mask-image: linear-gradient(to bottom, transparent 124px, #000 168px, #000 944px, transparent 980px);
@@ -97,13 +97,19 @@
      card, so there is nothing for it to stop backlighting. */ }
 .cu-glow i { position: absolute; display: block;
   left: var(--card-x); top: var(--card-y);
-  width: var(--card-w); height: var(--card-h); border-radius: var(--card-r); }
+  width: var(--card-w); height: var(--card-h); border-radius: var(--card-r);
+  outline: none; border: 0; box-shadow: none; }
+.cu-glow i.cu-halo,
+.cu-glow i.cu-crown { box-shadow: none; filter: none;
+  background: transparent; }
+.cu-glow i.cu-halo::after,
+.cu-glow i.cu-crown::after { content: ''; position: absolute; inset: -140px;
+  border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 200px 0 rgba(var(--glow), .55); }
 
-.cu-halo { box-shadow: 0 0 148px 0 rgba(var(--glow), .26); filter: blur(2px); }
 .cu-crown {
   left: calc(var(--gx) - 300px); top: calc(var(--card-y) - 8px);
-  width: 600px; height: 56px; border-radius: 28px;
-  box-shadow: 0 0 100px 0 rgba(var(--glow), .14); filter: blur(3px); }
+  width: 600px; height: 56px; border-radius: 28px; }
 
 /* A whisper of noise over the field. A wide gradient on a flat dark page
    is exactly where 8-bit banding shows, and a couple of per cent of
@@ -146,7 +152,9 @@
    brighter than the plate behind it draws its own silhouette as surely
    as an outline would. Inside the card the two read as one image. The
    figures are lit by the glow behind them, not by a filter on them. */
-.cu-art, .cu-cut, .cu-video { filter: saturate(1.06) contrast(1.03) brightness(.96); }
+.cu-art, .cu-cut, .cu-video {
+  filter: saturate(1.06) contrast(1.03) brightness(.96);
+  outline: none !important; border: 0 !important; box-shadow: none !important; }
 
 .cu-video { opacity: 0; will-change: opacity;
   transition: opacity var(--exit) var(--e) 0ms; }
@@ -297,7 +305,7 @@
 /* The status line, and Doc's progress bar inline on the right of it. */
 .cu-tagline { display: flex; align-items: center; gap: 18px;
   font-size: 20px; line-height: 24.5px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .045em; color: var(--accent, #3CFF8A); }
+  text-transform: uppercase; letter-spacing: .045em; color: #00FF0D !important; }
 
 /* The meta, the status line and the buttons all leave together and come
    back together, so the fade sits on the two blocks rather than on each

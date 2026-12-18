@@ -78,12 +78,12 @@
    nothing positioned over a face. The overlay carries the identical
    filter because it is the same photograph cut in two: 4 % on one half
    and not the other would draw the cut as a line. */
-.fb-art, .fb-over { filter: brightness(1.04); }
+.fb-art, .fb-over, .fb-halo { filter: brightness(1); }
 
 /* Art and overlays share one zoom via matched .fb-zoom wrappers (pixel-locked). */
 .fb-zoom { position: absolute; inset: 0;
-  transform: translate(var(--bleed-pan-x, 0), var(--bleed-pan-y, 0)) scale(var(--bleed-scale, 1));
-  transform-origin: var(--bleed-origin, 50% 24%); }
+  transform: scale(var(--bleed-scale, 1));
+  transform-origin: center center; }
 .fb-zoom-front { z-index: 4; pointer-events: none; }
 
 .fb-art { position: absolute; inset: 0; background-color: var(--seed, #0b0b0d);
@@ -104,9 +104,9 @@
    60 px instead of at one pixel. Nothing is drawn on the overlay itself —
    no stroke, no glow, no shadow; the edge stops being visible because
    there is no longer a step for it to be visible at. */
-.fb-halo { opacity: .4; background-color: var(--seed, #0b0b0d);
+.fb-halo { opacity: .35; background-color: var(--seed, #0b0b0d);
   background-image: var(--key); background-size: cover; background-position: var(--focal, 50% 50%);
-  filter: brightness(1.04);
+  filter: brightness(1);
   -webkit-mask-image: var(--halo); mask-image: var(--halo);
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
@@ -213,7 +213,7 @@
 .fb-status { position: absolute; left: var(--ui-left, 160px); top: 803px;
   display: flex; align-items: center; gap: 18px;
   font-size: 20px; line-height: 24.5px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: .045em; color: var(--accent, #3CFF8A); }
+  letter-spacing: .045em; color: #00FF0D !important; }
 
 /* ================= THE MORPH =================
    The poster grows out of the title block's footprint and lands in the

@@ -145,8 +145,7 @@ window.SHOWS = {
     meta: ['Drama', 'Season 1'], rating: 'TV-14',
     synopsis: 'The lifeguards of Los Angeles County are back on the sand, and the water is the least of their problems.',
     img: { hero: 'assets/content/baywatch/hero.jpg', tile: 'assets/content/baywatch/tile.jpg', logo: 'assets/content/baywatch/logo.png', clip: 'assets/content/baywatch/clip.mp4', poster: 'assets/content/baywatch/poster.jpg',
-          bleedFocal: '74% 18%', bleedSize: '106%',
-          bleedOrigin: '56% 10%', bleedPanY: '0px',
+          bleedFocal: '70% 22%', bleedSize: '100%',
           /* Full Bleed runs the same new key art and puts the lifeguard back
              on top of it as a character overlay, so the long top melt can
              never cross his face. Cut from this very file and registered to
@@ -173,7 +172,7 @@ window.SHOWS = {
       s: .93, out: 90, frameBias: .06,
       glow: '255, 228, 72',   /* sunny yellow card glow */
       base: '4, 14, 28', base2: '8, 28, 48',
-      glowOp: .58
+      glowOp: .92
     }
   },
   murder: {
@@ -191,7 +190,7 @@ window.SHOWS = {
       status: 'New episode Thursdays 9/8c',
       cta: { primary: { label: 'Watch Now', icon: 'play', act: 'watch' },
              secondary: { label: 'Add to My Stuff', icon: 'plus', act: 'add' } },
-      accent: '#3CFF8A',
+      accent: '#00FF0D',
       ombre: ['#2FC76C', '#3CFF8A', '#80FFB3'],
       tint: '14, 42, 26', shade: '3, 27, 15',
       focal: '36% 36%', keysize: '118%'
@@ -213,7 +212,7 @@ window.SHOWS = {
           overlay: 'assets/content/doc/overlay.png', halo: 'assets/content/doc/halo.png',
           /* Full Bleed only: the melt runs 272 px down from the nav, so the
              art drops until the forehead and hairline are clear of it. */
-          bleedFocal: '50% 74%' },
+          bleedFocal: '52% 58%', bleedSize: '100%' },
     bg: '#2b2724', pos: '50% 50%',
     card: {
       quip: ['Eight years are missing.', 'The instinct is not…'],
@@ -223,7 +222,7 @@ window.SHOWS = {
       progress: .6,
       cta: { primary: { label: 'Continue S1 E4', icon: 'play', act: 'watch' },
              secondary: { label: 'Add to My Stuff', icon: 'plus', act: 'add' } },
-      accent: '#FF6A1F',
+      accent: '#00FF0D',
       ombre: ['#CC4B0A', '#FF6A1F', '#FFA06E'],
       tint: '96, 52, 34', shade: '16, 10, 7',
       focal: '50% 32%', keysize: '100%'
@@ -242,7 +241,7 @@ window.SHOWS = {
     meta: ['Adventure', 'Season 2'], rating: 'TV-PG',
     synopsis: 'One drop zone, one guest and forty-eight hours of weather that does not care who they are.',
     img: { hero: 'assets/content/bear/hero.jpg', tile: 'assets/content/bear/tile.jpg', logo: 'assets/content/bear/logo.png', clip: 'assets/content/bear/clip.mp4', poster: 'assets/content/bear/poster.jpg',
-          bleedFocal: '72% 42%', bleedSize: '106%', bleedOrigin: '50% 18%',
+          bleedFocal: '68% 38%', bleedSize: '100%',
           overlay: 'assets/content/bear/cut.png' },
     bg: '#5b7183', pos: '58% 42%',
     card: {
@@ -251,7 +250,7 @@ window.SHOWS = {
       status: 'Season 2 premieres Jan 8 · 9/8c',
       cta: { primary: { label: 'Watch S1 E1', icon: 'play', act: 'watch' },
              secondary: { label: 'Add to My Stuff', icon: 'plus', act: 'add' } },
-      accent: '#8FCB4F',
+      accent: '#00FF0D',
       ombre: ['#6B993B', '#8FCB4F', '#B5E085'],
       tint: '38, 62, 74', shade: '8, 14, 18',
       focal: '72% 34%', keysize: '105%'
@@ -280,7 +279,7 @@ window.SHOWS = {
       status: 'New episode · S2 E5 out now',
       cta: { primary: { label: 'Watch Now', icon: 'play', act: 'watch' },
              secondary: { label: 'Add to My Stuff', icon: 'plus', act: 'add' } },
-      accent: '#7FD8FF',
+      accent: '#00FF0D',
       ombre: ['#4BA8D6', '#7FD8FF', '#B8ECFF'],
       tint: '18, 58, 84', shade: '4, 16, 26',
       focal: '36% 20%', keysize: '112%'
@@ -299,7 +298,7 @@ window.SHOWS = {
     meta: ['Racing', 'NTT IndyCar Series'], rating: 'TV-G',
     synopsis: 'Two hundred and fifty miles on the oldest oval in motorsport, live on FOX.',
     img: { hero: 'assets/content/sports/hero.jpg', tile: 'assets/content/sports/tile.jpg', logo: 'assets/content/sports/logo.png', clip: 'assets/content/sports/clip.mp4', poster: 'assets/content/sports/poster.jpg',
-          bleedFocal: '62% 36%', bleedSize: '104%', bleedOrigin: '50% 16%',
+          bleedFocal: '58% 34%', bleedSize: '100%',
           overlay: 'assets/content/sports/cut.png' },
     bg: '#6c5a46', pos: '50% 45%',
     card: {
@@ -308,7 +307,7 @@ window.SHOWS = {
       status: 'Green flag in 2h 15m · FOX',
       cta: { primary: { label: 'Add to My Stuff', icon: 'plus', act: 'add' },
              secondary: { icon: 'info', act: 'info', label: 'Event details' } },
-      accent: '#FFD166',
+      accent: '#00FF0D',
       ombre: ['#D9A438', '#FFD166', '#FFE6A3'],
       tint: '120, 80, 30', shade: '18, 12, 6',
       focal: '66% 28%', keysize: '108%'
@@ -340,7 +339,7 @@ window.SHOWS = {
       /* Accent TEXT only. Everything that paints a surface — tint, shade,
          glow, base, the stroke — is the same neutral cool slate Best
          Medicine uses, so News never gets a cyan wash or a cyan glow. */
-      accent: '#00FFFB',
+      accent: '#00FF0D',
       ombre: ['#51707F', '#7FA3B5', '#A9C6D4'], ombreOp: .65,
       tint: '18, 58, 84', shade: '4, 16, 26',
       focal: '48% 34%', keysize: '110%'

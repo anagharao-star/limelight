@@ -129,7 +129,7 @@
      meta, the gap and the button row, so dropping the logo by it lands it
      where the buttons were standing. Measured on every show swap and on
      every arm, because a different wordmark is a different box. */
-  const DWELL = 2500, MOTION = 1100;
+  const DWELL = 2200, MOTION = 1100;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let video = null, block = null, logobox = null;
@@ -138,7 +138,7 @@
 
   function clearTimers() { clearTimeout(dwellT); clearTimeout(outT); dwellT = outT = 0; }
 
-  const LOGO_GAP_ABOVE_CTA = 24;
+  const LOGO_GAP_ABOVE_CTA = 26;
 
   function measureDrop() {
     if (!card || !logobox || !block) return;
@@ -186,7 +186,8 @@
     state = 'playing';
     clearTimeout(rollT); rollT = 0;
     card.classList.add('playing');
-    requestAnimationFrame(() => requestAnimationFrame(() => measureDrop()));
+    card.style.setProperty('--logo-drop', '0px');
+    [450, 900].forEach(ms => setTimeout(measureDrop, ms));
     const p = video.play();
     if (p && p.catch) p.catch(err => {
       /* Muted + playsinline should never be blocked, so if it is, say so

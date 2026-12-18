@@ -165,14 +165,16 @@
   linear-gradient(29.36deg, rgba(5,3,8,.5) 0%, rgba(5,3,8,.28) 35%, rgba(5,3,8,.08) 62%, rgba(5,3,8,0) 100%); }
 
 /* Bottom-left lockup legibility — consistent across rest and autoplay. */
-.ll-lockshade { position: absolute; inset: -24px; pointer-events: none; z-index: 1;
+.ll-lockshade { position: absolute; inset: -24px; pointer-events: none; z-index: 0;
   background: linear-gradient(32deg,
     rgba(0,0,0,.82) 0%, rgba(0,0,0,.58) 16%, rgba(0,0,0,.28) 32%, rgba(0,0,0,.08) 48%, transparent 58%); }
 
 /* ================= 12 — TEXT ================= */
 /* No glow and no shadow on any of it; the layers below do that work. */
 
-.ll-text { position: absolute; inset: 0; }
+.ll-text { position: absolute; inset: 0; z-index: 12; pointer-events: none; }
+.ll-text > * { pointer-events: auto; }
+.ll-quip, .ll-block { position: relative; z-index: 2; }
 
 /* The tagline. SemiBold rather than Light, which is Vida's note: at ten feet
    a 44 px Light line goes to grey against a photograph, and the weight is
@@ -482,13 +484,15 @@
 
 .ll.playing .ll-quipin { opacity: 0; transform: translateY(20px); transition-delay: 200ms;
   pointer-events: none; }
-.ll.playing .ll-block { gap: 24px; }
-.ll.playing .ll-title { gap: 0; margin: 0; }
+.ll.playing .ll-block { gap: 28px; }
+.ll.playing .ll-title { gap: 0; margin: 0; flex: none; }
 .ll.playing .ll-meta { max-height: 0; opacity: 0; margin: 0; overflow: hidden; pointer-events: none;
   transition: max-height 500ms var(--ease) 200ms, opacity 500ms var(--ease) 200ms, margin 500ms var(--ease) 200ms; }
 .ll-meta { max-height: 220px; transition: max-height 500ms var(--ease), opacity 500ms var(--ease), margin 500ms var(--ease); }
 .ll.playing .ll-artdim  { opacity: .32; transition-delay: 200ms; }
-.ll.playing .ll-logobox { transform: translateY(var(--logo-drop)); transition-delay: 200ms; margin: 0; }
+.ll.playing .ll-logobox {
+  transform: none; transition-delay: 200ms; margin: 0;
+  height: 92px; max-height: 92px; width: min(400px, 92%); }
 
 /* Beat 3, and all of it is one direction: the key art and the blurred copy
    of it go, uncovering a clip that was already there at full opacity. The

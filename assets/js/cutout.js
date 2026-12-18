@@ -254,7 +254,7 @@
      between the buttons — clears that timer and starts it again from
      zero; any input while it is up reverses it; and the timer starts
      again the moment it is back at rest, so pausing replays it. */
-  const IDLE_MS = Math.max(400, +QS.get('idle') || 3000);
+  const IDLE_MS = Math.max(400, +QS.get('idle') || 2200);
 
   let dwellT = 0, outT = 0, playing = false, armed = false;
 

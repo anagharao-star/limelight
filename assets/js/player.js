@@ -8,8 +8,9 @@
   const START_DEMO = 26 * 60;   /* opening position in comp */
   const TICKS = [.38, .52, .66, .78];
 
+  const CLOSE_MS = 340;
   let layer = null, video = null, returnFocus = null;
-  let ui = {}, raf = 0;
+  let ui = {}, raf = 0, closeT = 0;
 
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
@@ -53,6 +54,7 @@
     layer = document.createElement('div');
     layer.className = 'tv-player';
     layer.setAttribute('aria-hidden', 'true');
+    layer.style.display = 'block';
     layer.innerHTML = `
       <video class="pv-video" playsinline preload="auto" tabindex="-1"></video>
       <div class="pv-shade" aria-hidden="true"></div>
@@ -115,8 +117,10 @@
     ui.ep.textContent = episodeLine(show);
     setPlayerMedia(show);
     setProgress(START_DEMO, TOTAL_DEMO);
+    layer.classList.remove('closing');
     layer.classList.add('open');
     layer.removeAttribute('aria-hidden');
+    void layer.offsetWidth;
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(tick);
     const p = video.play();
@@ -128,11 +132,18 @@
     if (!TV.playerOpen || !layer) return;
     TV.playerOpen = false;
     cancelAnimationFrame(raf);
-    video.pause();
-    layer.classList.remove('open');
-    layer.setAttribute('aria-hidden', 'true');
-    const el = returnFocus;
+    clearTimeout(closeT);
+  const el = returnFocus;
     returnFocus = null;
+    layer.classList.add('closing');
+    layer.classList.remove('open');
+    closeT = setTimeout(() => {
+      closeT = 0;
+      if (!layer) return;
+      layer.classList.remove('closing');
+      layer.setAttribute('aria-hidden', 'true');
+      video.pause();
+    }, CLOSE_MS);
     if (el && el.dataset && el.dataset.f) TV.focusById(el.dataset.f, 'back');
     else if (TV.cfg.primary) TV.focusById(TV.cfg.primary, 'back');
   };
