@@ -44,16 +44,18 @@
      seamless. Do not carry this to A — A's bleed is tuned to #121212. */
   --page: #000000;
   --page-0: rgba(0, 0, 0, 0);
+  /* Bottom of the top peeking carousel row — media and cutouts start here. */
+  --fb-band-top: 124px;
 }
 
 /* Top peeking carousel — identical boundary to A and C (Figma all three). */
-.fb-topclip { position: absolute; left: 0; top: 0; width: 1920px; height: 124px;
-  overflow: hidden; z-index: 8; pointer-events: none; }
+.fb-topclip { position: absolute; left: 0; top: 0; width: 1920px; height: var(--fb-band-top);
+  overflow: hidden; z-index: 14; pointer-events: none; isolation: isolate; }
 .fb-above { position: absolute; left: 160px; top: -54px; display: flex; gap: 42px; pointer-events: none; }
 .fb-above i { flex: none; display: block; width: 252px; height: 142px; border-radius: 12px; }
 
 /* Page feather: nav + rails stay dark; does not cover the peeking tiles. */
-.fb-feather { position: absolute; inset: 0; z-index: 7; pointer-events: none;
+.fb-feather { position: absolute; inset: 0; z-index: 13; pointer-events: none;
   background: linear-gradient(180deg,
     rgba(0, 0, 0, .88) 0%, rgba(0, 0, 0, .42) 7%, rgba(0, 0, 0, 0) 13%,
     rgba(0, 0, 0, 0) 81%, rgba(0, 0, 0, .52) 89%, rgba(0, 0, 0, .94) 100%); }
@@ -75,7 +77,7 @@
    be above the overlay — would also paint over the poster, the green line
    and the buttons. Scoped here, they are above the overlay and below
    everything that comes after .fb-media in the markup. */
-.fb-media { position: absolute; left: 0; right: 0; top: 90px; bottom: 0; overflow: hidden; isolation: isolate; z-index: 1;
+.fb-media { position: absolute; left: 0; right: 0; top: var(--fb-band-top); bottom: 0; overflow: hidden; isolation: isolate; z-index: 1;
   border: 0; outline: none; box-shadow: none;
   -webkit-mask-image: linear-gradient(to bottom,
     transparent 0%, rgba(0, 0, 0, .05) 3%, rgba(0, 0, 0, .14) 7%, rgba(0, 0, 0, .32) 10%,
@@ -88,9 +90,9 @@
     rgba(0, 0, 0, .82) 85%, rgba(0, 0, 0, .58) 88%, rgba(0, 0, 0, .32) 92%,
     rgba(0, 0, 0, .12) 96%, transparent 100%); }
 
-/* Cutout figures sit above the masked bleed (bright heads) and below nav/UI. */
-.fb-cutlayer { position: absolute; left: 0; right: 0; top: 90px; bottom: 0; z-index: 6;
-  pointer-events: none; overflow: visible; border: 0; outline: none; box-shadow: none; }
+/* Cutout figures above the masked bleed, clipped below the top carousel row. */
+.fb-cutlayer { position: absolute; left: 0; right: 0; top: var(--fb-band-top); bottom: 0; z-index: 5;
+  pointer-events: none; overflow: hidden; border: 0; outline: none; box-shadow: none; }
 .fb-cutlayer .fb-zoom { position: absolute; inset: 0;
   transform: scale(var(--bleed-scale, 1)); transform-origin: center center; }
 .fb-zoom, .fb-zoom-front, .fb-art, .fb-over, .fb-halo { border: 0; outline: none; box-shadow: none; }
