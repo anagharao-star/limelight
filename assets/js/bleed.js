@@ -41,6 +41,7 @@
       if (z && String(z).endsWith('%')) return String(parseFloat(z) / 100);
       return '1';
     })(),
+  '--bleed-offset-y': s.img.bleedOffsetY != null ? `${s.img.bleedOffsetY}px` : '0px',
     /* The overlay's own alpha, feathered 60 px — see .fb-halo. Named
        rather than derived from the overlay's filename, because a hard-edged
        overlay must not get one: a feathered lift under a clean cut is the

@@ -145,7 +145,7 @@ window.SHOWS = {
     meta: ['Drama', 'Season 1'], rating: 'TV-14',
     synopsis: 'The lifeguards of Los Angeles County are back on the sand, and the water is the least of their problems.',
     img: { hero: 'assets/content/baywatch/hero.jpg', tile: 'assets/content/baywatch/tile.jpg', logo: 'assets/content/baywatch/logo.png', clip: 'assets/content/baywatch/clip.mp4', poster: 'assets/content/baywatch/poster.jpg',
-          bleedFocal: '70% 16%', bleedSize: '100%',
+          bleedFocal: '70% 16%', bleedSize: '100%', bleedOffsetY: 48,
           /* Full Bleed runs the same new key art and puts the lifeguard back
              on top of it as a character overlay, so the long top melt can
              never cross his face. Cut from this very file and registered to
@@ -211,7 +211,7 @@ window.SHOWS = {
     img: { hero: 'assets/content/doc/hero.jpg', tile: 'assets/content/doc/tile.jpg', logo: 'assets/content/doc/logo.png', clip: 'assets/content/doc/clip.mp4', poster: 'assets/content/doc/poster.jpg',
           overlay: 'assets/content/doc/overlay.png', halo: 'assets/content/doc/halo.png',
           /* Full Bleed Doc — low Y anchors top of art; face centered in hero band. */
-          bleedFocal: '50% 12%', bleedSize: '100%' },
+          bleedFocal: '50% 6%', bleedSize: '96%', bleedOffsetY: 238 },
     bg: '#2b2724', pos: '50% 50%',
     card: {
       quip: ['Eight years are missing.', 'The instinct is not…'],
@@ -297,7 +297,7 @@ window.SHOWS = {
     meta: ['Racing', 'NTT IndyCar Series'], rating: 'TV-G',
     synopsis: 'Two hundred and fifty miles on the oldest oval in motorsport, live on FOX.',
     img: { hero: 'assets/content/sports/hero.jpg', tile: 'assets/content/sports/tile.jpg', logo: 'assets/content/sports/logo.png', clip: 'assets/content/sports/clip.mp4', poster: 'assets/content/sports/poster.jpg',
-          bleedFocal: '58% 14%', bleedSize: '100%',
+          bleedFocal: '58% 14%', bleedSize: '100%', bleedOffsetY: 46,
           overlay: 'assets/content/sports/cut.png' },
     bg: '#6c5a46', pos: '50% 45%',
     card: {

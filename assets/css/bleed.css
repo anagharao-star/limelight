@@ -48,9 +48,9 @@
   --fb-band-top: 124px;
   /* Soft vertical feather: clear carousel, breathe, then full bleed (no hard line). */
   --fb-vert-mask: linear-gradient(to bottom,
-    transparent 0%, transparent 8.5%,
-    rgba(0, 0, 0, .05) 9.5%, rgba(0, 0, 0, .16) 11%, rgba(0, 0, 0, .34) 12.8%,
-    rgba(0, 0, 0, .56) 14.8%, rgba(0, 0, 0, .76) 16.8%, rgba(0, 0, 0, .9) 18.5%, #000 20%,
+    transparent 0%, transparent 11%,
+    rgba(0, 0, 0, .04) 12%, rgba(0, 0, 0, .14) 13.5%, rgba(0, 0, 0, .32) 15%,
+    rgba(0, 0, 0, .54) 16.8%, rgba(0, 0, 0, .74) 18.2%, rgba(0, 0, 0, .88) 19.5%, #000 21%,
     #000 80%,
     rgba(0, 0, 0, .9) 82%, rgba(0, 0, 0, .72) 85%, rgba(0, 0, 0, .46) 89%,
     rgba(0, 0, 0, .22) 93%, rgba(0, 0, 0, .08) 96%, transparent 100%);
@@ -97,8 +97,7 @@
   -webkit-mask-image: var(--fb-vert-mask); mask-image: var(--fb-vert-mask);
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-.fb-cutlayer .fb-zoom { position: absolute; inset: 0;
-  transform: scale(var(--bleed-scale, 1)); transform-origin: center center; }
+.fb-cutlayer .fb-zoom { position: absolute; inset: 0; transform-origin: center center; }
 .fb-zoom, .fb-zoom-front, .fb-art, .fb-over, .fb-halo { border: 0; outline: none; box-shadow: none; }
 
 /* z1. Brightness is the whole of the emphasis — no vignette, no scrim,
@@ -108,9 +107,8 @@
 .fb-art, .fb-over, .fb-halo { filter: brightness(1); }
 
 /* Art and overlays share one zoom via matched .fb-zoom wrappers (pixel-locked). */
-.fb-zoom { position: absolute; inset: 0;
-  transform: scale(var(--bleed-scale, 1));
-  transform-origin: center center; }
+.fb-zoom { position: absolute; inset: 0; transform-origin: center center;
+  transform: translateY(var(--bleed-offset-y, 0px)) scale(var(--bleed-scale, 1)); }
 .fb-zoom-front { z-index: 4; pointer-events: none; }
 
 .fb-art { position: absolute; inset: 0; background-color: var(--seed, #0b0b0d);
