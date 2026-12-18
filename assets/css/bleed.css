@@ -44,8 +44,16 @@
      seamless. Do not carry this to A — A's bleed is tuned to #121212. */
   --page: #000000;
   --page-0: rgba(0, 0, 0, 0);
-  /* Bottom of the top peeking carousel row — media and cutouts start here. */
+  /* Top peeking carousel clip height (tiles only — not a hard art crop). */
   --fb-band-top: 124px;
+  /* Soft vertical feather: clear carousel, breathe, then full bleed (no hard line). */
+  --fb-vert-mask: linear-gradient(to bottom,
+    transparent 0%, transparent 8.5%,
+    rgba(0, 0, 0, .05) 9.5%, rgba(0, 0, 0, .16) 11%, rgba(0, 0, 0, .34) 12.8%,
+    rgba(0, 0, 0, .56) 14.8%, rgba(0, 0, 0, .76) 16.8%, rgba(0, 0, 0, .9) 18.5%, #000 20%,
+    #000 80%,
+    rgba(0, 0, 0, .9) 82%, rgba(0, 0, 0, .72) 85%, rgba(0, 0, 0, .46) 89%,
+    rgba(0, 0, 0, .22) 93%, rgba(0, 0, 0, .08) 96%, transparent 100%);
 }
 
 /* Top peeking carousel — identical boundary to A and C (Figma all three). */
@@ -77,22 +85,18 @@
    be above the overlay — would also paint over the poster, the green line
    and the buttons. Scoped here, they are above the overlay and below
    everything that comes after .fb-media in the markup. */
-.fb-media { position: absolute; left: 0; right: 0; top: var(--fb-band-top); bottom: 0; overflow: hidden; isolation: isolate; z-index: 1;
+.fb-media { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; isolation: isolate; z-index: 1;
   border: 0; outline: none; box-shadow: none;
-  -webkit-mask-image: linear-gradient(to bottom,
-    transparent 0%, rgba(0, 0, 0, .05) 3%, rgba(0, 0, 0, .14) 7%, rgba(0, 0, 0, .32) 10%,
-    rgba(0, 0, 0, .58) 13%, rgba(0, 0, 0, .82) 15%, #000 16%, #000 82%,
-    rgba(0, 0, 0, .82) 85%, rgba(0, 0, 0, .58) 88%, rgba(0, 0, 0, .32) 92%,
-    rgba(0, 0, 0, .12) 96%, transparent 100%);
-          mask-image: linear-gradient(to bottom,
-    transparent 0%, rgba(0, 0, 0, .05) 3%, rgba(0, 0, 0, .14) 7%, rgba(0, 0, 0, .32) 10%,
-    rgba(0, 0, 0, .58) 13%, rgba(0, 0, 0, .82) 15%, #000 16%, #000 82%,
-    rgba(0, 0, 0, .82) 85%, rgba(0, 0, 0, .58) 88%, rgba(0, 0, 0, .32) 92%,
-    rgba(0, 0, 0, .12) 96%, transparent 100%); }
+  -webkit-mask-image: var(--fb-vert-mask); mask-image: var(--fb-vert-mask);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 
-/* Cutout figures above the masked bleed, clipped below the top carousel row. */
-.fb-cutlayer { position: absolute; left: 0; right: 0; top: var(--fb-band-top); bottom: 0; z-index: 5;
-  pointer-events: none; overflow: hidden; border: 0; outline: none; box-shadow: none; }
+/* Cutout layer: same box, focal, and soft vertical mask as the bleed — never a hard crop. */
+.fb-cutlayer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 5;
+  pointer-events: none; overflow: visible; border: 0; outline: none; box-shadow: none;
+  -webkit-mask-image: var(--fb-vert-mask); mask-image: var(--fb-vert-mask);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .fb-cutlayer .fb-zoom { position: absolute; inset: 0;
   transform: scale(var(--bleed-scale, 1)); transform-origin: center center; }
 .fb-zoom, .fb-zoom-front, .fb-art, .fb-over, .fb-halo { border: 0; outline: none; box-shadow: none; }

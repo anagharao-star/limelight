@@ -145,7 +145,7 @@ window.SHOWS = {
     meta: ['Drama', 'Season 1'], rating: 'TV-14',
     synopsis: 'The lifeguards of Los Angeles County are back on the sand, and the water is the least of their problems.',
     img: { hero: 'assets/content/baywatch/hero.jpg', tile: 'assets/content/baywatch/tile.jpg', logo: 'assets/content/baywatch/logo.png', clip: 'assets/content/baywatch/clip.mp4', poster: 'assets/content/baywatch/poster.jpg',
-          bleedFocal: '70% 26%', bleedSize: '100%',
+          bleedFocal: '70% 16%', bleedSize: '100%',
           /* Full Bleed runs the same new key art and puts the lifeguard back
              on top of it as a character overlay, so the long top melt can
              never cross his face. Cut from this very file and registered to
@@ -182,7 +182,7 @@ window.SHOWS = {
     synopsis: 'A detective trades the city for a quiet harbour town, and finds the quiet is doing a lot of work.',
     img: { hero: 'assets/content/murder-small-town/hero.jpg', tile: 'assets/content/murder-small-town/tile.jpg', logo: 'assets/content/murder-small-town/logo.png', clip: 'assets/content/murder-small-town/clip.mp4', poster: 'assets/content/murder-small-town/poster.jpg',
           bleed: 'assets/content/murder-small-town/bleed.jpg', overlay: 'assets/content/murder-small-town/overlay.png',
-          halo: 'assets/content/murder-small-town/halo.png', bleedFocal: '40% 42%', bleedSize: '100%' },
+          halo: 'assets/content/murder-small-town/halo.png', bleedFocal: '40% 18%', bleedSize: '100%' },
     bg: '#2b3f45', pos: '62% 50%',
     card: {
       quip: ['Everyone knows everyone.', 'That’s the problem…'],
@@ -210,8 +210,8 @@ window.SHOWS = {
     synopsis: 'A chief of medicine loses eight years of memory after a crash, and has to rebuild a life she cannot remember choosing.',
     img: { hero: 'assets/content/doc/hero.jpg', tile: 'assets/content/doc/tile.jpg', logo: 'assets/content/doc/logo.png', clip: 'assets/content/doc/clip.mp4', poster: 'assets/content/doc/poster.jpg',
           overlay: 'assets/content/doc/overlay.png', halo: 'assets/content/doc/halo.png',
-          /* Full Bleed: sit below the top carousel row (y 124) with headroom. */
-          bleedFocal: '50% 84%', bleedSize: '97%' },
+          /* Full Bleed Doc — low Y anchors top of art; face centered in hero band. */
+          bleedFocal: '50% 12%', bleedSize: '100%' },
     bg: '#2b2724', pos: '50% 50%',
     card: {
       quip: ['Eight years are missing.', 'The instinct is not…'],
@@ -240,7 +240,7 @@ window.SHOWS = {
     meta: ['Adventure', 'Season 2'], rating: 'TV-PG',
     synopsis: 'One drop zone, one guest and forty-eight hours of weather that does not care who they are.',
     img: { hero: 'assets/content/bear/hero.jpg', tile: 'assets/content/bear/tile.jpg', logo: 'assets/content/bear/logo.png', clip: 'assets/content/bear/clip.mp4', poster: 'assets/content/bear/poster.jpg',
-          bleedFocal: '68% 44%', bleedSize: '100%',
+          bleedFocal: '68% 16%', bleedSize: '100%',
           overlay: 'assets/content/bear/cut.png' },
     bg: '#5b7183', pos: '58% 42%',
     card: {
@@ -270,7 +270,7 @@ window.SHOWS = {
     synopsis: 'A big-city doctor restarts his practice in a harbour town where everyone already knows his name, and his business.',
     img: { hero: 'assets/content/best-medicine/hero.jpg', tile: 'assets/content/best-medicine/tile.jpg', logo: 'assets/content/best-medicine/logo.png', clip: 'assets/content/best-medicine/clip.mp4', poster: 'assets/content/best-medicine/poster.jpg',
           overlay: 'assets/content/best-medicine/overlay.png',
-          halo: 'assets/content/best-medicine/halo.png', bleedFocal: '38% 32%', bleedSize: '100%' },
+          halo: 'assets/content/best-medicine/halo.png', bleedFocal: '38% 14%', bleedSize: '100%' },
     bg: '#4d7d9c', pos: '64% 50%',
     card: {
       quip: ['A big-city doctor.', 'A town with opinions…'],
@@ -297,7 +297,7 @@ window.SHOWS = {
     meta: ['Racing', 'NTT IndyCar Series'], rating: 'TV-G',
     synopsis: 'Two hundred and fifty miles on the oldest oval in motorsport, live on FOX.',
     img: { hero: 'assets/content/sports/hero.jpg', tile: 'assets/content/sports/tile.jpg', logo: 'assets/content/sports/logo.png', clip: 'assets/content/sports/clip.mp4', poster: 'assets/content/sports/poster.jpg',
-          bleedFocal: '58% 40%', bleedSize: '100%',
+          bleedFocal: '58% 14%', bleedSize: '100%',
           overlay: 'assets/content/sports/cut.png' },
     bg: '#6c5a46', pos: '50% 45%',
     card: {
@@ -328,7 +328,7 @@ window.SHOWS = {
     meta: ['News', 'FOX News'], rating: 'TV-PG',
     synopsis: 'The day told straight, every night at eight.',
     img: { hero: 'assets/content/news/hero.jpg', tile: 'assets/content/news/tile.jpg', logo: 'assets/content/news/logo.png', clip: 'assets/content/news/clip.mp4', poster: 'assets/content/news/poster.jpg',
-          bleedFocal: '48% 38%', bleedSize: '100%' },
+          bleedFocal: '48% 16%', bleedSize: '100%' },
     bg: '#2a3442', pos: '50% 40%',
     card: {
       quip: ['The day, told straight.', 'Every night at eight…'],
