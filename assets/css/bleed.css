@@ -63,7 +63,7 @@
 
      z1  the key art, and the clip that replaces it
      z2  top fade and left wash      — over the art
-     z3  the character overlay       — over those
+     z3  (cutouts live in .fb-cutlayer above this stack)
      z4  bottom fade, and the video's own washes — over the overlay
 
    The characters sit above the top fade and the left wash, so neither of
@@ -75,16 +75,24 @@
    be above the overlay — would also paint over the poster, the green line
    and the buttons. Scoped here, they are above the overlay and below
    everything that comes after .fb-media in the markup. */
-.fb-media { position: absolute; left: 0; right: 0; top: 124px; bottom: 0; overflow: hidden; isolation: isolate; z-index: 1;
+.fb-media { position: absolute; left: 0; right: 0; top: 90px; bottom: 0; overflow: hidden; isolation: isolate; z-index: 1;
   border: 0; outline: none; box-shadow: none;
   -webkit-mask-image: linear-gradient(to bottom,
-    transparent 0%, rgba(0, 0, 0, .06) 5%, rgba(0, 0, 0, .22) 12%, rgba(0, 0, 0, .55) 20%,
-    rgba(0, 0, 0, .85) 28%, #000 35%, #000 68%, rgba(0, 0, 0, .85) 76%, rgba(0, 0, 0, .52) 84%,
-    rgba(0, 0, 0, .18) 92%, transparent 100%);
+    transparent 0%, rgba(0, 0, 0, .05) 3%, rgba(0, 0, 0, .14) 7%, rgba(0, 0, 0, .32) 10%,
+    rgba(0, 0, 0, .58) 13%, rgba(0, 0, 0, .82) 15%, #000 16%, #000 82%,
+    rgba(0, 0, 0, .82) 85%, rgba(0, 0, 0, .58) 88%, rgba(0, 0, 0, .32) 92%,
+    rgba(0, 0, 0, .12) 96%, transparent 100%);
           mask-image: linear-gradient(to bottom,
-    transparent 0%, rgba(0, 0, 0, .06) 5%, rgba(0, 0, 0, .22) 12%, rgba(0, 0, 0, .55) 20%,
-    rgba(0, 0, 0, .85) 28%, #000 35%, #000 68%, rgba(0, 0, 0, .85) 76%, rgba(0, 0, 0, .52) 84%,
-    rgba(0, 0, 0, .18) 92%, transparent 100%); }
+    transparent 0%, rgba(0, 0, 0, .05) 3%, rgba(0, 0, 0, .14) 7%, rgba(0, 0, 0, .32) 10%,
+    rgba(0, 0, 0, .58) 13%, rgba(0, 0, 0, .82) 15%, #000 16%, #000 82%,
+    rgba(0, 0, 0, .82) 85%, rgba(0, 0, 0, .58) 88%, rgba(0, 0, 0, .32) 92%,
+    rgba(0, 0, 0, .12) 96%, transparent 100%); }
+
+/* Cutout figures sit above the masked bleed (bright heads) and below nav/UI. */
+.fb-cutlayer { position: absolute; left: 0; right: 0; top: 90px; bottom: 0; z-index: 6;
+  pointer-events: none; overflow: visible; border: 0; outline: none; box-shadow: none; }
+.fb-cutlayer .fb-zoom { position: absolute; inset: 0;
+  transform: scale(var(--bleed-scale, 1)); transform-origin: center center; }
 .fb-zoom, .fb-zoom-front, .fb-art, .fb-over, .fb-halo { border: 0; outline: none; box-shadow: none; }
 
 /* z1. Brightness is the whole of the emphasis — no vignette, no scrim,
@@ -338,7 +346,9 @@
    the art on exactly the same timing, because it is the same photograph:
    if it lingered a frame it would read as a cutout floating on the video. */
 .fb.roll .fb-video { opacity: 1; }
+.fb.roll .fb-cutlayer .fb-over,
 .fb.roll .fb-over  { opacity: 0; }
+.fb.roll .fb-cutlayer .fb-halo,
 .fb.roll .fb-halo  { opacity: 0; }
 /* The top melt is the same in both states and never fades. */
 .fb.roll .fb-bot,

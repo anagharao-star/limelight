@@ -162,7 +162,7 @@ window.SHOWS = {
       accent: '#00FF0D',
       ombre: ['#8A7200', '#FFF106', '#FFE566'],
       tint: '28, 82, 138', shade: '10, 28, 48',
-      focal: '72% 16%', keysize: '114%'
+      focal: '82% 13%', keyfit: 'cover'
     },
     /* The new key art, and the lifeguard lifted out of it: located by
        matching the supplied cutout against the art at 694 wide, (566, 80).

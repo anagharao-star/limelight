@@ -76,7 +76,7 @@
     const c = s.card;
     return `
       <div class="ll-bleed"></div>
-      <div class="ll-card">
+      <div class="ll-card${c.keyfit ? ` fit-${c.keyfit}` : ''}">
         <div class="ll-plate">
           <video class="ll-video" muted playsinline loop preload="auto" aria-hidden="true" tabindex="-1"></video>
           <div class="ll-key">

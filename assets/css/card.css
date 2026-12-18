@@ -112,6 +112,8 @@
 .ll-art { position: absolute; inset: 0; background-color: var(--seed, #0b0b0d);
   background-image: var(--key); background-repeat: no-repeat;
   background-size: var(--keysize, 100%) auto; background-position: var(--focal, 50% 50%); }
+.ll-card.fit-cover .ll-art { background-size: cover; }
+.ll-card.fit-cover .ll-soft { background-size: cover, cover; }
 
 /* The art dims under the lockup as the trailer comes up — beat 2. */
 .ll-artdim { position: absolute; inset: 0; background: #000; opacity: 0; }

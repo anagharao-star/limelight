@@ -79,12 +79,12 @@
         <div class="fb-top"></div>
         <div class="fb-wash"></div>
         <div class="fb-lockscrim" aria-hidden="true"></div>
-        <div class="fb-zoom fb-zoom-front">${halo}${over}</div>
         <div class="fb-bot"></div>
         <div class="fb-botv"></div>
         <div class="fb-glass"></div>
         <div class="fb-glow"></div>
       </div>
+      ${over || halo ? `<div class="fb-cutlayer" aria-hidden="true"><div class="fb-zoom">${halo}${over}</div></div>` : ''}
       <div class="fb-ui">
         <div class="fb-shadow"></div>
         <div class="fb-group">
