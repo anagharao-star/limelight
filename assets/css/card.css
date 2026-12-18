@@ -295,34 +295,32 @@
    .65, because its accent is text-only and a full-strength cyan edge
    would be the cyan surface the brief rules out. --omb-op is how a show
    says so. */
-@property --edge-a {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
+@keyframes ll-edge-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
 }
 
-@keyframes ll-edge-lap {
-  from { --edge-a: 0deg; }
-  to   { --edge-a: 360deg; }
-}
-
-.ll-edge { position: absolute; inset: 0; z-index: 30; border-radius: 35px; padding: 2px; pointer-events: none;
+.ll-edge { position: absolute; inset: 0; z-index: 30; border-radius: 35px; padding: 2px;
+  overflow: hidden; pointer-events: none;
   opacity: var(--omb-op, 1);
-  mix-blend-mode: normal;
-  filter: saturate(1.35) brightness(1.12);
-  background: conic-gradient(from var(--edge-a),
+  background: transparent;
+  -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
+          mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
+  -webkit-mask-clip: content-box, border-box; mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  transition: opacity 600ms var(--ease) 0ms; }
+
+.ll-edge::before { content: ''; position: absolute; left: 50%; top: 50%;
+  width: 220%; height: 220%; border-radius: inherit;
+  background: conic-gradient(from 0deg,
     var(--omb1, #3CFF8A)   0deg,
     var(--omb2, #3CFF8A)  90deg,
     var(--omb3, #3CFF8A) 180deg,
     var(--omb2, #3CFF8A) 270deg,
     var(--omb1, #3CFF8A) 360deg);
-  animation: ll-edge-lap 8s linear infinite;
-  -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
-          mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
-  -webkit-mask-clip: content-box, border-box; mask-clip: content-box, border-box;
-  -webkit-mask-composite: xor; mask-composite: exclude;
-  /* Goes with the corner shade in beat 3, and comes back with it. */
-  transition: opacity 600ms var(--ease) 0ms; }
+  filter: saturate(1.35) brightness(1.12);
+  will-change: transform;
+  animation: ll-edge-spin 8s linear infinite; }
 
 .ll.playing .ll-edge { opacity: 0; transition-delay: 500ms; }
 
@@ -330,13 +328,13 @@
    corner, gone before the top-left. The review bar switches to it, and
    so does reduced motion, where a thing going round and round the screen
    for as long as the card is up is exactly what is being asked about. */
-.ll.edge-static .ll-edge {
+.ll.edge-static .ll-edge::before {
   animation: none;
   background: linear-gradient(135deg,
     var(--omb1, #3CFF8A) 0%, var(--omb2, #3CFF8A) 50%, var(--omb3, #3CFF8A) 100%); }
 
 @media (prefers-reduced-motion: reduce) {
-  .ll-edge {
+  .ll-edge::before {
     animation: none;
     background: linear-gradient(135deg,
       var(--omb1, #3CFF8A) 0%, var(--omb2, #3CFF8A) 50%, var(--omb3, #3CFF8A) 100%); }
@@ -373,12 +371,13 @@
    rather than in a second rule, so there is still exactly one transition per
    element and the transform half of it is untouched. */
 .ll-bleed, .ll-video, .ll-tint, .ll-scrim, .ll-block, .ll-quip {
-  transition: transform 600ms var(--ease); }
+  transition: transform 600ms var(--ease); will-change: transform; }
 /* These three fade for the autoplay as well as moving for the parallax. The
    opacity half carries beat 3 — 600 ms, delayed 500 going in and 0 coming
    back — and the transform half is the parallax's, untouched. */
 .ll-key, .ll-soft, .ll-shade {
-  transition: transform 600ms var(--ease), opacity 600ms var(--ease) 0ms; }
+  transition: transform 600ms var(--ease), opacity 600ms var(--ease) 0ms;
+  will-change: transform, opacity; }
 .ll.playing .ll-key, .ll.playing .ll-soft, .ll.playing .ll-shade {
   transition: transform 600ms var(--ease), opacity 600ms var(--ease) 500ms; }
 
@@ -475,26 +474,30 @@
    copy of the key art and over a different picture it reads as a ghost. */
 .ll { --logo-drop: 0px; --logo-scale: 1; }
 
-.ll-ctas    { transition: opacity 400ms var(--ease) 700ms, transform 400ms var(--ease) 700ms; }
+.ll-ctas    { transition: opacity 400ms var(--ease) 700ms, transform 400ms var(--ease) 700ms;
+  will-change: transform, opacity; }
 .ll-quipin,
-.ll-meta    { transition: opacity 500ms var(--ease) 400ms, transform 500ms var(--ease) 400ms; }
-.ll-artdim  { transition: transform 600ms var(--ease), opacity 500ms var(--ease) 400ms; }
+.ll-meta    { transition: opacity 500ms var(--ease) 400ms, transform 500ms var(--ease) 400ms;
+  will-change: transform, opacity; transform-origin: left top; }
+.ll-artdim  { transition: opacity 500ms var(--ease) 400ms;
+  will-change: opacity; }
 /* The origin is the bottom-left corner because that is the corner the drop
    is aimed at: scaling about it leaves the baseline exactly where the
    translate puts it, whatever the wordmark's own proportions are. */
-.ll-logobox { transform-origin: left bottom; transition: transform 900ms var(--ease) 0ms; }
+.ll-logobox { transform-origin: left bottom; transition: transform 900ms var(--ease) 0ms;
+  will-change: transform; }
 
-.ll.playing .ll-quipin { opacity: 0; transform: translateY(20px); transition-delay: 200ms;
+.ll.playing .ll-quipin { opacity: 0; transform: translate3d(0, 20px, 0); transition-delay: 200ms;
   pointer-events: none; }
 .ll.playing .ll-block { gap: 28px; }
 .ll.playing .ll-title { gap: 0; margin: 0; flex: none; }
-.ll.playing .ll-meta { max-height: 0; opacity: 0; margin: 0; overflow: hidden; pointer-events: none;
-  transition: max-height 500ms var(--ease) 200ms, opacity 500ms var(--ease) 200ms, margin 500ms var(--ease) 200ms; }
-.ll-meta { max-height: 220px; transition: max-height 500ms var(--ease), opacity 500ms var(--ease), margin 500ms var(--ease); }
+.ll.playing .ll-meta { opacity: 0; margin: 0; overflow: hidden; pointer-events: none;
+  transform: translate3d(0, 14px, 0) scale(0.98);
+  transition: opacity 500ms var(--ease) 200ms, transform 500ms var(--ease) 200ms; }
 .ll.playing .ll-artdim  { opacity: .32; transition-delay: 200ms; }
 .ll.playing .ll-logobox {
-  transform: none; transition-delay: 200ms; margin: 0;
-  height: 92px; max-height: 92px; width: min(400px, 92%); }
+  transform: translate3d(0, var(--logo-drop), 0) scale(0.836);
+  transition-delay: 200ms; margin: 0; }
 
 /* Beat 3, and all of it is one direction: the key art and the blurred copy
    of it go, uncovering a clip that was already there at full opacity. The

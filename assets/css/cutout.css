@@ -89,7 +89,7 @@
    within 36 px of the carousel or 24 px of My Watchlist, and there is
    no hard line at either end. */
 .cu-glow { position: absolute; inset: 0; pointer-events: none;
-  mix-blend-mode: screen; opacity: var(--glow-op, .88);
+  mix-blend-mode: screen; opacity: var(--glow-op, .5);
   will-change: opacity;
   -webkit-mask-image: linear-gradient(to bottom, transparent 124px, #000 168px, #000 944px, transparent 980px);
   mask-image: linear-gradient(to bottom, transparent 124px, #000 168px, #000 944px, transparent 980px);
@@ -102,15 +102,15 @@
 
 .cu-halo {
   box-shadow:
-    0 0 100px 18px rgba(var(--glow), .72),
-    0 0 180px 36px rgba(var(--glow), .42),
-    0 0 260px 8px rgba(var(--glow), .22);
-  filter: blur(5px); }
+    0 0 52px 8px rgba(var(--glow), .36),
+    0 0 92px 16px rgba(var(--glow), .21),
+    0 0 132px 4px rgba(var(--glow), .11);
+  filter: blur(3px); }
 .cu-crown {
   left: calc(var(--gx) - 300px); top: calc(var(--card-y) - 8px);
   width: 600px; height: 56px; border-radius: 28px;
-  box-shadow: 0 0 90px 12px rgba(var(--glow), .55);
-  filter: blur(4px); }
+  box-shadow: 0 0 46px 6px rgba(var(--glow), .28);
+  filter: blur(2px); }
 
 /* A whisper of noise over the field. A wide gradient on a flat dark page
    is exactly where 8-bit banding shows, and a couple of per cent of

@@ -87,7 +87,7 @@
   border-radius: 2px; background: rgba(255, 255, 255, .28); }
 .tv-player .pv-played {
   position: absolute; left: 0; top: 0; bottom: 0; width: var(--pv-pct, 27.4%);
-  border-radius: 2px; background: #00FF0D; }
+  border-radius: 2px; background: #fff; }
 .tv-player .pv-knob {
   position: absolute; top: 50%; left: var(--pv-pct, 27.4%);
   width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%;
@@ -99,7 +99,7 @@
 .tv-player .pv-now {
   position: absolute; top: 28px; left: var(--pv-pct, 27.4%);
   transform: translateX(-50%);
-  font-size: 22px; line-height: 28px; font-weight: 500; color: #00FF0D;
+  font-size: 22px; line-height: 28px; font-weight: 500; color: #fff;
   text-shadow: 0 2px 12px rgba(0, 0, 0, .55); white-space: nowrap; }
 .tv-player .pv-dur {
   position: absolute; top: 28px; right: 0;

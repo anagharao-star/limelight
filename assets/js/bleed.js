@@ -78,6 +78,7 @@
         </div>
         <div class="fb-top"></div>
         <div class="fb-wash"></div>
+        <div class="fb-lockscrim" aria-hidden="true"></div>
         <div class="fb-zoom fb-zoom-front">${halo}${over}</div>
         <div class="fb-bot"></div>
         <div class="fb-botv"></div>
@@ -320,7 +321,8 @@
       show = s;
       clearTimers();
       at = -1; unwinding = false;
-      root.classList.remove('morph', 'roll');
+      root.classList.remove('morph', 'roll', 'fb-readability');
+      root.classList.toggle('fb-readability', s === SHOWS.sports);
       apply(root, vars(s));
       root.innerHTML = body(s);
 
