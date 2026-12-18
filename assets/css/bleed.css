@@ -375,11 +375,10 @@
 .fb-anim .rail { gap: 42px; }
 
 /* ================= DOC ONLY · B Full Bleed =================
-   Scoped to Doc — no other title uses translate or per-layer masks.
-   Shift places the hair crown below the top carousel; the mask on the art
-   layers dissolves the flat PNG top into #000 (moves with the image). */
+   Scoped to Doc — light airy bleed like Baywatch; shift sits art just under
+   the peek row; per-layer mask feathers the flat PNG top into #000. */
 .fb.is-doc .fb-zoom {
-  transform: translateY(134px) scale(var(--bleed-scale, 1));
+  transform: translateY(86px) scale(var(--bleed-scale, 1));
   transform-origin: center center; }
 
 .fb.is-doc .fb-art,
@@ -387,9 +386,9 @@
 .fb.is-doc .fb-halo,
 .fb.is-doc .fb-video {
   -webkit-mask-image: linear-gradient(to bottom,
-    transparent 0%, rgba(0, 0, 0, .5) 4%, rgba(0, 0, 0, .82) 9%, #000 16%, #000 78%, transparent 100%);
+    transparent 0%, rgba(0, 0, 0, .45) 5%, #000 14%, #000 87%, transparent 100%);
   mask-image: linear-gradient(to bottom,
-    transparent 0%, rgba(0, 0, 0, .5) 4%, rgba(0, 0, 0, .82) 9%, #000 16%, #000 78%, transparent 100%);
+    transparent 0%, rgba(0, 0, 0, .45) 5%, #000 14%, #000 87%, transparent 100%);
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 
