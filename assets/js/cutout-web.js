@@ -10,7 +10,7 @@
     { id: '1920', label: '1920+', file: 'bp-1920.png', w: 1920, h: 3244, edge: true,
       slot: { top: 0.5425, height: 0.2870, left: 0.0417, right: 0.0417 }, mode: 'wide', liftExtra: 0 },
     { id: '1280', label: '1280', file: 'bp-1280.png', w: 1280, h: 2605, edge: false,
-      slot: { top: 0.6000, height: 0.2257, left: 0.0625, right: 0.0625 }, mode: 'wide', liftExtra: 138 },
+      slot: { top: 0.6000, height: 0.2257, left: 0.0625, right: 0.0625 }, mode: 'wide', liftExtra: 166 },
     { id: '960', label: '960', file: 'bp-960.png', w: 960, h: 2463, edge: false,
       slot: { top: 0.6358, height: 0.1855, left: 0.0833, right: 0.0833 }, mode: 'wide', liftExtra: 0 },
     { id: '600', label: '600', file: 'bp-600.png', w: 600, h: 2532, edge: false,
