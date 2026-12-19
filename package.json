@@ -1,0 +1,23 @@
+{
+  "name": "limelight",
+  "version": "1.0.0",
+  "description": "Prototypes for the **Limelight** unit on the FOX One TV Home screen. It fills the open area between the top nav and the *My Watchlist* rail in the supplied comp.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anagharao-star/limelight.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/anagharao-star/limelight/issues"
+  },
+  "homepage": "https://github.com/anagharao-star/limelight#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

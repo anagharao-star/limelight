@@ -1,4 +1,5 @@
 .DS_Store
+node_modules/
 .claude/
 
 # Trailer masters. Huge (one is 170 MB, over GitHub's file limit) and only
