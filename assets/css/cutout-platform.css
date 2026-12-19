@@ -323,7 +323,7 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   transform: translateX(-50%);
   object-fit: contain;
   object-position: center bottom;
-  z-index: 3;
+  z-index: 5;
   pointer-events: none;
   filter: saturate(1.14) contrast(1.05) brightness(1.03);
 }
