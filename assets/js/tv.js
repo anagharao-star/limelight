@@ -475,4 +475,10 @@
     const tpl = $('#notes');
     if (tpl) { const n = h('<aside class="notes" aria-label="Design notes"></aside>'); n.innerHTML = tpl.innerHTML; document.body.appendChild(n); }
   }
+
+  /* Lets non-LR C surfaces build the same review chrome without booting the TV canvas. */
+  TV.ensureReviewBar = function (cfg) {
+    if (cfg) TV.cfg = cfg;
+    if (!EMBED && !$('.review-bar')) buildBar();
+  };
 })();

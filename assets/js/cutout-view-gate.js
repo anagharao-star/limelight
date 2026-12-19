@@ -15,7 +15,10 @@
   if (view !== 'lr') {
     const noop = () => {};
     const stashInit = TV.init;
-    TV.init = cfg => { window.__cutoutLrCfg = cfg; };
+    TV.init = cfg => {
+      window.__cutoutLrCfg = cfg;
+      TV.ensureReviewBar(cfg);
+    };
     const mount = Cutout.mount;
     const set = Cutout.set;
     Cutout.mount = noop;

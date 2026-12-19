@@ -50,6 +50,40 @@
 
   const plateStyle = s => Object.entries(frameVars(s)).map(([k, v]) => `${k}:${v}`).join(';');
 
+  function showSkinVars(s) {
+    const c = s.cut || {};
+    const gx = (() => {
+      const fv = frameVars(s);
+      const tx = parseFloat(fv['--tx']);
+      const sc = parseFloat(fv['--s']);
+      return tx + sc * (c.inkX != null ? c.inkX : W / 2);
+    })();
+    return Object.assign({}, frameVars(s), {
+      '--glow': c.glow,
+      '--glow-op': String(c.glowOp != null ? c.glowOp : 1),
+      '--base': c.base || s.card.shade,
+      '--base2': c.base2 || c.base || s.card.shade,
+      '--accent': s.card.accent,
+      '--gx': `${gx.toFixed(1)}px`,
+      '--card-fill': s.bg || '#121212'
+    });
+  }
+
+  const skinStyle = s => Object.entries(showSkinVars(s)).map(([k, v]) => `${k}:${v}`).join(';');
+
+  const webMetaRow = c => metaRowHtml(c.meta, false);
+
+  const webCtaRow = (c, added) => {
+    const primary = c.cta.primary;
+    let label = primary.label;
+    if (primary.act === 'add') label = added ? 'In My Stuff' : 'Add to My Stuff';
+    const sec = c.cta.secondary;
+    return `<div class="cp-w-ctas">
+      <button type="button" class="cp-w-btn" data-act="${primary.act}">${TV.icon(primary.icon)}<span>${esc(label)}</span></button>
+      <button type="button" class="cp-w-btn icon" data-act="${sec.act}" aria-label="${esc(sec.label)}">${TV.icon(sec.icon)}</button>
+    </div>`;
+  };
+
   const mobileAssets = key => {
     if (key === 'sports') {
       return { mode: 'sports', hero: 'assets/img/sports-track-bg.png', cut: 'assets/img/sports-red-racer.png' };
@@ -76,8 +110,10 @@
     return `<button type="button" class="cp-cta-glass" data-act="secondary" aria-label="${kind === 'bell' ? 'Remind me' : 'Add'}">${TV.icon(icon)}</button>`;
   };
 
-  function verticalMediaHtml(key, tone) {
-    const assets = mobileAssets(key);
+  function verticalMediaHtml(key, tone, opts = {}) {
+    const assets = opts.web
+      ? (key === 'sports' ? mobileAssets(key) : { mode: 'hero', hero: SHOWS[key].img.hero, focal: '50% 18%' })
+      : mobileAssets(key);
     if (assets.mode === 'sports') {
       return `<div class="cp-m-card-media cp-m-sports-stack">
             <img class="cp-m-hero-img" src="${TV.root}${assets.hero}" alt="">
@@ -86,8 +122,9 @@
             <div class="cp-m-matte" aria-hidden="true"></div>
           </div>`;
     }
+    const pos = opts.web ? 'center 18%' : `var(--cp-focal, ${assets.focal})`;
     return `<div class="cp-m-card-media">
-            <img class="cp-m-hero-img cp-m-hero-single" src="${TV.root}${assets.hero}" alt="" style="--cp-focal:${assets.focal}">
+            <img class="cp-m-hero-img cp-m-hero-single" src="${TV.root}${assets.hero}" alt="" style="object-position:${pos}">
             <div class="cp-m-matte" aria-hidden="true"></div>
           </div>`;
   }
@@ -110,6 +147,7 @@
 
   window.CutoutPlatformData = {
     esc, MOBILE_META, matteFromShow, mobileAssets, statusUpper, metaRowHtml, ctaPrimary, ctaSecondary,
-    plateStyle, frameVars, verticalMediaHtml, verticalCardBodyHtml, CARD, ORDER: window.CUT_ORDER
+    plateStyle, frameVars, showSkinVars, skinStyle, webMetaRow, webCtaRow,
+    verticalMediaHtml, verticalCardBodyHtml, CARD, ORDER: window.CUT_ORDER
   };
 })();
