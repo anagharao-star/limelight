@@ -1,4 +1,4 @@
-/* C · Cutout — FOX One Web Hub (breakpoint PNG backgrounds + Limelight slot). */
+/* C · Cutout — FOX One Web Hub (manual breakpoints + Limelight slot). */
 (() => {
   'use strict';
   const D = window.CutoutPlatformData;
@@ -6,43 +6,47 @@
   const CARD = D.CARD;
   const BP_ROOT = 'assets/img/web-breakpoints/';
 
-  /* Slot geometry locked to Figma empty Limelight rectangles (node 12805:110964). */
   const BREAKPOINTS = [
-    { id: '1920', min: 1920, file: 'bp-1920.png', w: 1920, h: 3244,
-      slot: { top: 0.5425, height: 0.2870, left: 0.0417, right: 0.0417 } },
-    { id: '1280', min: 1280, file: 'bp-1280.png', w: 1280, h: 2605,
-      slot: { top: 0.6000, height: 0.2257, left: 0.0625, right: 0.0625 } },
-    { id: '960', min: 960, file: 'bp-960.png', w: 960, h: 2463,
-      slot: { top: 0.6358, height: 0.1855, left: 0.0833, right: 0.0833 } },
-    { id: '600', min: 600, file: 'bp-600.png', w: 600, h: 2532,
-      slot: { top: 0.5502, height: 0.2713, left: 0.0533, right: 0.0533 } },
-    { id: '360', min: 0, file: 'bp-360.png', w: 360, h: 2160,
-      slot: { top: 0.6324, height: 0.1972, left: 0.0889, right: 0.0889 } }
+    { id: '1920', label: '1920+', file: 'bp-1920.png', w: 1920, h: 3244, edge: true,
+      slot: { top: 0.5425, height: 0.2870, left: 0.0417, right: 0.0417 }, mode: 'wide', liftExtra: 0 },
+    { id: '1280', label: '1280', file: 'bp-1280.png', w: 1280, h: 2605, edge: false,
+      slot: { top: 0.6000, height: 0.2257, left: 0.0625, right: 0.0625 }, mode: 'wide', liftExtra: 24 },
+    { id: '960', label: '960', file: 'bp-960.png', w: 960, h: 2463, edge: false,
+      slot: { top: 0.6358, height: 0.1855, left: 0.0833, right: 0.0833 }, mode: 'wide', liftExtra: 0 },
+    { id: '600', label: '600', file: 'bp-600.png', w: 600, h: 2532, edge: false,
+      slot: { top: 0.5502, height: 0.2713, left: 0.0533, right: 0.0533 }, mode: 'narrow',
+      narrow: { w: 370, h: 555, widthPct: 0.6167, leftPct: 0.1917, r: 16 }, liftExtra: 0 },
+    { id: '360', label: '360', file: 'bp-360.png', w: 360, h: 2160, edge: false,
+      slot: { top: 0.6324, height: 0.1972, left: 0.0889, right: 0.0889 }, mode: 'narrow',
+      narrow: { w: 296, h: 444, widthPct: 0.8222, leftPct: 0.0889, r: 16 }, liftExtra: 0 }
   ];
 
-  let root, sceneEl, slotEl, unitEl, showIdx = 0, added = new Set(), playing = false, activeBp = BREAKPOINTS[0];
+  let root, stageEl, sceneEl, slotEl, unitEl;
+  let showIdx = 0;
+  let added = new Set();
+  let reminded = new Set();
+  let playing = false;
+  let activeBp = BREAKPOINTS[0];
 
-  function pickBreakpoint() {
-    const w = window.innerWidth;
-    for (const bp of BREAKPOINTS) if (w >= bp.min) return bp;
-    return BREAKPOINTS[BREAKPOINTS.length - 1];
+  function bpById(id) {
+    return BREAKPOINTS.find(b => b.id === id) || BREAKPOINTS[0];
   }
 
-  function applyBreakpoint(bp) {
-    activeBp = bp;
-    if (!sceneEl) return;
-    sceneEl.style.setProperty('--cp-img-w', bp.w);
-    sceneEl.style.setProperty('--cp-img-h', bp.h);
-    sceneEl.style.setProperty('--cp-slot-top', bp.slot.top);
-    sceneEl.style.setProperty('--cp-slot-height', bp.slot.height);
-    sceneEl.style.setProperty('--cp-slot-left', bp.slot.left);
-    sceneEl.style.setProperty('--cp-slot-right', bp.slot.right);
-    sceneEl.dataset.bp = bp.id;
-    const img = sceneEl.querySelector('.cp-w-bg');
-    if (img) {
-      const src = `${TV.root}${BP_ROOT}${bp.file}`;
-      if (img.getAttribute('src') !== src) img.src = src;
-    }
+  function bpFromUrl() {
+    const q = (new URLSearchParams(location.search).get('bp') || '1920').toLowerCase();
+    return bpById(q);
+  }
+
+  function syncBpUrl(id) {
+    const u = new URL(location.href);
+    u.searchParams.set('view', 'web');
+    if (id === '1920') u.searchParams.delete('bp');
+    else u.searchParams.set('bp', id);
+    history.replaceState(null, '', u.pathname + u.search);
+  }
+
+  function isWide(bp = activeBp) {
+    return bp.mode === 'wide';
   }
 
   function clipPaths() {
@@ -52,32 +56,36 @@
     return { clipWin, clipCut };
   }
 
+  function plateBlock(key, clipWin, clipCut) {
+    const s = SHOWS[key];
+    const cut = s.cut && s.cut.cut ? s.cut.cut : null;
+    return `
+      <div class="cp-w-lr-canvas">
+        <div class="cp-w-win" style="clip-path:${clipWin}">
+          <div class="cp-w-plate" style="${D.plateStyle(s)}">
+            <img class="cp-w-art" src="${TV.root}${s.img.hero}" alt="">
+            <video class="cp-w-video" muted playsinline preload="auto"></video>
+          </div>
+        </div>
+        ${cut ? `<div class="cp-w-cutwin" style="clip-path:${clipCut}">
+          <div class="cp-w-plate" style="${D.plateStyle(s)}">
+            <img class="cp-w-cut-art" src="${TV.root}${cut}" alt="">
+          </div>
+        </div>` : ''}
+      </div>`;
+  }
+
   function widescreenUnit(key) {
     const s = SHOWS[key];
     const skin = D.skinStyle(s);
-    const cut = s.cut && s.cut.cut ? s.cut.cut : null;
     const on = added.has(key);
     const { clipWin, clipCut } = clipPaths();
     return `
       <div class="cp-w-unit cp-w-wide" data-show="${key}" style="${skin}">
-        <div class="cp-w-glow" aria-hidden="true">
-          <i class="cp-w-halo"></i><i class="cp-w-crown"></i>
-        </div>
+        <div class="cp-w-glow" aria-hidden="true"><i class="cp-w-halo"></i><i class="cp-w-crown"></i></div>
         <div class="cp-w-lr-root">
-          <div class="cp-w-lr-canvas">
-            <div class="cp-w-win" style="clip-path:${clipWin}">
-              <div class="cp-w-plate" style="${D.plateStyle(s)}">
-                <img class="cp-w-art" src="${TV.root}${s.img.hero}" alt="">
-                <video class="cp-w-video" muted playsinline preload="auto"></video>
-                <div class="cp-w-corner" aria-hidden="true"></div>
-              </div>
-            </div>
-            ${cut ? `<div class="cp-w-cutwin" style="clip-path:${clipCut}">
-              <div class="cp-w-plate" style="${D.plateStyle(s)}">
-                <img class="cp-w-cut-art" src="${TV.root}${cut}" alt="">
-              </div>
-            </div>` : ''}
-          </div>
+          ${plateBlock(key, clipWin, clipCut)}
+          <div class="cp-w-corner" aria-hidden="true"></div>
         </div>
         <div class="cp-w-lock">
           <img class="cp-w-logo" src="${TV.root}${s.img.logo}" alt="${D.esc(s.title)}">
@@ -89,24 +97,36 @@
       </div>`;
   }
 
-  function mobileUnit(key) {
+  function narrowUnit(key) {
     const s = SHOWS[key];
+    const skin = D.skinStyle(s);
     const tone = D.matteFromShow(s);
+    const spec = activeBp.narrow || BREAKPOINTS.find(b => b.id === '600').narrow;
     const on = added.has(key);
-
-    return `
-      <article class="cp-m-card cp-w-narrow-card" data-show="${key}">
-        <div class="cp-m-card-inner" style="--cp-matte:${tone.css};--cp-matte2:${tone.css2};--cp-glow:${tone.glow};--cp-bleed:${tone.bleed}">
-          <div class="cp-m-card-glow" aria-hidden="true"></div>
-          <div class="cp-m-card-rest">
-            ${D.verticalMediaHtml(key, tone, { web: true })}
-            <div class="cp-m-card-body">${D.verticalCardBodyHtml(key, on)}</div>
+    const bellOn = reminded.has(key);
+    const m = D.MOBILE_META[key] || { parts: s.card.meta.slice(1), secondary: 'plus' };
+    const { clipWin, clipCut } = clipPaths();
+    const sec = m.secondary === 'bell' ? 'bell' : 'plus';
+  return `
+      <article class="cp-w-narrow-card" data-show="${key}" style="${skin};--cp-matte:${tone.css};--cp-matte2:${tone.css2}">
+        <div class="cp-w-narrow-glow" aria-hidden="true"></div>
+        <div class="cp-w-portrait-root" style="border-radius:${spec.r}px">
+          ${plateBlock(key, clipWin, clipCut)}
+        </div>
+        <div class="cp-w-portrait-scrim" aria-hidden="true"></div>
+        <div class="cp-w-portrait-body">
+          <img class="cp-m-title-logo" src="${TV.root}${s.img.logo}" alt="${D.esc(s.title)}">
+          ${D.metaRowHtml(m.parts, m.racing)}
+          <p class="cp-m-callout">${D.esc(D.statusUpper(s))}</p>
+          <div class="cp-m-actions">
+            ${D.ctaPrimary(s.card, on)}
+            <button type="button" class="cp-cta-glass${bellOn ? ' is-on' : ''}" data-act="secondary" aria-label="${sec === 'bell' ? 'Remind me' : 'Add'}">${TV.icon(sec)}</button>
           </div>
         </div>
       </article>`;
   }
 
-  function applyLrScale() {
+  function applyWideScale() {
     const wide = unitEl && unitEl.querySelector('.cp-w-wide');
     if (!wide || !slotEl) return;
     const host = wide.querySelector('.cp-w-lr-root');
@@ -114,49 +134,108 @@
     const sw = slotEl.clientWidth;
     const sh = slotEl.clientHeight;
     if (!sw || !sh) return;
-    if (window.innerWidth >= 960) {
-      const key = ORDER[showIdx];
-      const outPx = (SHOWS[key]?.cut?.out) ?? 90;
-      const ls = (sw / CARD.w) * 1.012;
-      const breakout = outPx * ls;
-      const topGap = 28;
-      let lift = Math.round(Math.max(36, Math.min(88, 18 + sh * 0.042 + 26 * ls)));
-      if (activeBp.id === '1280') lift += 24;
-      slotEl.style.setProperty('--cp-slot-lift', `${lift}px`);
-      const maxByVertical = sh - lift - breakout - topGap;
-      const ch = Math.min(sw / 2.4, sh * 0.77, maxByVertical);
-      wide.style.width = '100%';
-      wide.style.height = `${Math.max(ch, 120)}px`;
-      wide.style.aspectRatio = 'auto';
+    const key = ORDER[showIdx];
+    const outPx = (SHOWS[key]?.cut?.out) ?? 90;
+    const ls = (sw / CARD.w) * 1.012;
+    const breakout = outPx * ls;
+    const topGap = 28;
+    let lift = Math.round(Math.max(36, Math.min(88, 18 + sh * 0.042 + 26 * ls))) + (activeBp.liftExtra || 0);
+    slotEl.style.setProperty('--cp-slot-lift', `${lift}px`);
+    const maxByVertical = sh - lift - breakout - topGap;
+    const ch = Math.min(sw / 2.4, sh * 0.77, maxByVertical);
+    wide.style.width = '100%';
+    wide.style.height = `${Math.max(ch, 120)}px`;
+    wide.style.aspectRatio = 'auto';
+    host.style.setProperty('--cp-lr-scale', ls.toFixed(6));
+  }
+
+  function applyNarrowScale() {
+    const card = unitEl && unitEl.querySelector('.cp-w-narrow-card');
+    if (!card || !slotEl || !activeBp.narrow) return;
+    const spec = activeBp.narrow;
+    const sh = slotEl.clientHeight;
+    const lift = Math.round(Math.max(20, sh * 0.06));
+    slotEl.style.setProperty('--cp-slot-lift', `${lift}px`);
+    card.style.width = `${spec.widthPct * 100}%`;
+    card.style.marginLeft = `${spec.leftPct * 100}%`;
+    card.style.marginRight = 'auto';
+    card.style.aspectRatio = `${spec.w} / ${spec.h}`;
+    card.style.height = 'auto';
+    card.style.maxHeight = `calc(100% - ${lift}px)`;
+    const host = card.querySelector('.cp-w-portrait-root');
+    if (host) {
+      const ls = (card.clientWidth / CARD.w) * 1.02;
       host.style.setProperty('--cp-lr-scale', ls.toFixed(6));
-      return;
     }
-    slotEl.style.removeProperty('--cp-slot-lift');
-    wide.style.width = '';
-    wide.style.height = '';
-    host.style.removeProperty('--cp-lr-scale');
+    slotEl.style.removeProperty('--cp-slot-left');
+    slotEl.style.removeProperty('--cp-slot-right');
+  }
+
+  function applyLayoutScale() {
+    if (!slotEl) return;
+    if (isWide()) applyWideScale();
+    else applyNarrowScale();
+  }
+
+  function relayoutAfterBg() {
+    requestAnimationFrame(() => {
+      applyLayoutScale();
+      requestAnimationFrame(applyLayoutScale);
+    });
+  }
+
+  function applyBreakpoint(bp) {
+    activeBp = bp;
+    syncBpUrl(bp.id);
+    if (!sceneEl) return;
+    stageEl.classList.toggle('is-edge', !!bp.edge);
+    stageEl.classList.toggle('is-framed', !bp.edge);
+    stageEl.style.setProperty('--cp-stage-w', `${bp.w}px`);
+    sceneEl.dataset.bp = bp.id;
+    sceneEl.dataset.bpMode = bp.mode;
+    sceneEl.style.setProperty('--cp-slot-top', bp.slot.top);
+    sceneEl.style.setProperty('--cp-slot-height', bp.slot.height);
+    const slotL = bp.mode === 'narrow' ? 0 : bp.slot.left;
+    const slotR = bp.mode === 'narrow' ? 0 : bp.slot.right;
+    sceneEl.style.setProperty('--cp-slot-left', slotL);
+    sceneEl.style.setProperty('--cp-slot-right', slotR);
+    const img = sceneEl.querySelector('.cp-w-bg');
+    if (img) {
+      const src = `${TV.root}${BP_ROOT}${bp.file}`;
+      const onLoad = () => {
+        img.removeEventListener('load', onLoad);
+        relayoutAfterBg();
+      };
+      img.addEventListener('load', onLoad);
+      if (img.getAttribute('src') !== src) img.src = src;
+      else if (img.complete) onLoad();
+    } else relayoutAfterBg();
+    window.CP_SYNC_BP_SWITCHER && CP_SYNC_BP_SWITCHER(bp.id);
+    relayoutAfterBg();
   }
 
   function paintUnit(crossfade) {
     const key = ORDER[showIdx];
-    const html = `<div class="cp-w-unit-stack">${widescreenUnit(key)}${mobileUnit(key)}</div>`;
+    const wide = widescreenUnit(key);
+    const narrow = narrowUnit(key);
+    const html = `<div class="cp-w-unit-stack">${wide}${narrow}</div>`;
+    const done = () => {
+      const w = unitEl.querySelector('.cp-w-wide');
+      if (w) w.classList.toggle('is-playing', playing);
+      applyLayoutScale();
+      bindUnit();
+    };
     if (crossfade) {
       unitEl.classList.add('is-crossfading');
       requestAnimationFrame(() => {
         unitEl.innerHTML = html;
-        const w = unitEl.querySelector('.cp-w-wide');
-        if (w) w.classList.toggle('is-playing', playing);
-        applyLrScale();
-        bindUnit();
+        done();
         requestAnimationFrame(() => unitEl.classList.remove('is-crossfading'));
       });
       return;
     }
     unitEl.innerHTML = html;
-    const w = unitEl.querySelector('.cp-w-wide');
-    if (w) w.classList.toggle('is-playing', playing);
-    requestAnimationFrame(() => { applyLrScale(); requestAnimationFrame(applyLrScale); });
-    bindUnit();
+    done();
   }
 
   function syncPick() {
@@ -171,6 +250,7 @@
   }
 
   function startPlay() {
+    if (!isWide()) return;
     const key = ORDER[showIdx];
     const s = SHOWS[key];
     playing = true;
@@ -178,7 +258,7 @@
     const v = unitEl.querySelector('.cp-w-video');
     TV.setMedia(v, s);
     if (TV.hasMedia(v)) { v.currentTime = 0; v.play().catch(() => {}); }
-    unitEl.querySelector('.cp-w-wide').classList.add('is-playing');
+    unitEl.querySelector('.cp-w-wide')?.classList.add('is-playing');
   }
 
   function bindUnit() {
@@ -192,8 +272,14 @@
           paintUnit();
           return;
         }
-        if (act === 'info' || act === 'secondary') {
+        if (act === 'info') {
           TV.toast && TV.toast('Series details', SHOWS[key].title);
+          return;
+        }
+        if (act === 'secondary') {
+          reminded.has(key) ? reminded.delete(key) : reminded.add(key);
+          paintUnit();
+          TV.toast && TV.toast(reminded.has(key) ? 'Reminder set' : 'Reminder cleared', SHOWS[key].title);
           return;
         }
         if (act === 'watch' || act === 'primary') {
@@ -202,62 +288,66 @@
         }
       });
     });
-    unitEl.querySelectorAll('.cp-cta-glass').forEach(btn => {
-      btn.addEventListener('click', () => TV.toast && TV.toast('Saved', SHOWS[ORDER[showIdx]].title));
-    });
-  }
-
-  function scrollAnchor() {
-    return slotEl || root.querySelector('.cp-w-slot');
   }
 
   function mount(host) {
     root = host;
     root.innerHTML = `
       <main class="cp-w-hub" aria-label="FOX One Web Hub">
-        <div class="cp-w-scene" id="cp-limelight">
-          <img class="cp-w-bg" alt="" decoding="async">
-          <div class="cp-w-slot">
-            <div class="cp-w-unit-host"></div>
+        <div class="cp-w-stage is-edge">
+          <div class="cp-w-scene" id="cp-limelight">
+            <img class="cp-w-bg" alt="" decoding="async">
+            <div class="cp-w-slot">
+              <div class="cp-w-unit-host"></div>
+            </div>
           </div>
         </div>
       </main>`;
 
+    stageEl = root.querySelector('.cp-w-stage');
     sceneEl = root.querySelector('.cp-w-scene');
     slotEl = root.querySelector('.cp-w-slot');
     unitEl = root.querySelector('.cp-w-unit-host');
 
-    applyBreakpoint(pickBreakpoint());
+    applyBreakpoint(bpFromUrl());
     paintUnit();
 
-    addEventListener('resize', () => {
-      const next = pickBreakpoint();
-      if (next.id !== activeBp.id) applyBreakpoint(next);
-      applyLrScale();
-    });
+    addEventListener('resize', () => relayoutAfterBg());
 
     unitEl.addEventListener('mousemove', e => {
-      const wide = unitEl.querySelector('.cp-w-wide');
-      if (!wide || playing) return;
-      const r = wide.querySelector('.cp-w-lr-root')?.getBoundingClientRect() || wide.getBoundingClientRect();
+      if (playing) return;
+      const el = isWide() ? unitEl.querySelector('.cp-w-wide') : unitEl.querySelector('.cp-w-narrow-card');
+      if (!el) return;
+      const r = el.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width - .5;
       const py = (e.clientY - r.top) / r.height - .5;
-      wide.style.setProperty('--cp-parx', String(px * 6));
-      wide.style.setProperty('--cp-pary', String(py * 4));
+      el.style.setProperty('--cp-parx', String(px * 5));
+      el.style.setProperty('--cp-pary', String(py * 3));
     });
+  }
+
+  function setBreakpoint(id) {
+    const bp = bpById(id);
+    if (bp.id === activeBp.id) return activeBp.id;
+    resetPlay();
+    applyBreakpoint(bp);
+    return bp.id;
   }
 
   function setShow(n) {
     const next = Math.max(0, Math.min(ORDER.length - 1, n));
     if (next === showIdx) { syncPick(); return showIdx; }
     playing = false;
-    const v = unitEl && unitEl.querySelector('.cp-w-video');
-    if (v) { v.pause(); v.removeAttribute('src'); }
     showIdx = next;
     paintUnit(true);
     syncPick();
     return showIdx;
   }
 
-  window.CutoutWeb = { mount, resetPlay, setShow, getShowIdx: () => showIdx, scrollAnchor };
+  window.CutoutWeb = {
+    mount, resetPlay, setShow, getShowIdx: () => showIdx,
+    setBreakpoint, getBreakpoint: () => activeBp.id,
+    scrollAnchor: () => slotEl || root?.querySelector('.cp-w-slot'),
+    BREAKPOINTS
+  };
 })();
