@@ -50,6 +50,39 @@
 
   const plateStyle = s => Object.entries(frameVars(s)).map(([k, v]) => `${k}:${v}`).join(';');
 
+  function showSkinVars(s) {
+    const c = s.cut || {};
+    const gx = (() => {
+      const fv = frameVars(s);
+      const tx = parseFloat(fv['--tx']);
+      const sc = parseFloat(fv['--s']);
+      return tx + sc * (c.inkX != null ? c.inkX : W / 2);
+    })();
+    return Object.assign({}, frameVars(s), {
+      '--glow': c.glow,
+      '--glow-op': String(c.glowOp != null ? c.glowOp : 1),
+      '--base': c.base || s.card.shade,
+      '--base2': c.base2 || c.base || s.card.shade,
+      '--accent': s.card.accent,
+      '--gx': `${gx.toFixed(1)}px`
+    });
+  }
+
+  const skinStyle = s => Object.entries(showSkinVars(s)).map(([k, v]) => `${k}:${v}`).join(';');
+
+  const webMetaRow = c => metaRowHtml(c.meta, false);
+
+  const webCtaRow = (c, added) => {
+    const primary = c.cta.primary;
+    let label = primary.label;
+    if (primary.act === 'add') label = added ? 'In My Stuff' : 'Add to My Stuff';
+    const sec = c.cta.secondary;
+    return `<div class="cp-w-ctas">
+      <button type="button" class="cp-w-btn" data-act="${primary.act}">${TV.icon(primary.icon)}<span>${esc(label)}</span></button>
+      <button type="button" class="cp-w-btn icon" data-act="${sec.act}" aria-label="${esc(sec.label)}">${TV.icon(sec.icon)}</button>
+    </div>`;
+  };
+
   const mobileAssets = key => {
     if (key === 'sports') {
       return { mode: 'sports', hero: 'assets/img/sports-track-bg.png', cut: 'assets/img/sports-red-racer.png' };
@@ -110,6 +143,7 @@
 
   window.CutoutPlatformData = {
     esc, MOBILE_META, matteFromShow, mobileAssets, statusUpper, metaRowHtml, ctaPrimary, ctaSecondary,
-    plateStyle, frameVars, verticalMediaHtml, verticalCardBodyHtml, CARD, ORDER: window.CUT_ORDER
+    plateStyle, frameVars, showSkinVars, skinStyle, webMetaRow, webCtaRow,
+    verticalMediaHtml, verticalCardBodyHtml, CARD, ORDER: window.CUT_ORDER
   };
 })();
