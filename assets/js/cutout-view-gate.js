@@ -5,6 +5,7 @@
   let view = (qs.get('view') || '').toLowerCase();
   if (!view && location.hash) view = location.hash.replace(/^#/, '').toLowerCase();
   if (view === 'livingroom' || view === 'lr' || view === 'tv') view = 'lr';
+  else if (view === 'app') view = 'mobile';
   else if (view !== 'web' && view !== 'mobile') view = 'lr';
 
   window.CUTOUT_VIEW = view;

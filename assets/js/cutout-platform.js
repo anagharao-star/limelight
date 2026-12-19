@@ -7,7 +7,7 @@
   function navUrl(v) {
     const u = new URL(location.href);
     if (v === 'lr') u.searchParams.delete('view');
-    else u.searchParams.set('view', v);
+    else u.searchParams.set('view', v === 'mobile' ? 'app' : v);
     u.hash = '';
     return u.pathname + u.search;
   }
@@ -19,7 +19,7 @@
         ? `<span class="cp-sw on" aria-current="true">${label}</span>`
         : `<a class="cp-sw" href="${navUrl(id)}">${label}</a>`;
     };
-    return `<div class="cp-switcher" role="navigation" aria-label="Platform">${mk('lr', 'LR')}${mk('web', 'Web')}${mk('mobile', 'Mobile')}</div>`;
+    return `<div class="cp-switcher" role="navigation" aria-label="Platform">${mk('lr', 'LR')}${mk('web', 'Web')}${mk('mobile', 'App')}</div>`;
   }
 
   function titlePickerHtml(idx) {
