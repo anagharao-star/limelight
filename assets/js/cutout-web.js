@@ -10,7 +10,7 @@
     { id: '1920', label: '1920+', file: 'bp-1920.png', w: 1920, h: 3244, edge: true,
       slot: { top: 0.5425, height: 0.2870, left: 0.0417, right: 0.0417 }, mode: 'wide', liftExtra: 0 },
     { id: '1280', label: '1280', file: 'bp-1280.png', w: 1280, h: 2605, edge: false,
-      slot: { top: 0.5940, height: 0.2257, left: 0.0625, right: 0.0625 }, mode: 'wide', liftExtra: 166 },
+      slot: { top: 0.6230, height: 0.1880, left: 0.0625, right: 0.0625 }, mode: 'wide', liftExtra: 0 },
     { id: '960', label: '960', file: 'bp-960.png', w: 960, h: 2463, edge: false,
       slot: { top: 0.6358, height: 0.1855, left: 0.0833, right: 0.0833 }, mode: 'wide', liftExtra: 0 },
     { id: '600', label: '600', file: 'bp-600.png', w: 600, h: 2532, edge: false,
@@ -110,7 +110,6 @@
       <article class="cp-w-narrow-card" data-show="${key}" style="${skin};--cp-matte:${tone.css};--cp-matte2:${tone.css2};--cp-bleed:${tone.bleed}">
         <div class="cp-w-narrow-glow" aria-hidden="true"></div>
         ${D.webPortraitMediaHtml(key)}
-        <div class="cp-w-portrait-scrim" aria-hidden="true"></div>
         <div class="cp-w-portrait-body">
           <img class="cp-m-title-logo" src="${TV.root}${s.img.logo}" alt="${D.esc(s.title)}">
           ${D.metaRowHtml(m.parts, m.racing)}
@@ -137,10 +136,15 @@
     const breakout = outPx * ls;
     const topGap = 28;
     let lift = Math.round(Math.max(36, Math.min(88, 18 + sh * 0.042 + 26 * ls))) + (activeBp.liftExtra || 0);
+    let ch;
+    if (activeBp.id === '1280') {
+      lift = 24;
+      ch = Math.min(sh - lift, sw * (CARD.h / CARD.w));
+    } else {
+      const maxByVertical = sh - lift - breakout - topGap;
+      ch = Math.min(sw / 2.4, sh * 0.77, maxByVertical);
+    }
     slotEl.style.setProperty('--cp-slot-lift', `${lift}px`);
-    const maxByVertical = sh - lift - breakout - topGap;
-    let ch = Math.min(sw / 2.4, sh * 0.77, maxByVertical);
-    if (activeBp.id === '1280') ch -= 12;
     wide.style.width = '100%';
     wide.style.height = `${Math.max(ch, 120)}px`;
     wide.style.aspectRatio = 'auto';

@@ -110,22 +110,31 @@
     return `<button type="button" class="cp-cta-glass" data-act="secondary" aria-label="${kind === 'bell' ? 'Remind me' : 'Add'}">${TV.icon(icon)}</button>`;
   };
 
-  /** Web 600/360 — full-bleed vertical card bg + portrait cutout breakout (Figma 12818:269740). */
+  /** Web 600/360 — clipped bg/scrim + breakout cutout (Figma 12818:269740). */
   function webPortraitMediaHtml(key) {
+    const scrim = '<div class="cp-w-portrait-scrim" aria-hidden="true"></div>';
     if (key === 'sports') {
       return `<div class="cp-w-portrait-media">
-        <img class="cp-w-portrait-bg" src="${TV.root}assets/img/sports-track-bg.png" alt="">
-        <img class="cp-w-portrait-cut" src="${TV.root}assets/img/sports-red-racer.png" alt="">
+        <div class="cp-p-clip">
+          <img class="cp-w-portrait-bg" src="${TV.root}assets/img/sports-track-bg.png" alt="">
+          ${scrim}
+        </div>
+        <div class="cp-p-cutout-wrap cp-p-cutout-wrap--sports">
+          <img class="cp-w-portrait-cut" src="${TV.root}assets/img/sports-red-racer.png" alt="">
+        </div>
       </div>`;
     }
     const s = SHOWS[key];
     const c = s.cut || {};
     const bg = s.img.hero;
     const cut = c.cut ? c.cut : null;
-    const bgPos = key === 'baywatch' ? '0% 26%' : key === 'doc' ? 'center 14%' : 'center 22%';
+    const bgPos = key === 'baywatch' ? '22% 20%' : key === 'doc' ? 'center 14%' : 'center 22%';
     return `<div class="cp-w-portrait-media">
-      <img class="cp-w-portrait-bg" src="${TV.root}${bg}" alt="" style="object-position:${bgPos}">
-      ${cut ? `<img class="cp-w-portrait-cut" src="${TV.root}${cut}" alt="">` : ''}
+      <div class="cp-p-clip">
+        <img class="cp-w-portrait-bg" src="${TV.root}${bg}" alt="" style="object-position:${bgPos}">
+        ${scrim}
+      </div>
+      ${cut ? `<div class="cp-p-cutout-wrap"><img class="cp-w-portrait-cut" src="${TV.root}${cut}" alt=""></div>` : ''}
     </div>`;
   }
 
