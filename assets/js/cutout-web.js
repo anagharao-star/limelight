@@ -119,16 +119,18 @@
       const outPx = (SHOWS[key]?.cut?.out) ?? 90;
       const ls = (sw / CARD.w) * 1.012;
       const breakout = outPx * ls;
-      const pad = sh * 0.01;
-      const maxByHeadroom = sh - pad - breakout - 36;
-      const maxBySlot = sh * 0.94 - breakout - pad;
-      const ch = Math.min(sw / 2.4, sh * 0.77, maxByHeadroom, maxBySlot);
+      const topGap = 28;
+      const lift = Math.round(Math.max(36, Math.min(88, 18 + sh * 0.042 + 26 * ls)));
+      slotEl.style.setProperty('--cp-slot-lift', `${lift}px`);
+      const maxByVertical = sh - lift - breakout - topGap;
+      const ch = Math.min(sw / 2.4, sh * 0.77, maxByVertical);
       wide.style.width = '100%';
       wide.style.height = `${Math.max(ch, 120)}px`;
       wide.style.aspectRatio = 'auto';
       host.style.setProperty('--cp-lr-scale', ls.toFixed(6));
       return;
     }
+    slotEl.style.removeProperty('--cp-slot-lift');
     wide.style.width = '';
     wide.style.height = '';
     host.style.removeProperty('--cp-lr-scale');
