@@ -122,7 +122,7 @@
     const c = s.cut || {};
     const bg = s.img.hero;
     const cut = c.cut ? c.cut : null;
-    const bgPos = key === 'baywatch' ? '18% 24%' : key === 'doc' ? 'center 14%' : 'center 22%';
+    const bgPos = key === 'baywatch' ? '0% 26%' : key === 'doc' ? 'center 14%' : 'center 22%';
     return `<div class="cp-w-portrait-media">
       <img class="cp-w-portrait-bg" src="${TV.root}${bg}" alt="" style="object-position:${bgPos}">
       ${cut ? `<img class="cp-w-portrait-cut" src="${TV.root}${cut}" alt="">` : ''}
