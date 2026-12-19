@@ -3,6 +3,7 @@
   'use strict';
   const D = window.CutoutPlatformData;
   const ORDER = D.ORDER;
+  const CARD = D.CARD;
 
   let root, unitEl, showIdx = 0, added = new Set(), playing = false;
 
@@ -18,11 +19,7 @@
       <span class="cp-w-cap">${D.esc(label)}</span>
     </article>`;
 
-  const lineupTiles = ORDER.slice(0, 6).map((k, i) => {
-    const s = SHOWS[k];
-    return tile(s.title, TV.cardBg(k), null);
-  });
-
+  const lineupTiles = ORDER.slice(0, 6).map(k => tile(SHOWS[k].title, TV.cardBg(k), null));
   const top10 = ORDER.map((k, i) => tile(SHOWS[k].title, TV.cardBg(k), i + 1));
 
   const recapTiles = [
@@ -41,20 +38,32 @@
   function widescreenUnit(key) {
     const s = SHOWS[key];
     const tone = D.matteFromShow(s);
+    const plate = D.plateStyle(s);
     const cut = s.cut && s.cut.cut ? s.cut.cut : null;
     const on = added.has(key);
     const m = D.MOBILE_META[key] || { parts: s.card.meta.slice(1), secondary: 'plus' };
+    const cR = 1920 - (CARD.x + CARD.w);
+    const clipWin = `inset(${CARD.y}px ${cR}px ${1080 - CARD.y - CARD.h}px ${CARD.x}px round ${CARD.r}px)`;
+    const clipCut = `inset(0px ${cR}px ${1080 - CARD.y - CARD.h}px ${CARD.x}px round 0px 0px ${CARD.r}px ${CARD.r}px)`;
 
     return `
       <div class="cp-w-unit cp-w-wide" data-show="${key}" style="--cp-glow:${tone.glow};--cp-base:${tone.css};--cp-bleed:${tone.bleed}">
         <div class="cp-w-glow" aria-hidden="true"></div>
-        <div class="cp-w-stage">
-          <div class="cp-w-plate">
-            <img class="cp-w-hero" src="${TV.root}${s.img.hero}" alt="">
-            <video class="cp-w-video" muted playsinline preload="auto"></video>
-            <div class="cp-w-corner" aria-hidden="true"></div>
+        <div class="cp-w-lr-root">
+          <div class="cp-w-lr-canvas">
+            <div class="cp-w-win" style="clip-path:${clipWin}">
+              <div class="cp-w-plate" style="${plate}">
+                <img class="cp-w-art" src="${TV.root}${s.img.hero}" alt="">
+                <video class="cp-w-video" muted playsinline preload="auto"></video>
+                <div class="cp-w-corner" aria-hidden="true"></div>
+              </div>
+            </div>
+            ${cut ? `<div class="cp-w-cutwin" style="clip-path:${clipCut}">
+              <div class="cp-w-plate" style="${plate}">
+                <img class="cp-w-cut-art" src="${TV.root}${cut}" alt="">
+              </div>
+            </div>` : ''}
           </div>
-          ${cut ? `<img class="cp-w-cut" src="${TV.root}${cut}" alt="">` : ''}
         </div>
         <div class="cp-w-lock">
           <img class="cp-w-logo" src="${TV.root}${s.img.logo}" alt="${D.esc(s.title)}">
@@ -66,14 +75,12 @@
             ${D.ctaSecondary(m.secondary)}
           </div>
         </div>
-      </div>`.replace(/<motion\.div/g, '<div').replace(/<\/div>$/, '</div>');
+      </div>`;
   }
 
   function mobileUnit(key) {
     const s = SHOWS[key];
     const tone = D.matteFromShow(s);
-    const assets = D.mobileAssets(key);
-    const m = D.MOBILE_META[key] || { parts: s.card.meta.slice(1), secondary: 'plus' };
     const on = added.has(key);
 
     return `
@@ -81,24 +88,20 @@
         <div class="cp-m-card-inner" style="--cp-matte:${tone.css};--cp-matte2:${tone.css2};--cp-glow:${tone.glow};--cp-bleed:${tone.bleed}">
           <div class="cp-m-card-glow" aria-hidden="true"></div>
           <div class="cp-m-card-rest">
-            <div class="cp-m-card-media">
-              <img class="cp-m-hero-img" src="${TV.root}${assets.hero}" alt="">
-              ${assets.cut ? `<img class="cp-m-cut" src="${TV.root}${assets.cut}" alt="">` : ''}
-              <div class="cp-m-matte" aria-hidden="true"></div>
-            </div>
-            <div class="cp-m-card-body">
-              <img class="cp-m-title-logo" src="${TV.root}${s.img.logo}" alt="${D.esc(s.title)}">
-              ${D.metaRowHtml(m.parts, m.racing)}
-              <p class="cp-m-callout">${D.esc(D.statusUpper(s))}</p>
-              ${s.card.progress ? `<div class="cp-m-progress"><i style="width:${Math.round(s.card.progress * 100)}%"></i></div>` : ''}
-              <div class="cp-m-actions">
-                ${D.ctaPrimary(s.card, on)}
-                ${D.ctaSecondary(m.secondary)}
-              </div>
-            </div>
+            ${D.verticalMediaHtml(key, tone)}
+            <div class="cp-m-card-body">${D.verticalCardBodyHtml(key, on)}</div>
           </div>
         </div>
       </article>`;
+  }
+
+  function applyLrScale() {
+    const wide = unitEl.querySelector('.cp-w-wide');
+    if (!wide) return;
+    const host = wide.querySelector('.cp-w-lr-root');
+    if (!host) return;
+    const scale = host.clientWidth / CARD.w;
+    host.style.setProperty('--cp-lr-scale', scale.toFixed(6));
   }
 
   function paintUnit() {
@@ -106,7 +109,9 @@
     const wide = widescreenUnit(key);
     const narrow = mobileUnit(key);
     unitEl.innerHTML = `<div class="cp-w-unit-stack">${wide}${narrow}</div>`;
-    unitEl.querySelector('.cp-w-wide').classList.toggle('is-playing', playing);
+    const w = unitEl.querySelector('.cp-w-wide');
+    if (w) w.classList.toggle('is-playing', playing);
+    requestAnimationFrame(() => { applyLrScale(); requestAnimationFrame(applyLrScale); });
     bindUnit();
   }
 
@@ -171,13 +176,7 @@
         ${shelf('Live Lineup', lineupTiles)}
         ${shelf('Top 10', top10)}
         <section class="cp-w-limelight" id="cp-limelight">
-          <div class="cp-w-limelight-head">
-            <h2>Limelight</h2>
-            <label class="cp-m-picker">Title
-              <select class="cp-w-show-select">${ORDER.map((k, i) =>
-    `<option value="${i}">${D.esc(SHOWS[k].title)}</option>`).join('')}</select>
-            </label>
-          </div>
+          <h2>Limelight</h2>
           <div class="cp-w-unit-host"></div>
         </section>
         ${shelf('Game Recaps', recapTiles)}
@@ -186,21 +185,16 @@
           <img src="${TV.root}assets/img/foxone-logo.png" alt="" class="cp-w-foot-logo">
           <p>© FOX One · PLACEHOLDER prototype footer</p>
         </footer>
-      </div>`;
+      </div>`.replace(/<\/?motion\.div>/g, t => t.replace('motion.', ''));
 
     unitEl = root.querySelector('.cp-w-unit-host');
-    const sel = root.querySelector('.cp-w-show-select');
-    sel.addEventListener('change', () => {
-      resetPlay();
-      showIdx = +sel.value;
-      paintUnit();
-    });
     paintUnit();
+    addEventListener('resize', applyLrScale);
 
     unitEl.addEventListener('mousemove', e => {
       const wide = unitEl.querySelector('.cp-w-wide');
       if (!wide || playing) return;
-      const r = wide.getBoundingClientRect();
+      const r = wide.querySelector('.cp-w-lr-root')?.getBoundingClientRect() || wide.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width - .5;
       const py = (e.clientY - r.top) / r.height - .5;
       wide.style.setProperty('--cp-parx', String(px * 8));
@@ -208,5 +202,13 @@
     });
   }
 
-  window.CutoutWeb = { mount, resetPlay };
+  function setShow(n) {
+    resetPlay();
+    showIdx = Math.max(0, Math.min(ORDER.length - 1, n));
+    paintUnit();
+    if (window.CP_SYNC_TITLE_SELECT) CP_SYNC_TITLE_SELECT(showIdx);
+    return showIdx;
+  }
+
+  window.CutoutWeb = { mount, resetPlay, setShow, getShowIdx: () => showIdx };
 })();

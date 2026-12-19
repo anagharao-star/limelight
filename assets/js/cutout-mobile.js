@@ -9,9 +9,9 @@
     bg: 'linear-gradient(135deg,#0a1628 0%,#1e3a5f 45%,#3d5a80 100%)'
   };
 
-  let root, screen, cardEl, showIdx = 0, added = new Set(), autoplayTimer = null, loadingTimer = null;
+  let root, cardEl, showIdx = 0, added = new Set(), loadingTimer = null;
 
-  const posterRail = () => ORDER.slice(0, 6).map((k, i) => {
+  const posterRail = () => ORDER.slice(0, 6).map(k => {
     const s = SHOWS[k];
     return `<div class="cp-poster" style="background:${s.bg} url('${TV.root}${s.img.poster}') center/cover no-repeat" aria-hidden="true"></div>`;
   }).join('');
@@ -42,10 +42,6 @@
             </section>
             <section class="cp-m-limelight" aria-label="Limelight Cutout">
               <h2>Recommended For You</h2>
-              <label class="cp-m-picker">Title
-                <select class="cp-m-show-select" aria-label="Switch show">${ORDER.map((k, i) =>
-    `<option value="${i}">${D.esc(SHOWS[k].title)}</option>`).join('')}</select>
-              </label>
               <div class="cp-m-card-wrap">
                 <article class="cp-m-card" data-state="rest"></article>
               </div>
@@ -69,32 +65,15 @@
 
   function cardHtml(key) {
     const s = SHOWS[key];
-    const m = D.MOBILE_META[key] || { parts: s.card.meta.slice(1), secondary: 'plus' };
     const tone = D.matteFromShow(s);
-    const assets = D.mobileAssets(key);
     const on = added.has(key);
-    const progress = s.card.progress
-      ? `<div class="cp-m-progress" aria-hidden="true"><i style="width:${Math.round(s.card.progress * 100)}%"></i></div>` : '';
 
     return `
       <div class="cp-m-card-inner" style="--cp-matte:${tone.css};--cp-matte2:${tone.css2};--cp-glow:${tone.glow};--cp-bleed:${tone.bleed}">
         <div class="cp-m-card-glow" aria-hidden="true"></div>
         <div class="cp-m-card-rest">
-          <div class="cp-m-card-media">
-            <img class="cp-m-hero-img" src="${TV.root}${assets.hero}" alt="">
-            ${assets.cut ? `<img class="cp-m-cut" src="${TV.root}${assets.cut}" alt="">` : ''}
-            <div class="cp-m-matte" aria-hidden="true"></div>
-          </div>
-          <div class="cp-m-card-body">
-            <img class="cp-m-title-logo" src="${TV.root}${s.img.logo}" alt="${D.esc(s.title)}">
-            ${D.metaRowHtml(m.parts, m.racing)}
-            <p class="cp-m-callout">${D.esc(D.statusUpper(s))}</p>
-            ${progress}
-            <div class="cp-m-actions">
-              ${D.ctaPrimary(s.card, on)}
-              ${D.ctaSecondary(m.secondary)}
-            </div>
-          </div>
+          ${D.verticalMediaHtml(key, tone)}
+          <div class="cp-m-card-body">${D.verticalCardBodyHtml(key, on)}</div>
         </div>
         <div class="cp-m-card-play" hidden>
           <div class="cp-m-vid-wrap">
@@ -102,16 +81,7 @@
             <img class="cp-m-vid-fallback" src="${TV.root}${s.img.hero}" alt="">
             <div class="cp-m-vid-bleed" aria-hidden="true"></div>
           </div>
-          <div class="cp-m-play-body">
-            <img class="cp-m-title-logo" src="${TV.root}${s.img.logo}" alt="${D.esc(s.title)}">
-            ${D.metaRowHtml(m.parts, m.racing)}
-            <p class="cp-m-callout">${D.esc(D.statusUpper(s))}</p>
-            ${progress}
-            <div class="cp-m-actions">
-              ${D.ctaPrimary(s.card, on)}
-              ${D.ctaSecondary(m.secondary)}
-            </div>
-          </div>
+          <div class="cp-m-play-body">${D.verticalCardBodyHtml(key, on)}</div>
         </div>
       </div>`;
   }
@@ -127,7 +97,6 @@
 
   function resetAutoplay() {
     clearTimeout(loadingTimer);
-    clearTimeout(autoplayTimer);
     const v = cardEl.querySelector('.cp-m-video');
     if (v) { v.pause(); v.removeAttribute('src'); }
     cardEl.classList.remove('is-loading', 'is-autoplay');
@@ -143,7 +112,7 @@
     const s = SHOWS[key];
     const play = cardEl.querySelector('.cp-m-card-play');
     const rest = cardEl.querySelector('.cp-m-card-rest');
-  if (!play || !rest) return;
+    if (!play || !rest) return;
     rest.hidden = true;
     play.hidden = false;
     cardEl.classList.add('is-autoplay');
@@ -186,30 +155,25 @@
   function mount(host) {
     root = host;
     root.innerHTML = shell();
-    screen = root.querySelector('.cp-phone-screen');
     cardEl = root.querySelector('.cp-m-card');
-    const sel = root.querySelector('.cp-m-show-select');
-    sel.addEventListener('change', () => {
-      resetAutoplay();
-      showIdx = +sel.value;
-      paintCard();
-      cardEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    });
     paintCard();
-    /* Scroll Limelight into view when opening Mobile view with ?focus=limelight */
     const qs = new URLSearchParams(location.search);
-    if (qs.get('focus') === 'limelight') {
-      requestAnimationFrame(() => {
-        const ll = root.querySelector('.cp-m-limelight');
-        const sc = root.querySelector('.cp-mobile-scroll');
-        if (ll && sc) sc.scrollTop = ll.offsetTop - 24;
-      });
-    }
+    if (qs.get('focus') === 'limelight') scrollToLimelight();
   }
 
-  window.CutoutMobile = { mount, resetAutoplay, scrollToLimelight() {
+  function setShow(n) {
+    resetAutoplay();
+    showIdx = Math.max(0, Math.min(ORDER.length - 1, n));
+    paintCard();
+    scrollToLimelight();
+    return showIdx;
+  }
+
+  function scrollToLimelight() {
     const sc = root && root.querySelector('.cp-mobile-scroll');
     const ll = root && root.querySelector('.cp-m-limelight');
     if (sc && ll) sc.scrollTop = ll.offsetTop - 24;
-  }};
+  }
+
+  window.CutoutMobile = { mount, resetAutoplay, setShow, getShowIdx: () => showIdx, scrollToLimelight };
 })();

@@ -3,6 +3,9 @@
   'use strict';
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const NET = 'assets/img/fox-logo.png';
+  const W = 1920, H = 1080;
+  const CARD = { x: 160, y: 200, w: 1621, h: 724, r: 35 };
+  const COVER = CARD.w / W;
 
   const MOBILE_META = {
     baywatch: { parts: ['2022', 'Drama', 'TV-14'], secondary: 'bell' },
@@ -27,12 +30,32 @@
     };
   };
 
+  /* Same frame math as cutout.js — one plate, two windows. */
+  function frameVars(s) {
+    const c = s.cut || {};
+    const sc = Math.max(COVER, c.s || COVER);
+    const ty = CARD.y - (c.out || 0) - sc * (c.ink || 0);
+    const cardL = CARD.x, cardR = CARD.x + CARD.w;
+    const slack = W * sc - CARD.w;
+    const bias = c.frameBias != null ? c.frameBias : 0.5;
+    let tx = slack > 0.5 ? cardL - slack * bias : cardL + (CARD.w - W * sc) / 2;
+    if (tx > cardL) tx = cardL;
+    if (tx + W * sc < cardR) tx = cardR - W * sc;
+    return {
+      '--tx': `${tx.toFixed(2)}px`,
+      '--ty': `${ty.toFixed(2)}px`,
+      '--s': sc.toFixed(5)
+    };
+  }
+
+  const plateStyle = s => Object.entries(frameVars(s)).map(([k, v]) => `${k}:${v}`).join(';');
+
   const mobileAssets = key => {
     if (key === 'sports') {
-      return { hero: 'assets/img/sports-track-bg.png', cut: 'assets/img/sports-red-racer.png' };
+      return { mode: 'sports', hero: 'assets/img/sports-track-bg.png', cut: 'assets/img/sports-red-racer.png' };
     }
     const s = SHOWS[key];
-    return { hero: s.img.hero, cut: s.cut && s.cut.cut ? s.cut.cut : null, poster: s.img.poster };
+    return { mode: 'hero', hero: s.img.hero, focal: s.card.focal || s.pos || '50% 40%' };
   };
 
   const statusUpper = s => String(s.card.status).toUpperCase();
@@ -53,8 +76,40 @@
     return `<button type="button" class="cp-cta-glass" data-act="secondary" aria-label="${kind === 'bell' ? 'Remind me' : 'Add'}">${TV.icon(icon)}</button>`;
   };
 
+  function verticalMediaHtml(key, tone) {
+    const assets = mobileAssets(key);
+    if (assets.mode === 'sports') {
+      return `<div class="cp-m-card-media cp-m-sports-stack">
+            <img class="cp-m-hero-img" src="${TV.root}${assets.hero}" alt="">
+            <img class="cp-m-cut" src="${TV.root}${assets.cut}" alt="">
+            <div class="cp-m-sports-feather" aria-hidden="true"></div>
+            <div class="cp-m-matte" aria-hidden="true"></div>
+          </div>`;
+    }
+    return `<div class="cp-m-card-media">
+            <img class="cp-m-hero-img cp-m-hero-single" src="${TV.root}${assets.hero}" alt="" style="--cp-focal:${assets.focal}">
+            <div class="cp-m-matte" aria-hidden="true"></div>
+          </div>`;
+  }
+
+  function verticalCardBodyHtml(key, on) {
+    const s = SHOWS[key];
+    const m = MOBILE_META[key] || { parts: s.card.meta.slice(1), secondary: 'plus' };
+    const progress = s.card.progress
+      ? `<div class="cp-m-progress" aria-hidden="true"><i style="width:${Math.round(s.card.progress * 100)}%"></i></div>` : '';
+    return `
+            <img class="cp-m-title-logo" src="${TV.root}${s.img.logo}" alt="${esc(s.title)}">
+            ${metaRowHtml(m.parts, m.racing)}
+            <p class="cp-m-callout">${esc(statusUpper(s))}</p>
+            ${progress}
+            <div class="cp-m-actions">
+              ${ctaPrimary(s.card, on)}
+              ${ctaSecondary(m.secondary)}
+            </div>`;
+  }
+
   window.CutoutPlatformData = {
     esc, MOBILE_META, matteFromShow, mobileAssets, statusUpper, metaRowHtml, ctaPrimary, ctaSecondary,
-    ORDER: window.CUT_ORDER
+    plateStyle, frameVars, verticalMediaHtml, verticalCardBodyHtml, CARD, ORDER: window.CUT_ORDER
   };
 })();

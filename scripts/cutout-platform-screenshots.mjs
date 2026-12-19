@@ -58,7 +58,7 @@ await page.screenshot({ path: `${out}/verify-web-cutout-narrow.png` });
 await page.setViewportSize({ width: 1280, height: 900 });
 await page.goto(`${base}?view=mobile&focus=limelight`);
 await page.waitForTimeout(900);
-const sel = page.locator('.cp-m-show-select');
+const sel = page.locator('.cp-title-select');
 await sel.selectOption({ label: 'Baywatch' });
 await page.waitForTimeout(400);
 await page.screenshot({ path: `${out}/verify-mobile-rest-baywatch.png` });
