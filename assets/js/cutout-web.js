@@ -120,7 +120,8 @@
       const ls = (sw / CARD.w) * 1.012;
       const breakout = outPx * ls;
       const topGap = 28;
-      const lift = Math.round(Math.max(36, Math.min(88, 18 + sh * 0.042 + 26 * ls)));
+      let lift = Math.round(Math.max(36, Math.min(88, 18 + sh * 0.042 + 26 * ls)));
+      if (activeBp.id === '1280') lift += 24;
       slotEl.style.setProperty('--cp-slot-lift', `${lift}px`);
       const maxByVertical = sh - lift - breakout - topGap;
       const ch = Math.min(sw / 2.4, sh * 0.77, maxByVertical);
