@@ -55,7 +55,7 @@
       return { mode: 'sports', hero: 'assets/img/sports-track-bg.png', cut: 'assets/img/sports-red-racer.png' };
     }
     const s = SHOWS[key];
-    return { mode: 'hero', hero: s.img.hero, focal: s.card.focal || s.pos || '50% 40%' };
+    return { mode: 'hero', hero: s.img.poster || s.img.hero, focal: '50% 8%' };
   };
 
   const statusUpper = s => String(s.card.status).toUpperCase();
