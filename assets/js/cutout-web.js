@@ -38,6 +38,7 @@
     sceneEl.style.setProperty('--cp-slot-height', (bp.slot.heightPx / bp.pageEnd).toFixed(6));
     sceneEl.style.setProperty('--cp-slot-left', bp.slot.left);
     sceneEl.style.setProperty('--cp-slot-right', bp.slot.right);
+    sceneEl.dataset.bp = bp.id;
     const img = sceneEl.querySelector('.cp-w-bg');
     if (img) {
       const src = `${TV.root}${BP_ROOT}${bp.file}`;
@@ -99,7 +100,7 @@
         <div class="cp-m-card-inner" style="--cp-matte:${tone.css};--cp-matte2:${tone.css2};--cp-glow:${tone.glow};--cp-bleed:${tone.bleed}">
           <div class="cp-m-card-glow" aria-hidden="true"></div>
           <div class="cp-m-card-rest">
-            ${D.verticalMediaHtml(key, tone)}
+            ${D.verticalMediaHtml(key, tone, { web: true })}
             <div class="cp-m-card-body">${D.verticalCardBodyHtml(key, on)}</div>
           </div>
         </div>
@@ -107,12 +108,23 @@
   }
 
   function applyLrScale() {
-    const wide = unitEl.querySelector('.cp-w-wide');
-    if (!wide) return;
+    const wide = unitEl && unitEl.querySelector('.cp-w-wide');
+    if (!wide || !slotEl) return;
     const host = wide.querySelector('.cp-w-lr-root');
     if (!host) return;
-    const scale = host.clientWidth / CARD.w;
-    host.style.setProperty('--cp-lr-scale', scale.toFixed(6));
+    const sw = slotEl.clientWidth;
+    const sh = slotEl.clientHeight;
+    if (!sw || !sh) return;
+    let cw = sw;
+    let ch = cw * (CARD.h / CARD.w);
+    if (ch > sh) {
+      ch = sh;
+      cw = ch * (CARD.w / CARD.h);
+    }
+    wide.style.width = `${cw}px`;
+    wide.style.height = `${ch}px`;
+    const ls = (cw / CARD.w) * 1.012;
+    host.style.setProperty('--cp-lr-scale', ls.toFixed(6));
   }
 
   function paintUnit(crossfade) {

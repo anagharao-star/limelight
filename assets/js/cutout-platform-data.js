@@ -64,7 +64,8 @@
       '--base': c.base || s.card.shade,
       '--base2': c.base2 || c.base || s.card.shade,
       '--accent': s.card.accent,
-      '--gx': `${gx.toFixed(1)}px`
+      '--gx': `${gx.toFixed(1)}px`,
+      '--card-fill': s.bg || '#121212'
     });
   }
 
@@ -109,8 +110,10 @@
     return `<button type="button" class="cp-cta-glass" data-act="secondary" aria-label="${kind === 'bell' ? 'Remind me' : 'Add'}">${TV.icon(icon)}</button>`;
   };
 
-  function verticalMediaHtml(key, tone) {
-    const assets = mobileAssets(key);
+  function verticalMediaHtml(key, tone, opts = {}) {
+    const assets = opts.web
+      ? (key === 'sports' ? mobileAssets(key) : { mode: 'hero', hero: SHOWS[key].img.hero, focal: '50% 18%' })
+      : mobileAssets(key);
     if (assets.mode === 'sports') {
       return `<div class="cp-m-card-media cp-m-sports-stack">
             <img class="cp-m-hero-img" src="${TV.root}${assets.hero}" alt="">
@@ -119,8 +122,9 @@
             <div class="cp-m-matte" aria-hidden="true"></div>
           </div>`;
     }
+    const pos = opts.web ? 'center 18%' : `var(--cp-focal, ${assets.focal})`;
     return `<div class="cp-m-card-media">
-            <img class="cp-m-hero-img cp-m-hero-single" src="${TV.root}${assets.hero}" alt="" style="--cp-focal:${assets.focal}">
+            <img class="cp-m-hero-img cp-m-hero-single" src="${TV.root}${assets.hero}" alt="" style="object-position:${pos}">
             <div class="cp-m-matte" aria-hidden="true"></div>
           </div>`;
   }
