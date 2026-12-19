@@ -13,13 +13,21 @@
   }
 
   function switcherHtml(active) {
-    const mk = (id, label) => {
-      const on = active === id;
-      return on
-        ? `<span class="cp-sw on" aria-current="true">${label}</span>`
-        : `<a class="cp-sw" href="${navUrl(id)}">${label}</a>`;
-    };
-    return `<div class="cp-switcher" role="navigation" aria-label="Platform">${mk('lr', 'LR')}${mk('web', 'Web')}${mk('mobile', 'App')}</div>`;
+    const sel = (id, label) => `<option value="${id}"${active === id ? ' selected' : ''}>${label}</option>`;
+    return `<span class="label">Platform</span>
+      <select class="cp-platform-select" aria-label="Platform">
+        ${sel('lr', 'LR')}${sel('web', 'Web')}${sel('mobile', 'App')}
+      </select>`;
+  }
+
+  function bindPlatformSelect(grp) {
+    const sel = grp.querySelector('.cp-platform-select');
+    if (!sel) return;
+    sel.addEventListener('change', () => {
+      const next = sel.value;
+      if (next === view) return;
+      location.assign(navUrl(next));
+    });
   }
 
   function titlePickerHtml(idx) {
@@ -51,11 +59,13 @@
   };
 
   function injectSwitcher(bar) {
+    if (bar.querySelector('.cp-platform-grp')) return;
     const grp = document.createElement('div');
-    grp.className = 'grp cp-sw-grp';
+    grp.className = 'grp cp-platform-grp cp-sw-grp';
     grp.innerHTML = switcherHtml(view);
     const spacer = bar.querySelector('.spacer');
     bar.insertBefore(grp, spacer);
+    bindPlatformSelect(grp);
   }
 
   function injectTitlePicker(bar) {

@@ -38,12 +38,29 @@ const base = 'http://127.0.0.1:8765/prototypes/c-cutout.html';
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 
+async function assertPlatform(page, want) {
+  const plat = page.locator('.cp-platform-select');
+  if (await plat.count() !== 1) throw new Error('Platform dropdown missing');
+  if (await plat.locator('option').count() !== 3) throw new Error('Platform dropdown should have 3 options');
+  const v = await plat.inputValue();
+  if (v !== want) throw new Error(`Platform select expected "${want}", got "${v}"`);
+}
+
 await page.goto(base);
 await page.waitForTimeout(1200);
+await assertPlatform(page, 'lr');
 await page.screenshot({ path: `${out}/verify-lr-cutout.png` });
 
-await page.goto(`${base}?view=web`);
-await page.waitForTimeout(800);
+await page.goto(`${base}?view=lr`);
+await page.waitForTimeout(600);
+await assertPlatform(page, 'lr');
+
+await page.locator('.cp-platform-select').selectOption('web');
+await page.waitForTimeout(900);
+if (!page.url().includes('view=web')) throw new Error('Platform dropdown did not navigate to view=web');
+await assertPlatform(page, 'web');
+
+await page.waitForTimeout(200);
 await page.screenshot({ path: `${out}/verify-web-cutout-full.png`, fullPage: true });
 await page.locator('#cp-limelight').scrollIntoViewIfNeeded();
 await page.waitForTimeout(500);
@@ -56,8 +73,16 @@ await page.locator('#cp-limelight').scrollIntoViewIfNeeded();
 await page.screenshot({ path: `${out}/verify-web-cutout-narrow.png` });
 
 await page.setViewportSize({ width: 1280, height: 900 });
-await page.goto(`${base}?view=mobile&focus=limelight`);
+await page.goto(`${base}?view=web`);
+await page.waitForTimeout(500);
+await page.locator('.cp-platform-select').selectOption('mobile');
 await page.waitForTimeout(900);
+if (!page.url().includes('view=app')) throw new Error('App view should use ?view=app in URL');
+await assertPlatform(page, 'mobile');
+
+await page.goto(`${base}?view=mobile&focus=limelight`);
+await page.waitForTimeout(800);
+await assertPlatform(page, 'mobile');
 const sel = page.locator('.cp-title-select');
 await sel.selectOption({ label: 'Baywatch' });
 await page.waitForTimeout(400);

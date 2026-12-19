@@ -5,13 +5,20 @@ html.cv-web, html.cv-mobile { --font: system-ui, -apple-system, "Segoe UI", sans
 .cp-alt-view .viewport { display: none !important; }
 .cp-alt-view .notes { display: none; }
 
-/* ---- Platform switcher ---- */
-.cp-switcher { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 8px; background: #19191b; }
-.cp-switcher .cp-sw { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 28px; padding: 0 10px; border-radius: 6px; font: 600 12px/1 var(--font); color: #9a9a9e; text-decoration: none; }
-.cp-switcher .cp-sw:hover { color: #fff; background: #2a2a2d; }
-.cp-switcher .cp-sw.on { color: #111; background: #e8e8ea; }
-.cp-title-grp .label { font: 500 12px var(--font); color: #9a9a9e; margin-right: 4px; }
-.cp-title-select { font: 500 12px var(--font); background: #1e1e20; color: #fff; border: 1px solid #333; border-radius: 6px; padding: 4px 8px; max-width: min(220px, 32vw); }
+/* ---- Review bar: Platform + Title dropdowns ---- */
+.cp-platform-grp, .cp-title-grp { display: flex; align-items: center; gap: 6px; }
+.cp-platform-grp .label, .cp-title-grp .label { font: 500 12px var(--font); color: #9a9a9e; white-space: nowrap; }
+.cp-platform-select, .cp-title-select {
+  font: 500 12px var(--font); height: 32px; background: #19191b; color: #e8e8ea;
+  border: 1px solid #333; border-radius: 8px; padding: 0 28px 0 10px;
+  cursor: pointer; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23cfcfd2' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 8px center;
+}
+.cp-platform-select { min-width: 88px; }
+.cp-platform-select:hover, .cp-title-select:hover { border-color: #4a4a4e; background-color: #1e1e20; }
+.cp-platform-select:focus-visible, .cp-title-select:focus-visible { outline: 2px solid #5aa9ff; outline-offset: 2px; }
+.cp-title-select { max-width: min(220px, 32vw); }
 .cp-title-step { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: #19191b; color: #e8e8ea; font-size: 14px; }
 .cp-title-step:hover { background: #2a2a2d; }
 html.cv-web body, html.cv-mobile body { margin: 0; }
