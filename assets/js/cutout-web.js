@@ -112,11 +112,20 @@
     const host = wide.querySelector('.cp-w-lr-root');
     if (!host) return;
     const sw = slotEl.clientWidth;
-    if (!sw) return;
+    const sh = slotEl.clientHeight;
+    if (!sw || !sh) return;
     if (window.innerWidth >= 960) {
-      wide.style.width = '100%';
-      wide.style.height = '';
+      const key = ORDER[showIdx];
+      const outPx = (SHOWS[key]?.cut?.out) ?? 90;
       const ls = (sw / CARD.w) * 1.012;
+      const breakout = outPx * ls;
+      const pad = sh * 0.01;
+      const maxByHeadroom = sh - pad - breakout - 36;
+      const maxBySlot = sh * 0.94 - breakout - pad;
+      const ch = Math.min(sw / 2.4, sh * 0.77, maxByHeadroom, maxBySlot);
+      wide.style.width = '100%';
+      wide.style.height = `${Math.max(ch, 120)}px`;
+      wide.style.aspectRatio = 'auto';
       host.style.setProperty('--cp-lr-scale', ls.toFixed(6));
       return;
     }

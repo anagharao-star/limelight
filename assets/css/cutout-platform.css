@@ -135,12 +135,15 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   .cp-w-slot {
     align-items: flex-end;
     justify-content: center;
-    padding-bottom: 5%;
+    padding-bottom: 0;
   }
 }
 .cp-w-unit-host { position: relative; width: 100%; height: 100%; overflow: visible; transition: opacity .45s ease; }
 .cp-w-unit-host.is-crossfading { opacity: 0; }
 .cp-w-unit-stack { width: 100%; height: 100%; overflow: visible; display: flex; align-items: center; justify-content: center; }
+@media (min-width: 960px) {
+  .cp-w-unit-stack { align-items: flex-end; justify-content: center; }
+}
 
 .cp-w-unit { position: relative; overflow: visible; }
 .cp-w-wide {
