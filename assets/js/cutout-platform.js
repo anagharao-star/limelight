@@ -85,6 +85,43 @@
     if (dpad && view !== 'lr') dpad.hidden = true;
   }
 
+  function bpSwitcherHtml(activeId) {
+    const bps = window.CutoutWeb && CutoutWeb.BREAKPOINTS ? CutoutWeb.BREAKPOINTS : [
+      { id: '1920', label: '1920+' }, { id: '1280', label: '1280' }, { id: '960', label: '960' },
+      { id: '600', label: '600' }, { id: '360', label: '360' }
+    ];
+    const cur = activeId || '1920';
+    const btn = bp => `<button type="button" class="cp-bp-btn${bp.id === cur ? ' on' : ''}" data-bp="${bp.id}" title="${bp.label} breakpoint">${bp.label}</button>`;
+    return `<span class="label">Breakpoint</span>
+      <motion.div class="cp-bp-seg" role="group" aria-label="Web breakpoint">${bps.map(btn).join('')}</motion.div>`;
+  }
+
+  function bindBpSwitcher(grp) {
+    const sync = id => {
+      grp.querySelectorAll('.cp-bp-btn').forEach(b => b.classList.toggle('on', b.dataset.bp === id));
+    };
+    window.CP_SYNC_BP_SWITCHER = sync;
+    grp.addEventListener('click', e => {
+      const b = e.target.closest('.cp-bp-btn');
+      if (!b || !window.CutoutWeb) return;
+      CutoutWeb.setBreakpoint(b.dataset.bp);
+      sync(b.dataset.bp);
+    });
+    sync(CutoutWeb.getBreakpoint());
+  }
+
+  function injectBpSwitcher(bar) {
+    if (view !== 'web' || bar.querySelector('.cp-bp-grp')) return;
+    const grp = document.createElement('div');
+    grp.className = 'grp cp-bp-grp';
+    grp.innerHTML = bpSwitcherHtml('1920').replace(/<\/?motion\.div>/g, t => t.replace('motion.', ''));
+    const sw = bar.querySelector('.cp-sw-grp');
+    if (sw) bar.insertBefore(grp, sw);
+    else bar.appendChild(grp);
+    if (window.CutoutWeb) bindBpSwitcher(grp);
+    else requestAnimationFrame(() => bindBpSwitcher(grp));
+  }
+
   function boot() {
     const vp = document.querySelector('.viewport');
     const webRoot = document.getElementById('cp-web-root');
@@ -110,6 +147,7 @@
         webRoot.hidden = false;
         CutoutWeb.mount(webRoot);
         syncPickBar(CutoutWeb.getShowIdx());
+        if (bar) injectBpSwitcher(bar);
       }
       if (view === 'mobile' && mobRoot) {
         mobRoot.hidden = false;

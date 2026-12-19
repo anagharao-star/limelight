@@ -110,6 +110,34 @@
     return `<button type="button" class="cp-cta-glass" data-act="secondary" aria-label="${kind === 'bell' ? 'Remind me' : 'Add'}">${TV.icon(icon)}</button>`;
   };
 
+  /** Web 600/360 — clipped bg/scrim + breakout cutout (Figma 12818:269740). */
+  function webPortraitMediaHtml(key) {
+    const scrim = '<div class="cp-w-portrait-scrim" aria-hidden="true"></div>';
+    if (key === 'sports') {
+      return `<div class="cp-w-portrait-media">
+        <div class="cp-p-clip">
+          <img class="cp-w-portrait-bg" src="${TV.root}assets/img/sports-track-bg.png" alt="">
+          ${scrim}
+        </div>
+        <div class="cp-p-cutout-wrap cp-p-cutout-wrap--sports">
+          <img class="cp-w-portrait-cut" src="${TV.root}assets/img/sports-red-racer.png" alt="">
+        </div>
+      </div>`;
+    }
+    const s = SHOWS[key];
+    const c = s.cut || {};
+    const bg = s.img.hero;
+    const cut = c.cut ? c.cut : null;
+    const bgPos = key === 'baywatch' ? '22% 20%' : key === 'doc' ? 'center 14%' : 'center 22%';
+    return `<div class="cp-w-portrait-media">
+      <div class="cp-p-clip">
+        <img class="cp-w-portrait-bg" src="${TV.root}${bg}" alt="" style="object-position:${bgPos}">
+        ${scrim}
+      </div>
+      ${cut ? `<div class="cp-p-cutout-wrap"><img class="cp-w-portrait-cut" src="${TV.root}${cut}" alt=""></div>` : ''}
+    </div>`;
+  }
+
   function verticalMediaHtml(key, tone, opts = {}) {
     const assets = opts.web
       ? (key === 'sports' ? mobileAssets(key) : { mode: 'hero', hero: SHOWS[key].img.hero, focal: '50% 18%' })
@@ -148,6 +176,6 @@
   window.CutoutPlatformData = {
     esc, MOBILE_META, matteFromShow, mobileAssets, statusUpper, metaRowHtml, ctaPrimary, ctaSecondary,
     plateStyle, frameVars, showSkinVars, skinStyle, webMetaRow, webCtaRow,
-    verticalMediaHtml, verticalCardBodyHtml, CARD, ORDER: window.CUT_ORDER
+    webPortraitMediaHtml, verticalMediaHtml, verticalCardBodyHtml, CARD, ORDER: window.CUT_ORDER
   };
 })();

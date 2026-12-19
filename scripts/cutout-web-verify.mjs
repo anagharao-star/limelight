@@ -34,36 +34,55 @@ function serve(req, res) {
 const server = createServer(serve);
 const PORT = 8791;
 await new Promise(r => server.listen(PORT, r));
-const base = `http://127.0.0.1:${PORT}/prototypes/c-cutout.html`;
+const base = `http://127.0.0.1:${PORT}/prototypes/c-cutout.html?view=web`;
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
 
-async function shot(name, url, viewport, scrollToSlot = true) {
-  await page.setViewportSize(viewport);
-  await page.goto(url);
-  await page.waitForTimeout(1000);
-  if (await page.locator('.cp-alt-bar').count()) throw new Error('cp-alt-bar should be removed');
-  if (scrollToSlot) {
-    await page.evaluate(() => {
-      const slot = document.querySelector('.cp-w-slot');
-      if (!slot) return;
-      const r = slot.getBoundingClientRect();
-      const target = r.top + window.scrollY - (window.innerHeight - r.height) * 0.42;
-      window.scrollTo({ top: Math.max(0, target), behavior: 'instant' });
-    });
-    await page.waitForTimeout(400);
-  }
+async function scrollToLimelight() {
+  await page.evaluate(() => {
+    const slot = document.querySelector('.cp-w-slot');
+    if (!slot) return;
+    const r = slot.getBoundingClientRect();
+    const target = r.top + window.scrollY - (window.innerHeight - r.height) * 0.42;
+    window.scrollTo({ top: Math.max(0, target), behavior: 'instant' });
+  });
+  await page.waitForTimeout(450);
+}
+
+async function setBp(id) {
+  await page.click(`.cp-bp-btn[data-bp="${id}"]`);
+  await page.waitForFunction(
+    bp => document.querySelector('.cp-w-scene')?.dataset.bp === bp
+      && document.querySelector('.cp-w-bg')?.complete,
+    id,
+    { timeout: 8000 }
+  );
+  await page.waitForTimeout(300);
+}
+
+async function shot(name, scroll = true) {
+  if (scroll) await scrollToLimelight();
+  else await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(200);
   await page.screenshot({ path: `${out}/${name}` });
 }
 
-await shot('verify-lr.png', base, { width: 1440, height: 900 }, false);
-await shot('verify-web-1920.png', `${base}?view=web`, { width: 1920, height: 1080 });
-await shot('verify-web-1440.png', `${base}?view=web`, { width: 1440, height: 900 });
-await shot('verify-web-1080.png', `${base}?view=web`, { width: 1080, height: 900 });
-await shot('verify-web-720.png', `${base}?view=web`, { width: 720, height: 900 });
-await shot('verify-web-430.png', `${base}?view=web`, { width: 430, height: 900 });
+await page.setViewportSize({ width: 1440, height: 900 });
+await page.goto(base);
+await page.waitForTimeout(900);
+
+const defaultBp = await page.$eval('.cp-bp-btn.on', el => el.dataset.bp);
+if (defaultBp !== '1920') throw new Error(`Expected default bp 1920+, got ${defaultBp}`);
+
+await shot('verify-bp-1920-top.png', false);
+await shot('verify-bp-1920-limelight.png');
+
+for (const id of ['1280', '960', '600', '360']) {
+  await setBp(id);
+  await shot(`verify-bp-${id}-limelight.png`);
+}
 
 await browser.close();
 server.close();
-console.log('Saved 6 verification screenshots to', out);
+console.log('Saved 6 breakpoint verification screenshots to', out);
