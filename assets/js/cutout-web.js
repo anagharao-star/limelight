@@ -138,7 +138,7 @@
     let lift = Math.round(Math.max(36, Math.min(88, 18 + sh * 0.042 + 26 * ls))) + (activeBp.liftExtra || 0);
     let ch;
     if (activeBp.id === '1280') {
-      lift = 24;
+      lift = 34;
       ch = Math.min(sh - lift, sw * (CARD.h / CARD.w));
     } else {
       const maxByVertical = sh - lift - breakout - topGap;
