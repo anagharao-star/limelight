@@ -57,13 +57,14 @@ async function shot(name, url, viewport, scrollToSlot = true) {
   await page.screenshot({ path: `${out}/${name}` });
 }
 
-await shot('verify-lr.png', base, { width: 1440, height: 900 }, false);
-await shot('verify-web-1920.png', `${base}?view=web`, { width: 1920, height: 1080 });
-await shot('verify-web-1440.png', `${base}?view=web`, { width: 1440, height: 900 });
-await shot('verify-web-1080.png', `${base}?view=web`, { width: 1080, height: 900 });
-await shot('verify-web-720.png', `${base}?view=web`, { width: 720, height: 900 });
-await shot('verify-web-430.png', `${base}?view=web`, { width: 430, height: 900 });
+const web = `${base}?view=web`;
+await shot('verify-web-1440-top.png', web, { width: 1440, height: 900 }, false);
+await shot('verify-web-1440-limelight.png', web, { width: 1440, height: 900 });
+await shot('verify-web-1920-limelight.png', web, { width: 1920, height: 1080 });
+await shot('verify-web-1080-limelight.png', web, { width: 1080, height: 900 });
+await shot('verify-web-720-limelight.png', web, { width: 720, height: 900 });
+await shot('verify-web-430-limelight.png', web, { width: 430, height: 900 });
 
 await browser.close();
 server.close();
-console.log('Saved 6 verification screenshots to', out);
+console.log('Saved 6 web verification screenshots to', out);

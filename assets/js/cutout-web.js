@@ -6,18 +6,18 @@
   const CARD = D.CARD;
   const BP_ROOT = 'assets/img/web-breakpoints/';
 
-  /* Slot geometry is locked to Anagha's empty Limelight rectangles in each PNG. */
+  /* Slot geometry locked to Figma empty Limelight rectangles (node 12805:110964). */
   const BREAKPOINTS = [
-    { id: '1920', min: 1920, file: 'bp-1920.png', w: 1961, h: 3278, pageEnd: 3278,
-      slot: { topPx: 1760, heightPx: 931, left: 0.0831, right: 0.0831 } },
-    { id: '1280', min: 1280, file: 'bp-1280.png', w: 1400, h: 3278, pageEnd: 2560,
-      slot: { topPx: 1563, heightPx: 588, left: 0.0571, right: 0.0571 } },
-    { id: '960', min: 960, file: 'bp-960.png', w: 1080, h: 3278, pageEnd: 2420,
-      slot: { topPx: 1566, heightPx: 457, left: 0.0556, right: 0.0556 } },
-    { id: '600', min: 600, file: 'bp-600.png', w: 720, h: 3278, pageEnd: 2490,
-      slot: { topPx: 1393, heightPx: 687, left: 0.0556, right: 0.0556 } },
-    { id: '360', min: 0, file: 'bp-360.png', w: 480, h: 3278, pageEnd: 2120,
-      slot: { topPx: 1366, heightPx: 426, left: 0.0583, right: 0.0583 } }
+    { id: '1920', min: 1920, file: 'bp-1920.png', w: 1920, h: 3244,
+      slot: { top: 0.5425, height: 0.2870, left: 0.0417, right: 0.0417 } },
+    { id: '1280', min: 1280, file: 'bp-1280.png', w: 1280, h: 2605,
+      slot: { top: 0.6000, height: 0.2257, left: 0.0625, right: 0.0625 } },
+    { id: '960', min: 960, file: 'bp-960.png', w: 960, h: 2463,
+      slot: { top: 0.6358, height: 0.1855, left: 0.0833, right: 0.0833 } },
+    { id: '600', min: 600, file: 'bp-600.png', w: 600, h: 2532,
+      slot: { top: 0.5502, height: 0.2713, left: 0.0533, right: 0.0533 } },
+    { id: '360', min: 0, file: 'bp-360.png', w: 360, h: 2160,
+      slot: { top: 0.6324, height: 0.1972, left: 0.0889, right: 0.0889 } }
   ];
 
   let root, sceneEl, slotEl, unitEl, showIdx = 0, added = new Set(), playing = false, activeBp = BREAKPOINTS[0];
@@ -33,9 +33,8 @@
     if (!sceneEl) return;
     sceneEl.style.setProperty('--cp-img-w', bp.w);
     sceneEl.style.setProperty('--cp-img-h', bp.h);
-    sceneEl.style.setProperty('--cp-page-end', bp.pageEnd);
-    sceneEl.style.setProperty('--cp-slot-top', (bp.slot.topPx / bp.pageEnd).toFixed(6));
-    sceneEl.style.setProperty('--cp-slot-height', (bp.slot.heightPx / bp.pageEnd).toFixed(6));
+    sceneEl.style.setProperty('--cp-slot-top', bp.slot.top);
+    sceneEl.style.setProperty('--cp-slot-height', bp.slot.height);
     sceneEl.style.setProperty('--cp-slot-left', bp.slot.left);
     sceneEl.style.setProperty('--cp-slot-right', bp.slot.right);
     sceneEl.dataset.bp = bp.id;
@@ -113,18 +112,17 @@
     const host = wide.querySelector('.cp-w-lr-root');
     if (!host) return;
     const sw = slotEl.clientWidth;
-    const sh = slotEl.clientHeight;
-    if (!sw || !sh) return;
-    let cw = sw;
-    let ch = cw * (CARD.h / CARD.w);
-    if (ch > sh) {
-      ch = sh;
-      cw = ch * (CARD.w / CARD.h);
+    if (!sw) return;
+    if (window.innerWidth >= 960) {
+      wide.style.width = '100%';
+      wide.style.height = '';
+      const ls = (sw / CARD.w) * 1.012;
+      host.style.setProperty('--cp-lr-scale', ls.toFixed(6));
+      return;
     }
-    wide.style.width = `${cw}px`;
-    wide.style.height = `${ch}px`;
-    const ls = (cw / CARD.w) * 1.012;
-    host.style.setProperty('--cp-lr-scale', ls.toFixed(6));
+    wide.style.width = '';
+    wide.style.height = '';
+    host.style.removeProperty('--cp-lr-scale');
   }
 
   function paintUnit(crossfade) {

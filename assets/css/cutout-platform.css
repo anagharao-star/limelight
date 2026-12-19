@@ -106,11 +106,18 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
 .cp-w-scene {
   position: relative;
   width: 100%;
-  aspect-ratio: var(--cp-img-w) / var(--cp-page-end, var(--cp-img-h));
   overflow: hidden;
   background: #000;
 }
-.cp-w-bg { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; pointer-events: none; user-select: none; }
+.cp-w-bg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+  vertical-align: top;
+}
 .cp-w-slot {
   position: absolute;
   left: calc(var(--cp-slot-left) * 100%);
@@ -122,6 +129,14 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
+}
+@media (min-width: 960px) {
+  .cp-w-slot {
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 5%;
+  }
 }
 .cp-w-unit-host { position: relative; width: 100%; height: 100%; overflow: visible; transition: opacity .45s ease; }
 .cp-w-unit-host.is-crossfading { opacity: 0; }
