@@ -10,7 +10,7 @@
     { id: '1920', label: '1920+', file: 'bp-1920.png', w: 1920, h: 3244, edge: true,
       slot: { top: 0.5425, height: 0.2870, left: 0.0417, right: 0.0417 }, mode: 'wide', liftExtra: 0 },
     { id: '1280', label: '1280', file: 'bp-1280.png', w: 1280, h: 2605, edge: false,
-      slot: { top: 0.6000, height: 0.2257, left: 0.0625, right: 0.0625 }, mode: 'wide', liftExtra: 24 },
+      slot: { top: 0.6000, height: 0.2257, left: 0.0625, right: 0.0625 }, mode: 'wide', liftExtra: 108 },
     { id: '960', label: '960', file: 'bp-960.png', w: 960, h: 2463, edge: false,
       slot: { top: 0.6358, height: 0.1855, left: 0.0833, right: 0.0833 }, mode: 'wide', liftExtra: 0 },
     { id: '600', label: '600', file: 'bp-600.png', w: 600, h: 2532, edge: false,
@@ -105,14 +105,11 @@
     const on = added.has(key);
     const bellOn = reminded.has(key);
     const m = D.MOBILE_META[key] || { parts: s.card.meta.slice(1), secondary: 'plus' };
-    const { clipWin, clipCut } = clipPaths();
     const sec = m.secondary === 'bell' ? 'bell' : 'plus';
-  return `
-      <article class="cp-w-narrow-card" data-show="${key}" style="${skin};--cp-matte:${tone.css};--cp-matte2:${tone.css2}">
+    return `
+      <article class="cp-w-narrow-card" data-show="${key}" style="${skin};--cp-matte:${tone.css};--cp-matte2:${tone.css2};--cp-bleed:${tone.bleed}">
         <div class="cp-w-narrow-glow" aria-hidden="true"></div>
-        <div class="cp-w-portrait-root" style="border-radius:${spec.r}px">
-          ${plateBlock(key, clipWin, clipCut)}
-        </div>
+        ${D.webPortraitMediaHtml(key)}
         <div class="cp-w-portrait-scrim" aria-hidden="true"></div>
         <div class="cp-w-portrait-body">
           <img class="cp-m-title-logo" src="${TV.root}${s.img.logo}" alt="${D.esc(s.title)}">
@@ -140,9 +137,11 @@
     const breakout = outPx * ls;
     const topGap = 28;
     let lift = Math.round(Math.max(36, Math.min(88, 18 + sh * 0.042 + 26 * ls))) + (activeBp.liftExtra || 0);
+    if (activeBp.id === '1280') lift += 14;
     slotEl.style.setProperty('--cp-slot-lift', `${lift}px`);
     const maxByVertical = sh - lift - breakout - topGap;
-    const ch = Math.min(sw / 2.4, sh * 0.77, maxByVertical);
+    let ch = Math.min(sw / 2.4, sh * 0.77, maxByVertical);
+    if (activeBp.id === '1280') ch -= 16;
     wide.style.width = '100%';
     wide.style.height = `${Math.max(ch, 120)}px`;
     wide.style.aspectRatio = 'auto';
@@ -162,13 +161,6 @@
     card.style.aspectRatio = `${spec.w} / ${spec.h}`;
     card.style.height = 'auto';
     card.style.maxHeight = `calc(100% - ${lift}px)`;
-    const host = card.querySelector('.cp-w-portrait-root');
-    if (host) {
-      const ls = (card.clientWidth / CARD.w) * 1.02;
-      host.style.setProperty('--cp-lr-scale', ls.toFixed(6));
-    }
-    slotEl.style.removeProperty('--cp-slot-left');
-    slotEl.style.removeProperty('--cp-slot-right');
   }
 
   function applyLayoutScale() {

@@ -195,6 +195,13 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
     0 0 78px 12px rgba(var(--glow), .28),
     0 -8px 64px 2px rgba(var(--glow), .16);
 }
+.cp-w-scene[data-bp="1280"] .cp-w-glow { bottom: 30px; }
+.cp-w-scene[data-bp="1280"] .cp-w-halo {
+  box-shadow:
+    0 0 42px 5px rgba(var(--glow), .42),
+    0 0 64px 10px rgba(var(--glow), .24),
+    0 -10px 48px 2px rgba(var(--glow), .14);
+}
 .cp-w-lr-root {
   position: absolute;
   inset: 0;
@@ -282,26 +289,52 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   pointer-events: none;
   z-index: 0;
 }
-.cp-w-portrait-root {
+.cp-w-portrait-media {
   position: absolute;
   inset: 0;
   overflow: visible;
   border-radius: 16px;
   z-index: 1;
-  background: #121212;
+  background: var(--card-fill, #121212);
 }
-.cp-w-portrait-root .cp-w-lr-canvas {
-  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0;
-  transform: translate(calc(-160px * var(--cp-lr-scale, 0.2)), calc(-200px * var(--cp-lr-scale, 0.2))) scale(var(--cp-lr-scale, 0.2));
+.cp-w-portrait-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  border-radius: 16px;
+  filter: saturate(1.12) contrast(1.04) brightness(1.02);
+  transform: scale(1.08);
+  transform-origin: center 22%;
 }
-.cp-w-scene[data-bp-mode="narrow"] .cp-w-win { border-radius: 16px; background: var(--card-fill, #121212); }
+.cp-w-narrow-card[data-show="baywatch"] .cp-w-portrait-bg {
+  object-position: 4% 34%;
+  transform: scale(1.45);
+  transform-origin: 8% 36%;
+}
+.cp-w-portrait-cut {
+  position: absolute;
+  left: 50%;
+  top: -12%;
+  width: 112%;
+  height: 94%;
+  transform: translateX(-50%);
+  object-fit: contain;
+  object-position: center bottom;
+  z-index: 3;
+  pointer-events: none;
+  filter: saturate(1.14) contrast(1.05) brightness(1.03);
+}
+.cp-w-scene[data-bp="360"] .cp-w-portrait-cut { width: 114%; height: 96%; }
 .cp-w-portrait-scrim {
   position: absolute;
   inset: 0;
   z-index: 4;
   pointer-events: none;
   border-radius: 16px;
-  background: linear-gradient(180deg, transparent 0%, transparent 55%, rgba(0, 0, 0, .12) 62%, var(--cp-matte2, rgba(18, 18, 22, .88)) 78%, var(--cp-matte, #121212) 100%);
+  background: linear-gradient(to bottom, transparent 42%, var(--cp-bleed, rgba(28, 24, 18, .55)) 68%, var(--cp-matte, #121212) 100%);
 }
 .cp-w-portrait-body {
   position: absolute;
