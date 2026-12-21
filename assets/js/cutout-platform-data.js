@@ -161,7 +161,7 @@
 
   const APP_POSTER_SOLO = new Set(['doc', 'news']);
 
-  /** App 370×555 rest — Baywatch/sports: Web plate; doc/news: 2:3 poster breakout; others: poster + body overlay. */
+  /** App 370×555 rest — Baywatch/sports: Web plate; doc/news: clipped 2:3 poster; others: poster + body overlay. */
   function appPortraitRestHtml(key) {
     if (key === 'sports') return mapWebPortraitToApp(webPortraitMediaHtml(key));
     if (key === 'baywatch') return mapWebPortraitToApp(webPortraitMediaHtml(key));

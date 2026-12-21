@@ -132,27 +132,20 @@ html.cv-mobile #cp-mobile-root {
   background: var(--app-matte, #121212);
 }
 
-.app-ll-portrait-media--poster-solo {
-  overflow: visible;
-  background: transparent;
-}
-
-.app-ll-portrait-media--poster-solo .app-ll-p-clip {
-  overflow: visible;
-  border-radius: 0 0 16px 16px;
-}
-
+/* Doc / News: opaque poster only — clip inside rounded card (no rectangular overhang). */
 .app-ll-portrait-media--poster-solo .app-ll-hero {
-  top: -9%;
-  height: 109%;
   object-fit: cover;
-  object-position: center 5%;
+  object-position: center 8%;
 }
 
 .app-ll-card[data-show="doc"] .app-ll-portrait-media--poster-solo .app-ll-hero {
-  top: -10%;
-  height: 111%;
-  object-position: center 4%;
+  object-position: center 5%;
+  transform: scale(1.06);
+  transform-origin: center 12%;
+}
+
+.app-ll-card[data-show="news"] .app-ll-portrait-media--poster-solo .app-ll-hero {
+  object-position: center 10%;
 }
 
 .app-ll-p-clip {
