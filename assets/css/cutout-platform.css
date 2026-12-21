@@ -348,9 +348,11 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
 .cp-w-portrait-media {
   position: absolute;
   inset: 0;
-  overflow: visible;
+  overflow: hidden;
   z-index: 1;
   background: var(--card-fill, #121212);
+  border-radius: 16px;
+  isolation: isolate;
 }
 .cp-p-clip {
   position: absolute;
@@ -406,7 +408,7 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  clip-path: inset(-28% 0 0 0 round 0 0 16px 16px);
+  clip-path: inset(-28% 0 20% 0 round 0 0 16px 16px);
 }
 .cp-w-portrait-cut {
   position: absolute;
