@@ -121,13 +121,46 @@ html.cv-mobile #cp-mobile-root {
   pointer-events: auto;
 }
 
-.app-ll-window {
+/* Rest portrait plate — mirrors Web narrow (600) cp-w-portrait-* framing */
+.app-ll-portrait-media {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 16px;
+  isolation: isolate;
+  background: var(--app-matte, #121212);
+}
+
+.app-ll-portrait-media--poster-solo {
+  overflow: visible;
+  background: transparent;
+}
+
+.app-ll-portrait-media--poster-solo .app-ll-p-clip {
+  overflow: visible;
+  border-radius: 0 0 16px 16px;
+}
+
+.app-ll-portrait-media--poster-solo .app-ll-hero {
+  top: -9%;
+  height: 109%;
+  object-fit: cover;
+  object-position: center 5%;
+}
+
+.app-ll-card[data-show="doc"] .app-ll-portrait-media--poster-solo .app-ll-hero {
+  top: -10%;
+  height: 111%;
+  object-position: center 4%;
+}
+
+.app-ll-p-clip {
   position: absolute;
   inset: 0;
   border-radius: 16px;
   overflow: hidden;
   z-index: 1;
-  background: var(--app-matte, #121212);
 }
 
 .app-ll-hero {
@@ -136,19 +169,20 @@ html.cv-mobile #cp-mobile-root {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 20%;
   filter: saturate(1.12) contrast(1.04) brightness(1.02);
+}
+
+.app-ll-rest-video {
+  display: none;
 }
 
 .app-ll-cutout-wrap {
   position: absolute;
-  top: calc(-83px * var(--app-card-scale, 1));
-  bottom: 0;
-  left: 0;
-  right: 0;
+  inset: 0;
   z-index: 3;
   pointer-events: none;
-  overflow: hidden;
-  border-radius: 0 0 16px 16px;
+  clip-path: inset(-28% 0 20% 0 round 0 0 16px 16px);
   transition: opacity 600ms ease;
 }
 
@@ -163,7 +197,6 @@ html.cv-mobile #cp-mobile-root {
   transform: translateX(-50%);
   height: 106%;
   width: auto;
-  min-width: 100%;
   max-width: none;
   object-fit: cover;
   object-position: 68% 92%;
@@ -176,54 +209,74 @@ html.cv-mobile #cp-mobile-root {
 
 .app-ll-card[data-show="baywatch"] .app-ll-hero {
   object-position: 0% 26%;
-  transform: scale(1.38);
+  transform: scale(1.42);
   transform-origin: 0% 30%;
 }
 
 .app-ll-card[data-show="baywatch"] .app-ll-cutout {
-  top: -16%;
-  height: 112%;
-  object-position: 52% 88%;
+  object-position: 52% 86%;
 }
 
-.app-ll-card[data-show="doc"] .app-ll-hero {
-  object-position: center 14%;
+.app-ll-cutout-wrap--overlay .app-ll-cutout {
+  top: -6%;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 74%;
+  width: 94%;
+  object-fit: contain;
+  object-position: center bottom;
+  mix-blend-mode: normal;
+  filter: saturate(1.1) contrast(1.04) brightness(1.03);
 }
 
-.app-ll-card[data-show="doc"] .app-ll-cutout {
-  top: -14%;
-  height: 110%;
-  object-position: 50% 90%;
+.app-ll-card[data-show="doc"] .app-ll-cutout-wrap--overlay .app-ll-cutout {
+  height: 78%;
+  top: -10%;
 }
 
-.app-ll-card[data-show="sports"] .app-ll-hero {
-  height: 56%;
-  top: 0;
+.app-ll-card[data-show="murder"] .app-ll-cutout-wrap--overlay .app-ll-cutout {
+  height: 72%;
+  top: -5%;
+  width: 112%;
+  object-position: 76% bottom;
 }
 
-.app-ll-card[data-show="sports"] .app-ll-cutout {
-  top: -8%;
-  height: 62%;
+.app-ll-card[data-show="bestmed"] .app-ll-cutout-wrap--overlay .app-ll-cutout {
+  height: 76%;
+  top: -6%;
+}
+
+.app-ll-card[data-show="bear"] .app-ll-cutout-wrap--overlay .app-ll-cutout {
+  height: 70%;
+  top: -4%;
+  object-position: center 88%;
+}
+
+.app-ll-cutout-wrap--sports .app-ll-cutout {
+  top: -6%;
+  height: 58%;
   width: 88%;
   object-fit: contain;
   mix-blend-mode: normal;
 }
 
-.app-ll-rest .app-ll-scrim {
+.app-ll-scrim {
   position: absolute;
   inset: 0;
-  z-index: 4;
-  border-radius: 16px;
+  z-index: 5;
   pointer-events: none;
+  border-radius: 16px;
   background:
-    linear-gradient(
-      180deg,
-      transparent 0%,
-      transparent 42%,
-      var(--app-bleed, rgba(28, 24, 18, 0.45)) 58%,
-      var(--app-matte2, #1a1a1e) 78%,
-      var(--app-matte, #121212) 100%
-    );
+    linear-gradient(72deg,
+      rgba(0, 0, 0, .42) 0%, rgba(0, 0, 0, .28) 14%, rgba(var(--base, 28, 24, 18), .22) 26%,
+      rgba(var(--base2, 34, 30, 24), .12) 36%, transparent 52%),
+    linear-gradient(to bottom,
+      transparent 36%,
+      var(--app-bleed, rgba(28, 24, 18, .55)) 50%,
+      var(--app-matte2, #1a2430) 62%,
+      var(--app-matte2, #1a2430) 70%,
+      var(--app-matte, #121212) 78%,
+      var(--app-matte, #121212) 100%);
 }
 
 .app-ll-v2 {

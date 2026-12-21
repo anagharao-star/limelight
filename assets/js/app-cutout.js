@@ -56,24 +56,6 @@
     }
   }
 
-  function heroHtml(key) {
-    if (key === 'sports') {
-      return `<img class="app-ll-hero" src="${TV.root}assets/img/sports-track-bg.png" alt="">`;
-    }
-    const s = SHOWS[key];
-    return `<img class="app-ll-hero" src="${TV.root}${s.img.hero}" alt="">`;
-  }
-
-  function cutoutHtml(key) {
-    if (key === 'sports') {
-      return `<div class="app-ll-cutout-wrap"><img class="app-ll-cutout" src="${TV.root}assets/img/sports-red-racer.png" alt=""></div>`;
-    }
-    const s = SHOWS[key];
-    const c = s.cut || {};
-    if (!c.cut) return '';
-    return `<div class="app-ll-cutout-wrap"><img class="app-ll-cutout" src="${TV.root}${c.cut}" alt=""></div>`;
-  }
-
   function metaHtml(key) {
     const s = SHOWS[key];
     const m = D.MOBILE_META[key] || { parts: s.card.meta.slice(1), secondary: 'plus' };
@@ -104,8 +86,11 @@
     const s = SHOWS[key];
     const tone = D.matteFromShow(s);
     const glowRgb = (s.cut && s.cut.glow) ? s.cut.glow : '255,200,100';
+    const skin = Object.entries(D.showSkinVars(s))
+      .map(([k, v]) => `${k}:${v}`)
+      .join(';');
     return {
-      style: `--app-matte:${tone.css};--app-matte2:${tone.css2};--app-bleed:${tone.bleed};--app-glow-color:rgba(${glowRgb},.65)`,
+      style: `${skin};--app-matte:${tone.css};--app-matte2:${tone.css2};--app-bleed:${tone.bleed};--app-glow-color:rgba(${glowRgb},.65)`,
       tone
     };
   }
@@ -117,11 +102,7 @@
         <div class="app-ll-glow-outer" aria-hidden="true"></div>
         <div class="app-ll-glow-rim" aria-hidden="true"></div>
         <article class="app-ll-card" data-show="${key}" data-state="rest">
-          <div class="app-ll-rest">
-            <div class="app-ll-window">${heroHtml(key)}</div>
-            ${cutoutHtml(key)}
-            <div class="app-ll-scrim" aria-hidden="true"></div>
-          </div>
+          <div class="app-ll-rest">${D.appPortraitRestHtml(key)}</div>
           <div class="app-ll-v2">
             <div class="app-ll-v2-video-zone">
               <video class="app-ll-video" muted playsinline loop preload="auto"></video>
@@ -292,8 +273,10 @@
   function scrollToLimelight() {
     const slot = scrollEl && scrollEl.querySelector('.app-ll-slot');
     if (scrollEl && slot) {
-      const top = slot.offsetTop - 24;
-      scrollEl.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      const scale = parseFloat(slot.style.getPropertyValue('--app-card-scale')) || 1;
+      /* Crown ~96px from viewport top — ~35px breathing room below Dynamic Island at scale 1. */
+      const top = slot.offsetTop - Math.round(83 * scale);
+      scrollEl.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
     }
   }
 
