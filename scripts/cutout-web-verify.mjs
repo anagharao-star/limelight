@@ -1,11 +1,12 @@
 import { chromium } from '@playwright/test';
 import { createServer } from 'http';
-import { readFileSync } from 'fs';
+import { readFileSync, mkdirSync } from 'fs';
 import { join, extname } from 'path';
 import { fileURLToPath } from 'url';
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const out = '/opt/cursor/artifacts';
+mkdirSync(out, { recursive: true });
 
 const mime = {
   '.html': 'text/html',
@@ -58,31 +59,83 @@ async function setBp(id) {
     id,
     { timeout: 8000 }
   );
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(350);
 }
 
-async function shot(name, scroll = true) {
-  if (scroll) await scrollToLimelight();
-  else await page.evaluate(() => window.scrollTo(0, 0));
+async function shot(name, opts = {}) {
+  const { scroll = 'limelight', top = false } = typeof opts === 'boolean'
+    ? { scroll: opts ? 'limelight' : 'keep' }
+    : opts;
+  if (scroll === 'limelight') await scrollToLimelight();
+  else if (top) await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(200);
   await page.screenshot({ path: `${out}/${name}` });
 }
 
+async function hoverLimelight() {
+  await scrollToLimelight();
+  const box = await page.$eval('.cp-w-unit-host', el => {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.45 };
+  });
+  await page.mouse.move(8, 8);
+  await page.waitForTimeout(80);
+  await page.mouse.move(box.x, box.y);
+  await page.waitForTimeout(900);
+}
+
+async function videoState() {
+  return page.evaluate(() => {
+    const mode = document.querySelector('.cp-w-scene')?.dataset.bpMode;
+    const root = mode === 'narrow'
+      ? document.querySelector('.cp-w-narrow-card')
+      : document.querySelector('.cp-w-wide');
+    const v = root?.querySelector('.cp-w-video');
+    if (!v) return { found: false, mode };
+    return {
+      found: true,
+      mode,
+      playingUi: root?.classList.contains('is-playing'),
+      paused: v.paused,
+      currentTime: v.currentTime,
+      readyState: v.readyState,
+      hasSrc: !!(v.currentSrc || v.getAttribute('src'))
+    };
+  });
+}
+
 await page.setViewportSize({ width: 1440, height: 900 });
 await page.goto(base);
-await page.waitForTimeout(900);
+await page.waitForSelector('.cp-w-unit-host', { timeout: 12000 });
+await page.waitForTimeout(600);
 
 const defaultBp = await page.$eval('.cp-bp-btn.on', el => el.dataset.bp);
 if (defaultBp !== '1920') throw new Error(`Expected default bp 1920+, got ${defaultBp}`);
 
-await shot('verify-bp-1920-top.png', false);
-await shot('verify-bp-1920-limelight.png');
+await shot('verify-fix-1920-rest.png');
+await hoverLimelight();
+const hover1920 = await videoState();
+await shot('verify-fix-1920-hover.png', false);
+console.log('1920+ hover video:', JSON.stringify(hover1920, null, 2));
+if (!hover1920.found || hover1920.paused || hover1920.readyState < 2) {
+  throw new Error(`1920+ hover video not playing: ${JSON.stringify(hover1920)}`);
+}
 
-for (const id of ['1280', '960', '600', '360']) {
-  await setBp(id);
-  await shot(`verify-bp-${id}-limelight.png`);
+await setBp('1280');
+await shot('verify-fix-1280-rest.png');
+
+await setBp('600');
+await shot('verify-fix-600-rest.png');
+
+await setBp('360');
+await hoverLimelight();
+const hover360 = await videoState();
+await shot('verify-fix-360-hover.png', false);
+console.log('360 hover video:', JSON.stringify(hover360, null, 2));
+if (!hover360.found || hover360.paused || hover360.readyState < 2) {
+  throw new Error(`360 hover video not playing: ${JSON.stringify(hover360)}`);
 }
 
 await browser.close();
 server.close();
-console.log('Saved 6 breakpoint verification screenshots to', out);
+console.log('Saved 5 verification screenshots to', out);

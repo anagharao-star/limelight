@@ -117,6 +117,7 @@
       return `<div class="cp-w-portrait-media">
         <div class="cp-p-clip">
           <img class="cp-w-portrait-bg" src="${TV.root}assets/img/sports-track-bg.png" alt="">
+          <video class="cp-w-video" muted playsinline loop preload="auto"></video>
           ${scrim}
         </div>
         <div class="cp-p-cutout-wrap cp-p-cutout-wrap--sports">
@@ -132,6 +133,7 @@
     return `<div class="cp-w-portrait-media">
       <div class="cp-p-clip">
         <img class="cp-w-portrait-bg" src="${TV.root}${bg}" alt="" style="object-position:${bgPos}">
+        <video class="cp-w-video" muted playsinline loop preload="auto"></video>
         ${scrim}
       </div>
       ${cut ? `<div class="cp-p-cutout-wrap"><img class="cp-w-portrait-cut" src="${TV.root}${cut}" alt=""></div>` : ''}
