@@ -111,20 +111,26 @@
     if (!bp.hub) return 0;
     const stageW = bp.edge ? viewportW : Math.min(viewportW, bp.w);
     const sh = stageW * (bp.h / bp.w) * (bp.hub.bot - bp.hub.top);
-    const { top: topGap, bottom: bottomGap } = slotGutters(sh, bp.mode === 'narrow');
+    const { top: topGap, bottom: bottomGap } = slotGutters(sh, bp.mode === 'narrow', bpId);
     let lift = Math.round(Math.max(26, Math.min(64, sh * 0.036)));
     if (bpId === '1280') lift = 28;
-    if (bpId === '960') lift = Math.min(lift, 32);
+    if (bpId === '960') lift = 22;
     const availH = Math.max(96, sh - lift - topGap - bottomGap);
     const outPx = (SHOWS[ORDER[showIdx]]?.cut?.out) ?? 90;
     return availH / (1 + outPx / CARD.h);
   }
 
-  function slotGutters(sh, narrow = false) {
+  function slotGutters(sh, narrow = false, bpId = '') {
     if (narrow) {
       return {
         top: Math.round(Math.max(36, Math.min(72, sh * 0.09))),
         bottom: Math.round(Math.max(48, Math.min(56, sh * 0.042)))
+      };
+    }
+    if (bpId === '960') {
+      return {
+        top: Math.round(Math.max(26, Math.min(46, sh * 0.042))),
+        bottom: Math.round(Math.max(40, Math.min(54, sh * 0.036)))
       };
     }
     return {
@@ -144,10 +150,10 @@
     if (!sw || !sh) return;
     const key = ORDER[showIdx];
     const outPx = (SHOWS[key]?.cut?.out) ?? 90;
-    const { top: topGap, bottom: bottomGap } = slotGutters(sh);
+    const { top: topGap, bottom: bottomGap } = slotGutters(sh, false, activeBp.id);
     let lift = Math.round(Math.max(26, Math.min(64, sh * 0.036))) + (activeBp.liftExtra || 0);
     if (activeBp.id === '1280') lift = 28;
-    if (activeBp.id === '960') lift = Math.min(lift, 32);
+    if (activeBp.id === '960') lift = 22;
 
     const availH = Math.max(96, sh - lift - topGap - bottomGap);
     const outRatio = outPx / CARD.h;
@@ -181,7 +187,7 @@
     wide.style.setProperty('--cp-breakout', `${breakoutPx}px`);
     let biasDelta = 0;
     if (activeBp.id === '1280' && (key === 'murder' || key === 'doc')) {
-      biasDelta = key === 'murder' ? 0.1 : 0.08;
+      biasDelta = key === 'murder' ? 0.2 : 0.16;
     }
     const plate = D.webPlateVars(SHOWS[key], sw, cardWinHpx, { biasDelta });
     Object.entries(plate).forEach(([k, v]) => wide.style.setProperty(k, v));
@@ -284,7 +290,7 @@
     const rail = hubRail();
     if (rail && !bp.hubSlices && bp.mode === 'wide') {
       const sliceH = railSliceHeight();
-      const gutters = slotGutters(sliceH || 400, bp.mode === 'narrow');
+      const gutters = slotGutters(sliceH || 400, bp.mode === 'narrow', bp.id);
       sceneEl.style.setProperty('--cp-rail-pad-top', `${gutters.top}px`);
       sceneEl.style.setProperty('--cp-rail-pad-bot', `${gutters.bottom}px`);
       rail.style.minHeight = `${Math.max(120, Math.round(sliceH + gutters.top + gutters.bottom))}px`;
@@ -490,12 +496,208 @@
           TV.toast && TV.toast(reminded.has(key) ? 'Reminder set' : 'Reminder cleared', SHOWS[key].title);
           return;
         }
-        if (act === 'watch' || act === 'primary') {
-          if (playing) resetPlay();
-          else beginPlay();
+        if (act === 'watch') {
+          if (TV.openPlayer) TV.openPlayer(SHOWS[key]);
+          return;
         }
       });
     });
+    const wideRoot = unitEl.querySelector('.cp-w-wide');
+    if (wideRoot) TV.paintAdd && TV.paintAdd(wideRoot, added.has(ORDER[showIdx]));
+  }
+
+  /** Web 960–style hover / scroll dwell autoplay on any wide Limelight host (e.g. App landscape). */
+  function bindWideLimelight(hostEl, opts = {}) {
+    if (!hostEl) return { destroy() {} };
+    const getIdx = () => (typeof opts.getShowIdx === 'function' ? opts.getShowIdx() : showIdx);
+    let lp = false;
+    let armed = false;
+    let hT = 0;
+    let eT = 0;
+    let rT = 0;
+    let dwellT = 0;
+    let io;
+
+    const card = () => hostEl.querySelector('.cp-w-wide');
+    const vid = () => card()?.querySelector('.cp-w-video');
+
+    const syncV = v => {
+      if (!v) return;
+      const s = SHOWS[ORDER[getIdx()]];
+      TV.setMedia(v, s);
+      v.muted = true;
+      v.loop = true;
+      v.playsInline = true;
+    };
+
+    const setLp = on => {
+      lp = on;
+      card()?.classList.toggle('is-playing', on);
+      opts.onPlayingChange && opts.onPlayingChange(on);
+    };
+
+    const clearT = () => {
+      clearTimeout(hT);
+      clearTimeout(eT);
+      clearTimeout(rT);
+      clearTimeout(dwellT);
+      hT = eT = rT = dwellT = 0;
+    };
+
+    const reset = () => {
+      clearT();
+      setLp(false);
+      const v = vid();
+      if (v) {
+        v.pause();
+        try { v.currentTime = 0; } catch (e) { /* */ }
+      }
+    };
+
+    const begin = () => {
+      hT = 0;
+      const v = vid();
+      if (!v || !TV.hasMedia(v)) return;
+      clearTimeout(rT);
+      rT = 0;
+      setLp(true);
+      syncV(v);
+      v.play().catch(() => {});
+    };
+
+    const preroll = () => {
+      const v = vid();
+      if (!v || !TV.hasMedia(v)) return;
+      syncV(v);
+      try { v.currentTime = 0; } catch (e) { /* */ }
+      v.play().catch(() => {});
+      clearTimeout(rT);
+      rT = setTimeout(() => {
+        rT = 0;
+        if (!lp && v) v.pause();
+      }, ROLL_MS);
+    };
+
+    const schedHover = () => {
+      clearTimeout(hT);
+      if (lp || !armed) return;
+      if (!vid() || !TV.hasMedia(vid())) return;
+      hT = setTimeout(() => {
+        hT = 0;
+        if (armed) begin();
+      }, HOVER_MS);
+    };
+
+    const arm = () => {
+      armed = true;
+      preroll();
+      schedHover();
+    };
+
+    const disarm = () => {
+      armed = false;
+      clearTimeout(hT);
+      hT = 0;
+      clearTimeout(rT);
+      rT = 0;
+      if (!lp) {
+        const v = vid();
+        if (v) {
+          v.pause();
+          try { v.currentTime = 0; } catch (e) { /* */ }
+        }
+        return;
+      }
+      clearTimeout(eT);
+      eT = setTimeout(() => {
+        eT = 0;
+        reset();
+      }, EXIT_MS);
+    };
+
+    const dwellMs = opts.dwellMs != null ? opts.dwellMs : DWELL_MS;
+    const hoverOn = opts.hoverAutoplay !== false;
+
+    const scheduleDwell = () => {
+      clearTimeout(dwellT);
+      if (opts.autoplaySuppressed && opts.autoplaySuppressed()) return;
+      if (lp || (hoverOn && armed)) return;
+      if (!vid() || !TV.hasMedia(vid())) return;
+      dwellT = setTimeout(() => {
+        dwellT = 0;
+        if (opts.autoplaySuppressed && opts.autoplaySuppressed()) return;
+        if (!lp) begin();
+      }, dwellMs);
+    };
+
+    hostEl.querySelectorAll('.cp-w-video').forEach(syncV);
+    setLp(false);
+
+    hostEl.querySelectorAll('.cp-w-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const key = ORDER[getIdx()];
+        const act = btn.dataset.act;
+        if (act === 'add' && opts.toggleAdded) {
+          opts.toggleAdded(key);
+          TV.paintAdd && TV.paintAdd(hostEl, opts.isAdded && opts.isAdded(key));
+          return;
+        }
+        if (act === 'info') {
+          TV.toast && TV.toast('Series details', SHOWS[key].title);
+          return;
+        }
+        if (act === 'watch' && opts.onWatch) {
+          opts.onWatch(SHOWS[key]);
+          return;
+        }
+      });
+    });
+
+    const onMove = () => {
+      if (!hoverOn) return;
+      if (!armed) arm();
+      else schedHover();
+    };
+    if (hoverOn) {
+      hostEl.addEventListener('mouseenter', arm);
+      hostEl.addEventListener('mousemove', onMove);
+      hostEl.addEventListener('mouseleave', disarm);
+      hostEl.addEventListener('click', () => {
+        if (!lp && vid() && TV.hasMedia(vid())) begin();
+      });
+    }
+
+    const anchor = hostEl.querySelector('.cp-w-wide') || hostEl;
+    if (opts.scrollRoot && typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        entries => {
+          entries.forEach(en => {
+            if (en.isIntersecting && en.intersectionRatio >= 0.42) scheduleDwell();
+            else clearTimeout(dwellT);
+          });
+        },
+        { root: opts.scrollRoot, threshold: [0, 0.42, 0.72, 1], rootMargin: '0px 0px -8% 0px' }
+      );
+      io.observe(anchor);
+    }
+
+    return {
+      beginPlay: begin,
+      resetPlay: reset,
+      clearDwell: () => clearTimeout(dwellT),
+      scheduleDwell,
+      wireVideos: () => hostEl.querySelectorAll('.cp-w-video').forEach(syncV),
+      destroy() {
+        clearT();
+        if (hoverOn) {
+          hostEl.removeEventListener('mouseenter', arm);
+          hostEl.removeEventListener('mousemove', onMove);
+          hostEl.removeEventListener('mouseleave', disarm);
+        }
+        if (io) io.disconnect();
+      }
+    };
   }
 
   function mount(host) {
@@ -579,10 +781,11 @@
   }
 
   window.CutoutWeb = {
-    mount, resetPlay, setShow, getShowIdx: () => showIdx,
+    mount, resetPlay, beginPlay, setShow, getShowIdx: () => showIdx,
     setBreakpoint, getBreakpoint: () => activeBp.id,
     setViewportAutoplayEnabled, clearDwell,
     scrollAnchor: () => slotEl || root?.querySelector('.cp-w-slot'),
+    bindWideLimelight,
     BREAKPOINTS
   };
 })();

@@ -6,6 +6,7 @@
   const ORDER = D.ORDER;
   const PRO_W = 402;
   const MAX_W = 440;
+  const APP_DWELL_MS = 2000;
 
   const NEBULA_PLAY =
     '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.02539 3.52502C6.03372 3.09169 6.50039 2.82502 6.87539 3.05002C9.48372 4.60002 13.9087 7.45836 16.4254 9.27502C16.9587 9.65836 16.9587 10.3417 16.4254 10.7334C13.9087 12.5417 9.48372 15.4 6.87539 16.95C6.50039 17.175 6.03372 16.9084 6.02539 16.475C5.94206 12.8917 5.94206 7.10836 6.02539 3.52502Z" fill="currentColor" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -40,6 +41,11 @@
   let dwellTimer;
   let forceState = null;
   let muted = true;
+  let wideCtrl = null;
+  let playerRestorePortrait = false;
+  let playerEl = null;
+  let playerVideo = null;
+  let autoplaySuppressed = false;
 
   function cardWidthForSize(size) {
     const sw = size === 'max' ? MAX_W : PRO_W;
@@ -74,7 +80,11 @@
     const on = added.has(key);
     const p = s.card.cta.primary;
     let label = p.label;
-    if (p.act === 'add') label = on ? 'In My Stuff' : 'Add to My Stuff';
+    let pIcon = p.icon;
+    if (p.act === 'add') {
+      label = on ? 'In My Stuff' : 'Add to My Stuff';
+      pIcon = on ? 'check' : p.icon;
+    }
 
     const progress = s.card.progress
       ? `<div class="app-ll-progress" aria-hidden="true"><i style="width:${Math.round(s.card.progress * 100)}%"></i></div>`
@@ -90,8 +100,8 @@
       <p class="app-ll-callout">${D.esc(D.statusUpper(s))}</p>
       ${progress}
       <div class="app-ll-ctas" style="--cp-cta-w:${ctaW}px">
-        <button type="button" class="app-ll-cta-primary" data-act="${p.act}">${TV.icon(p.icon)}<span>${D.esc(label.toUpperCase())}</span></button>
-        <button type="button" class="app-ll-cta-glass" data-act="secondary" aria-label="${secKind === 'bell' ? 'Remind me' : 'Add'}">${TV.icon(secIcon)}</button>
+        <button type="button" class="app-ll-cta-primary" data-act="${p.act}" data-label="${D.esc(p.label)}">${TV.icon(pIcon)}<span>${D.esc(label.toUpperCase())}</span></button>
+        <button type="button" class="app-ll-cta-glass" data-act="secondary" aria-label="${secKind === 'bell' ? 'Remind me' : 'Add'}">${TV.icon(secKind === 'bell' ? secIcon : (on ? 'check' : secIcon))}</button>
       </div>`;
   }
 
@@ -137,15 +147,6 @@
       </div>`;
   }
 
-  function landscapeFeedHtml() {
-    return `
-      <div class="app-ls-feed" tabindex="0">
-        <section class="app-ls-slot" aria-label="Limelight landscape">
-          <div class="app-ls-wide-host">${D.webWideUnitHtml(ORDER[showIdx], { added: added.has(ORDER[showIdx]) })}</div>
-        </section>
-      </div>`;
-  }
-
   function portraitFeedHtml() {
     const root = TV.root;
     return `
@@ -157,8 +158,22 @@
       </div>`;
   }
 
+  function landscapeFeedHtml() {
+    const root = TV.root;
+    return `
+      <div class="app-feed app-feed--landscape" tabindex="0">
+        <img class="app-feed__img app-feed__img--top" src="${root}assets/img/app-home-top.png" alt="">
+        <section class="app-ll-slot app-ll-slot--landscape" aria-label="Limelight landscape">
+          <div class="app-ls-wide-host"></div>
+        </section>
+        <img class="app-feed__img app-feed__img--bottom" src="${root}assets/img/app-home-bottom.png" alt="">
+        <div class="app-feed__spacer" aria-hidden="true"></div>
+      </div>`;
+  }
+
   function feedHtml() {
-    return portraitFeedHtml() + `
+    const body = viewMode === 'landscape' ? landscapeFeedHtml() : portraitFeedHtml();
+    return body + `
       <nav class="app-tabbar" aria-label="App navigation">
         <div class="app-tabbar-pill">
           <button type="button" class="app-tab on" aria-current="page">${TAB_HOME}Home</button>
@@ -215,16 +230,36 @@
   }
 
   function paintLandscape() {
-    const slot = scrollEl.querySelector('.app-ls-slot');
-    const hostEl = scrollEl.querySelector('.app-ls-wide-host');
-    if (!slot || !hostEl) return;
+    if (wideCtrl) {
+      wideCtrl.destroy();
+      wideCtrl = null;
+    }
+    const hostEl = scrollEl && scrollEl.querySelector('.app-ls-wide-host');
+    if (!hostEl) return;
     hostEl.innerHTML = D.webWideUnitHtml(ORDER[showIdx], { added: added.has(ORDER[showIdx]) });
     cardEl = null;
     lsVideoEl = hostEl.querySelector('.cp-w-video');
-  applyLandscapeLayout();
-    bindLandscapeCard(hostEl);
-    if (forceState === 'v2' || forceState == null) beginLandscapePlay();
-    else resetLandscapePlay();
+    applyLandscapeLayout();
+    TV.paintAdd && TV.paintAdd(hostEl, added.has(ORDER[showIdx]));
+  wideCtrl = window.CutoutWeb && CutoutWeb.bindWideLimelight
+      ? CutoutWeb.bindWideLimelight(hostEl, {
+        getShowIdx: () => showIdx,
+        scrollRoot: scrollEl,
+        dwellMs: APP_DWELL_MS,
+        hoverAutoplay: false,
+        autoplaySuppressed: () => autoplaySuppressed,
+        isAdded: k => added.has(k),
+        toggleAdded: k => {
+          added.has(k) ? added.delete(k) : added.add(k);
+          TV.paintAdd && TV.paintAdd(hostEl, added.has(k));
+        },
+        onWatch: s => openAppPlayer(s)
+      })
+      : null;
+    if (forceState === 'v2' && wideCtrl && !autoplaySuppressed) wideCtrl.beginPlay();
+    else if (wideCtrl) wideCtrl.resetPlay();
+    setupObserver();
+    if (forceState !== 'v2' && forceState !== 'rest') scheduleDwell();
   }
 
   function paintCard() {
@@ -248,17 +283,21 @@
 
   function renderShellContent() {
     if (!phone) return;
-    if (viewMode === 'landscape') {
-      phone.viewportEl.innerHTML = landscapeFeedHtml();
-    } else {
-      phone.viewportEl.innerHTML = feedHtml();
-    }
-    scrollEl = phone.viewportEl.querySelector(viewMode === 'landscape' ? '.app-ls-feed' : '.app-feed');
-    paintCard();
+    phone.viewportEl.innerHTML = feedHtml();
+    scrollEl = phone.viewportEl.querySelector('.app-feed');
+    if (viewMode === 'landscape') paintLandscape();
+    else paintCard();
+  }
+
+  function clearAppDwell() {
+    clearTimeout(dwellTimer);
+    dwellTimer = 0;
+    if (wideCtrl && wideCtrl.clearDwell) wideCtrl.clearDwell();
   }
 
   function resetAutoplayState() {
-    clearTimeout(dwellTimer);
+    clearAppDwell();
+    autoplaySuppressed = false;
     if (videoEl) {
       videoEl.pause();
       videoEl.removeAttribute('src');
@@ -270,11 +309,17 @@
   }
 
   function scheduleDwell() {
-    clearTimeout(dwellTimer);
-    if (forceState === 'v2' || forceState === 'rest') return;
+    clearAppDwell();
+    if (forceState === 'v2' || forceState === 'rest' || autoplaySuppressed) return;
+    if (viewMode === 'landscape') {
+      if (wideCtrl && wideCtrl.scheduleDwell) wideCtrl.scheduleDwell();
+      return;
+    }
     dwellTimer = setTimeout(() => {
+      dwellTimer = 0;
+      if (autoplaySuppressed || forceState === 'rest') return;
       if (cardEl && cardEl.dataset.state === 'rest') enterV2(false);
-    }, 1200);
+    }, APP_DWELL_MS);
   }
 
   function enterV2(immediate) {
@@ -296,10 +341,24 @@
   function setLimelightState(mode) {
     forceState = mode === 'v2' ? 'v2' : mode === 'rest' ? 'rest' : null;
     scrollToLimelight();
+    if (viewMode === 'landscape') {
+      if (forceState === 'v2' && wideCtrl) wideCtrl.beginPlay();
+      else if (wideCtrl) wideCtrl.resetPlay();
+      window.CP_SYNC_APP_STATE && window.CP_SYNC_APP_STATE(forceState || 'auto');
+      return;
+    }
     resetAutoplayState();
     if (forceState === 'v2') enterV2(true);
     else scheduleDwell();
     window.CP_SYNC_APP_STATE && window.CP_SYNC_APP_STATE(forceState || 'auto');
+  }
+
+  function paintSecondaryBtn(btn, key) {
+    const m = D.MOBILE_META[key] || { secondary: 'plus' };
+    if (m.secondary === 'bell') return;
+    const on = added.has(key);
+    const icon = btn.querySelector('.ico') || btn.firstElementChild;
+    if (icon) icon.outerHTML = TV.icon(on ? 'check' : 'plus');
   }
 
   function bindCard() {
@@ -313,13 +372,24 @@
           paintCard();
           return;
         }
+        if (act === 'watch' || (TV.isWatchNow && TV.isWatchNow(btn))) {
+          openAppPlayer(SHOWS[key]);
+          return;
+        }
         TV.toast && TV.toast(btn.textContent.trim(), SHOWS[key].title);
       });
     });
     cardEl.querySelectorAll('.app-ll-cta-glass').forEach(btn => {
       btn.addEventListener('click', e => {
         e.stopPropagation();
-        TV.toast && TV.toast('Saved', SHOWS[ORDER[showIdx]].title);
+        const key = ORDER[showIdx];
+        const m = D.MOBILE_META[key] || { secondary: 'plus' };
+        if (m.secondary === 'bell') {
+          TV.toast && TV.toast('Reminder set', SHOWS[key].title);
+          return;
+        }
+        added.has(key) ? added.delete(key) : added.add(key);
+        paintSecondaryBtn(btn, key);
       });
     });
     const playBtn = cardEl.querySelector('[data-act="play-toggle"]');
@@ -327,11 +397,14 @@
       playBtn.addEventListener('click', e => {
         e.stopPropagation();
         if (!videoEl) return;
+        clearAppDwell();
         if (videoEl.paused) {
+          autoplaySuppressed = false;
           videoEl.play().catch(() => {});
           playBtn.innerHTML = NEBULA_PAUSE;
           playBtn.setAttribute('aria-label', 'Pause');
         } else {
+          autoplaySuppressed = true;
           videoEl.pause();
           playBtn.innerHTML = NEBULA_PLAY;
           playBtn.setAttribute('aria-label', 'Play');
@@ -356,55 +429,96 @@
     btn.setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
   }
 
-  function beginLandscapePlay() {
-    if (!lsVideoEl) return;
-    const s = SHOWS[ORDER[showIdx]];
-    TV.setMedia(lsVideoEl, s);
-    lsVideoEl.muted = true;
-    lsVideoEl.loop = true;
-    const wide = lsVideoEl.closest('.cp-w-wide');
-    if (wide) wide.classList.add('is-playing');
-    if (TV.hasMedia(lsVideoEl)) lsVideoEl.play().catch(() => {});
-  }
-
-  function resetLandscapePlay() {
-    if (lsVideoEl) {
-      lsVideoEl.pause();
-      try { lsVideoEl.currentTime = 0; } catch (e) { /* */ }
+  function openAppPlayer(show) {
+    if (!phone) return;
+    playerRestorePortrait = phone.getOrientation() === 'portrait';
+    if (playerRestorePortrait) {
+      phone.setOrientation('landscape');
+      viewMode = 'landscape';
+      renderShellContent();
     }
-    const wide = scrollEl && scrollEl.querySelector('.cp-w-wide');
-    if (wide) wide.classList.remove('is-playing');
+    const vp = phone.viewportEl;
+    if (playerEl) playerEl.remove();
+    playerEl = document.createElement('div');
+    playerEl.className = 'app-player is-open';
+    playerEl.innerHTML = `
+      <video class="app-player__video" playsinline preload="auto"></video>
+      <div class="app-player__shade" aria-hidden="true"></div>
+      <div class="app-player__top">
+        <button type="button" class="app-player__close" data-act="close-player">Close</button>
+        <p class="app-player__title">${D.esc(show.title)}</p>
+      </div>
+      <div class="app-player__bottom">
+        <img class="app-player__logo" src="${TV.root}${show.img.logo}" alt="">
+        <div class="app-player__scrub" aria-hidden="true"><i class="app-player__played"></i></div>
+        <div class="app-player__tools">
+          <button type="button" class="app-player__tool app-player__tool--play" data-act="pv-play" aria-label="Pause">${NEBULA_PAUSE}</button>
+          <button type="button" class="app-player__tool" data-act="pv-mute" aria-label="Unmute">${NEBULA_VOL_MUTED}</button>
+        </div>
+      </div>`;
+    vp.appendChild(playerEl);
+    playerVideo = playerEl.querySelector('.app-player__video');
+    TV.setMedia(playerVideo, show);
+    playerVideo.muted = false;
+    playerVideo.loop = true;
+    playerVideo.play().catch(() => {});
+    playerEl.querySelector('[data-act="close-player"]').addEventListener('click', e => {
+      e.stopPropagation();
+      closeAppPlayer();
+    });
+    const playBtn = playerEl.querySelector('[data-act="pv-play"]');
+    playBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (!playerVideo) return;
+      if (playerVideo.paused) {
+        playerVideo.play().catch(() => {});
+        playBtn.innerHTML = NEBULA_PAUSE;
+        playBtn.setAttribute('aria-label', 'Pause');
+      } else {
+        playerVideo.pause();
+        playBtn.innerHTML = NEBULA_PLAY;
+        playBtn.setAttribute('aria-label', 'Play');
+      }
+    });
+    const muteBtn = playerEl.querySelector('[data-act="pv-mute"]');
+    muteBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (!playerVideo) return;
+      playerVideo.muted = !playerVideo.muted;
+      muteBtn.innerHTML = playerVideo.muted ? NEBULA_VOL_MUTED : NEBULA_VOL_ON;
+      muteBtn.setAttribute('aria-label', playerVideo.muted ? 'Unmute' : 'Mute');
+    });
   }
 
-  function bindLandscapeCard(hostEl) {
-    hostEl.querySelectorAll('.cp-w-btn').forEach(btn => {
-      btn.addEventListener('click', e => {
-        e.stopPropagation();
-        const key = ORDER[showIdx];
-        const act = btn.dataset.act;
-        if (act === 'add') {
-          added.has(key) ? added.delete(key) : added.add(key);
-          paintCard();
-        }
-      });
-    });
-    hostEl.addEventListener('click', () => {
-      const wide = hostEl.querySelector('.cp-w-wide');
-      if (!wide) return;
-      if (wide.classList.contains('is-playing')) resetLandscapePlay();
-      else beginLandscapePlay();
-    });
+  function closeAppPlayer() {
+    if (playerVideo) {
+      playerVideo.pause();
+      playerVideo.removeAttribute('src');
+      playerVideo = null;
+    }
+    if (playerEl) {
+      playerEl.remove();
+      playerEl = null;
+    }
+    if (playerRestorePortrait && phone) {
+      playerRestorePortrait = false;
+      phone.setOrientation('portrait');
+      viewMode = 'portrait';
+      renderShellContent();
+    }
   }
 
   function setupObserver() {
     if (io) io.disconnect();
-    const target = cardEl && cardEl.closest('.app-ll-slot');
+    const target = viewMode === 'landscape'
+      ? scrollEl && scrollEl.querySelector('.app-ll-slot--landscape')
+      : cardEl && cardEl.closest('.app-ll-slot');
     if (!scrollEl || !target) return;
     io = new IntersectionObserver(
       entries => {
         entries.forEach(en => {
           if (en.isIntersecting && en.intersectionRatio >= 0.65) scheduleDwell();
-          else clearTimeout(dwellTimer);
+          else clearAppDwell();
         });
       },
       { root: scrollEl, threshold: [0, 0.65, 1] }
@@ -428,6 +542,8 @@
 
   function setShow(n) {
     showIdx = Math.max(0, Math.min(ORDER.length - 1, n));
+    autoplaySuppressed = false;
+    clearAppDwell();
     paintCard();
     scrollToLimelight();
     return showIdx;
@@ -454,11 +570,13 @@
     const nextO = phone.getOrientation();
     if (nextO !== prevO || opts.orientation) {
       viewMode = nextO === 'landscape' ? 'landscape' : 'portrait';
+      autoplaySuppressed = false;
+      clearAppDwell();
       renderShellContent();
       return;
     }
     if (viewMode === 'landscape') {
-      applyLandscapeLayout();
+      paintLandscape();
       return;
     }
     syncCardScale();
@@ -467,6 +585,9 @@
   function destroy() {
     clearTimeout(dwellTimer);
     if (io) io.disconnect();
+    if (wideCtrl) wideCtrl.destroy();
+    wideCtrl = null;
+    closeAppPlayer();
     if (phone) phone.destroy();
     phone = null;
   }

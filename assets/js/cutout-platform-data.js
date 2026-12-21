@@ -62,7 +62,11 @@
     bear: { file: 'cutout-bear-portrait.png', pct: { left: '-8.65%', top: '9.09%', width: '117.30%', height: '86.99%' } },
     bestmed: { file: 'cutout-bestmed-portrait.png', pct: { left: '-115.41%', top: '0.63%', width: '288.65%', height: '94.20%' } },
     sports: { file: 'cutout-sports-portrait.png', pct: { left: '0%', top: '8.93%', width: '97.30%', height: '68.34%' } },
-    news: { file: 'cutout-news-portrait.png', pct: { left: '0.55%', top: '7.5%', width: '98.4%', height: '84.5%' } }
+    news: {
+      file: 'cutout-news-portrait.png',
+      pct: { left: '1.1%', top: '0%', width: '97%', height: '88.5%' },
+      pct360: { left: '1.2%', top: '0%', width: '97.5%', height: '88.5%' }
+    }
   };
 
   const PORTRAIT_PLATE_ROOT = 'assets/img/portrait-plates/';
@@ -88,14 +92,21 @@
     return bp360 ? PORTRAIT_CUTOUT_RISE.s : PORTRAIT_CUTOUT_RISE.m;
   }
 
-  function portraitCutoutImgHtml(key, opts = {}) {
+  function portraitCutoutPct(key, bp360 = false) {
     const C = PORTRAIT_CUTOUTS[key];
-    if (!C || !C.pct) return '';
-    const p = C.pct;
+    if (!C) return null;
+    if (bp360 && C.pct360) return C.pct360;
+    return C.pct;
+  }
+
+  function portraitCutoutImgHtml(key, opts = {}) {
+    const spec = PORTRAIT_CUTOUTS[key];
+    const p = portraitCutoutPct(key, !!opts.bp360);
+    if (!spec || !p) return '';
     const wrapCls = opts.wrapClass || 'cp-portrait-cutout-window';
     const imgCls = opts.imgClass || 'cp-w-portrait-cut';
     return `<div class="${wrapCls}" aria-hidden="true">
-      <img class="${imgCls}" src="${TV.root}${PORTRAIT_CUTOUT_ROOT}${C.file}" alt=""
+      <img class="${imgCls}" src="${TV.root}${PORTRAIT_CUTOUT_ROOT}${spec.file}" alt=""
         style="left:${p.left};top:${p.top};width:${p.width};height:${p.height}">
     </div>`;
   }
@@ -173,10 +184,14 @@
   const webCtaRow = (c, added) => {
     const primary = c.cta.primary;
     let label = primary.label;
-    if (primary.act === 'add') label = added ? 'In My Stuff' : 'Add to My Stuff';
+    let icon = primary.icon;
+    if (primary.act === 'add') {
+      label = added ? 'In My Stuff' : 'Add to My Stuff';
+      icon = added ? 'check' : primary.icon;
+    }
     const sec = c.cta.secondary;
     return `<div class="cp-w-ctas">
-      <button type="button" class="cp-w-btn" data-act="${primary.act}">${TV.icon(primary.icon)}<span>${esc(label)}</span></button>
+      <button type="button" class="cp-w-btn" data-act="${primary.act}" data-label="${esc(primary.label)}">${TV.icon(icon)}<span>${esc(label)}</span></button>
       <button type="button" class="cp-w-btn icon" data-act="${sec.act}" aria-label="${esc(sec.label)}">${TV.icon(sec.icon)}</button>
     </div>`;
   };
@@ -198,8 +213,12 @@
   const ctaPrimary = (c, added) => {
     const p = c.cta.primary;
     let label = p.label;
-    if (p.act === 'add') label = added ? 'IN MY STUFF' : 'ADD TO MY STUFF';
-    return `<button type="button" class="cp-cta-primary" data-act="${p.act}">${TV.icon(p.icon)}<span>${esc(label.toUpperCase())}</span></button>`;
+    let icon = p.icon;
+    if (p.act === 'add') {
+      label = added ? 'IN MY STUFF' : 'ADD TO MY STUFF';
+      icon = added ? 'check' : p.icon;
+    }
+    return `<button type="button" class="cp-cta-primary" data-act="${p.act}" data-label="${esc(p.label)}">${TV.icon(icon)}<span>${esc(label.toUpperCase())}</span></button>`;
   };
 
   const ctaSecondary = kind => {

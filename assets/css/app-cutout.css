@@ -55,6 +55,12 @@ html.cv-mobile #cp-mobile-root {
   overflow: visible;
 }
 
+.app-ll-wrap .app-ll-glow-outer,
+.app-ll-wrap .app-ll-glow-rim {
+  border-radius: 16px;
+  overflow: hidden;
+}
+
 .app-ll-glow-outer {
   position: absolute;
   inset: 0;
@@ -86,6 +92,8 @@ html.cv-mobile #cp-mobile-root {
   z-index: 2;
   background: transparent;
   isolation: isolate;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }
 
 .app-ll-card-surface {
@@ -213,7 +221,12 @@ html.cv-mobile #cp-mobile-root {
   margin-inline: auto;
   display: block;
   object-position: center bottom;
-  transform: translateX(15%);
+  transform: none;
+}
+
+.app-ll-wrap[data-show-wrap="news"] .app-ll-cutout {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .app-ll-portrait-plate > .app-ll-progressive-blur {
@@ -312,13 +325,15 @@ html.cv-mobile #cp-mobile-root {
 
 .app-ll-v2-video-zone {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
-  height: 66.7%;
+  height: 100%;
   overflow: hidden;
   z-index: 1;
-  border-radius: 16px 16px 0 0;
+  border-radius: 16px;
+  isolation: isolate;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }
 
 .app-ll-video {
@@ -329,17 +344,14 @@ html.cv-mobile #cp-mobile-root {
   object-fit: cover;
   object-position: center 22%;
   filter: saturate(1.12) contrast(1.04) brightness(1.02);
+  border-radius: inherit;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }
 
 
 .app-ll-v2-base {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 66.7%;
-  bottom: 0;
-  background: var(--app-matte, #121212);
-  z-index: 0;
+  display: none;
 }
 
 .app-ll-v2-controls {
@@ -640,17 +652,28 @@ html.cv-web .cp-app-grp {
   display: none !important;
 }
 
-/* Landscape app — Web 960 horizontal cutout card scaled in PhoneShell */
-.app-ls-feed {
-  width: 100%;
+/* Landscape app — scrollable home + Web 960–style wide Limelight card */
+.app-feed--landscape {
   height: 100%;
-  overflow: visible;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: calc(10px + var(--cp-breakout, 48px)) 14px 12px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.app-feed--landscape .app-feed__img--top {
+  aspect-ratio: 804 / 520;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.app-feed--landscape .app-feed__img--bottom {
+  aspect-ratio: 804 / 360;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.app-ll-slot--landscape {
+  padding: calc(var(--cp-breakout, 48px) + 24px) 12px calc(var(--cp-breakout, 48px) * 0.45 + 28px);
   box-sizing: border-box;
-  background: #000;
 }
 
 .app-ls-slot {
@@ -718,4 +741,157 @@ html.cv-web .cp-app-grp {
   height: 34px;
   padding: 0 12px;
   font-size: 11px;
+}
+
+.app-ls-wide-host .cp-w-lr-root {
+  overflow: hidden;
+  border-radius: var(--cp-card-r, 16px);
+  isolation: isolate;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+
+.app-ls-wide-host .cp-w-wide .cp-w-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+
+.app-ls-wide-host .cp-w-wide.is-playing .cp-w-video {
+  opacity: 1;
+}
+
+.app-ls-wide-host .cp-w-wide.is-playing .cp-w-lock .cp-meta,
+.app-ls-wide-host .cp-w-wide.is-playing .cp-w-lock .cp-w-callout,
+.app-ls-wide-host .cp-w-wide.is-playing .cp-w-lock .cp-w-progress,
+.app-ls-wide-host .cp-w-wide.is-playing .cp-w-lock .cp-w-ctas {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Mobile landscape full-bleed in-phone player (Watch Now) */
+.app-player {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  flex-direction: column;
+  background: #000;
+  color: #fff;
+  font-family: var(--font, system-ui, sans-serif);
+}
+
+.app-player.is-open {
+  display: flex;
+}
+
+.app-player__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+
+.app-player__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, transparent 28%, transparent 62%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+.app-player__top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 4px;
+}
+
+.app-player__close {
+  all: unset;
+  cursor: pointer;
+  font: 600 13px/1 var(--font, system-ui, sans-serif);
+  color: #fff;
+  padding: 8px 10px;
+}
+
+.app-player__title {
+  margin: 0;
+  font: 600 12px/1.2 var(--font, system-ui, sans-serif);
+  opacity: 0.9;
+  max-width: 58%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-player__bottom {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding: 0 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.app-player__logo {
+  max-height: 32px;
+  max-width: 160px;
+  object-fit: contain;
+  object-position: left bottom;
+}
+
+.app-player__scrub {
+  position: relative;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: visible;
+}
+
+.app-player__played {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--app-pv-pct, 32%);
+  background: #fff;
+  border-radius: 2px;
+}
+
+.app-player__tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-player__tool {
+  all: unset;
+  cursor: pointer;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px);
+}
+
+.app-player__tool svg {
+  width: 18px;
+  height: 18px;
+}
+
+.app-player__tool--play svg path {
+  fill: currentColor;
+  stroke: currentColor;
 }
