@@ -102,9 +102,7 @@
         <div class="cp-w-glow" aria-hidden="true"><i class="cp-w-halo"></i></div>
         <div class="cp-w-lr-root">
           ${plateBlock(key, clipWin, clipCut)}
-          <div class="cp-w-vignette" style="clip-path:${clipWin}" aria-hidden="true"></div>
-          <div class="cp-w-corner" style="clip-path:${clipWin}" aria-hidden="true"></div>
-          <div class="cp-w-lockshade" style="clip-path:${clipWin}" aria-hidden="true"></div>
+          <div class="cp-w-card-scrim" aria-hidden="true"></div>
           ${muteBtn()}
         </div>
         <div class="cp-w-lock">
@@ -143,6 +141,19 @@
       </article>`;
   }
 
+  function slotGutters(sh, narrow = false) {
+    if (narrow) {
+      return {
+        top: Math.round(Math.max(36, Math.min(72, sh * 0.09))),
+        bottom: Math.round(Math.max(22, Math.min(48, sh * 0.038)))
+      };
+    }
+    return {
+      top: Math.round(Math.max(30, Math.min(58, sh * 0.055))),
+      bottom: Math.round(Math.max(20, Math.min(44, sh * 0.034)))
+    };
+  }
+
   function applyWideScale() {
     const wide = unitEl && unitEl.querySelector('.cp-w-wide');
     if (!wide || !slotEl) return;
@@ -153,39 +164,59 @@
     if (!sw || !sh) return;
     const key = ORDER[showIdx];
     const outPx = (SHOWS[key]?.cut?.out) ?? 90;
-    const ls = (sw / CARD.w) * 1.012;
-    const breakout = outPx * ls;
-    const topGap = 28;
-    let lift = Math.round(Math.max(36, Math.min(88, 18 + sh * 0.042 + 26 * ls))) + (activeBp.liftExtra || 0);
-    let ch;
-    if (activeBp.id === '1280') {
-      lift = 34;
-      ch = Math.min(sh - lift, sw * (CARD.h / CARD.w));
-    } else {
-      const maxByVertical = sh - lift - breakout - topGap;
-      ch = Math.min(sw / 2.4, sh * 0.77, maxByVertical);
+    const { top: topGap, bottom: bottomGap } = slotGutters(sh);
+    let lift = Math.round(Math.max(26, Math.min(64, sh * 0.036))) + (activeBp.liftExtra || 0);
+    if (activeBp.id === '1280') lift = 28;
+    if (activeBp.id === '960') lift = Math.min(lift, 32);
+
+    const availH = Math.max(96, sh - lift - topGap - bottomGap);
+    let ls = sw / CARD.w;
+    let cardWinH = CARD.h * ls;
+    let breakout = outPx * ls;
+    if (cardWinH + breakout > availH) {
+      const fit = availH / (cardWinH + breakout);
+      ls *= fit;
+      cardWinH = CARD.h * ls;
+      breakout = outPx * ls;
     }
+
+    const cardWinHpx = Math.round(cardWinH);
+    const cardRpx = Math.max(12, Math.round(CARD.r * ls));
     slotEl.style.setProperty('--cp-slot-lift', `${lift}px`);
     wide.style.width = '100%';
-    wide.style.height = `${Math.max(ch, 120)}px`;
+    wide.style.height = `${cardWinHpx}px`;
     wide.style.aspectRatio = 'auto';
+    wide.style.setProperty('--cp-card-win-h', `${cardWinHpx}px`);
+    wide.style.setProperty('--cp-card-r', `${cardRpx}px`);
+    wide.style.setProperty('--cp-breakout', `${Math.round(breakout)}px`);
     host.style.setProperty('--cp-lr-scale', ls.toFixed(6));
-    wide.style.setProperty('--cp-glow-h', `${Math.round(CARD.h * ls)}px`);
   }
 
   function applyNarrowScale() {
     const card = unitEl && unitEl.querySelector('.cp-w-narrow-card');
     if (!card || !slotEl || !activeBp.narrow) return;
     const spec = activeBp.narrow;
+    const sw = slotEl.clientWidth;
     const sh = slotEl.clientHeight;
-    const lift = Math.round(Math.max(20, sh * 0.06));
+    const { top: topGap, bottom: bottomGap } = slotGutters(sh, true);
+    const lift = Math.round(Math.max(18, sh * 0.04));
+    const cutoutOverhang = 0.17;
+    const availH = Math.max(80, sh - lift - topGap - bottomGap);
+    const maxW = sw * spec.widthPct;
+    let cardW = maxW;
+    let cardH = cardW * (spec.h / spec.w);
+    const totalH = cardH * (1 + cutoutOverhang);
+    if (totalH > availH) {
+      cardH = availH / (1 + cutoutOverhang);
+      cardW = cardH * (spec.w / spec.h);
+    }
     slotEl.style.setProperty('--cp-slot-lift', `${lift}px`);
-    card.style.width = `${spec.widthPct * 100}%`;
-    card.style.marginLeft = `${spec.leftPct * 100}%`;
+    card.style.width = `${cardW}px`;
+    card.style.marginLeft = `${spec.leftPct * sw}px`;
     card.style.marginRight = 'auto';
-    card.style.aspectRatio = `${spec.w} / ${spec.h}`;
-    card.style.height = 'auto';
-    card.style.maxHeight = `calc(100% - ${lift}px)`;
+    card.style.aspectRatio = 'auto';
+    card.style.height = `${Math.round(cardH)}px`;
+    card.style.maxHeight = `${Math.round(availH)}px`;
   }
 
   function applyLayoutScale() {

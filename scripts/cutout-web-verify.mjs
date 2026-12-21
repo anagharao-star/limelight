@@ -40,15 +40,24 @@ const base = `http://127.0.0.1:${PORT}/prototypes/c-cutout.html?view=web`;
 const browser = await chromium.launch();
 const page = await browser.newPage();
 
-async function scrollToLimelight() {
+/** Frame Limelight with Top 10 above and Game Recaps below visible. */
+async function scrollToLimelightFramed() {
   await page.evaluate(() => {
-    const slot = document.querySelector('.cp-w-slot');
-    if (!slot) return;
-    const r = slot.getBoundingClientRect();
-    const target = r.top + window.scrollY - (window.innerHeight - r.height) * 0.42;
-    window.scrollTo({ top: Math.max(0, target), behavior: 'instant' });
+    const scene = document.querySelector('.cp-w-scene');
+    const bg = document.querySelector('.cp-w-bg');
+    if (!scene || !bg || !bg.naturalHeight) return;
+    const imgH = bg.clientHeight;
+    const scale = imgH / bg.naturalHeight;
+    const sceneStyle = getComputedStyle(scene);
+    const slotTop = parseFloat(sceneStyle.getPropertyValue('--cp-slot-top') || '0.54');
+    const slotH = parseFloat(sceneStyle.getPropertyValue('--cp-slot-height') || '0.28');
+    const yTop = slotTop * imgH - scale * 100;
+    const yBot = (slotTop + slotH) * imgH + scale * 88;
+    const mid = (yTop + yBot) / 2;
+    const vh = window.innerHeight;
+    window.scrollTo({ top: Math.max(0, mid - vh * 0.48), behavior: 'instant' });
   });
-  await page.waitForTimeout(450);
+  await page.waitForTimeout(500);
 }
 
 async function setBp(id) {
@@ -59,21 +68,18 @@ async function setBp(id) {
     id,
     { timeout: 8000 }
   );
-  await page.waitForTimeout(350);
+  await page.waitForTimeout(400);
 }
 
 async function shot(name, opts = {}) {
-  const { scroll = 'limelight', top = false } = typeof opts === 'boolean'
-    ? { scroll: opts ? 'limelight' : 'keep' }
-    : opts;
-  if (scroll === 'limelight') await scrollToLimelight();
-  else if (top) await page.evaluate(() => window.scrollTo(0, 0));
+  const keep = opts === false || opts.scroll === 'keep';
+  if (!keep) await scrollToLimelightFramed();
   await page.waitForTimeout(200);
   await page.screenshot({ path: `${out}/${name}` });
 }
 
 async function hoverLimelight() {
-  await scrollToLimelight();
+  await scrollToLimelightFramed();
   const box = await page.$eval('.cp-w-unit-host', el => {
     const r = el.getBoundingClientRect();
     return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.45 };
@@ -104,7 +110,7 @@ async function videoState() {
   });
 }
 
-await page.setViewportSize({ width: 1440, height: 900 });
+await page.setViewportSize({ width: 1440, height: 1040 });
 await page.goto(base);
 await page.waitForSelector('.cp-w-unit-host', { timeout: 12000 });
 await page.waitForTimeout(600);
@@ -112,25 +118,27 @@ await page.waitForTimeout(600);
 const defaultBp = await page.$eval('.cp-bp-btn.on', el => el.dataset.bp);
 if (defaultBp !== '1920') throw new Error(`Expected default bp 1920+, got ${defaultBp}`);
 
-await shot('verify-fix-1920-rest.png');
+await shot('verify-v2-1920-rest.png');
 await hoverLimelight();
 const hover1920 = await videoState();
-await shot('verify-fix-1920-hover.png', false);
+await shot('verify-v2-1920-hover.png', { scroll: 'keep' });
 console.log('1920+ hover video:', JSON.stringify(hover1920, null, 2));
 if (!hover1920.found || hover1920.paused || hover1920.readyState < 2) {
   throw new Error(`1920+ hover video not playing: ${JSON.stringify(hover1920)}`);
 }
 
-await setBp('1280');
-await shot('verify-fix-1280-rest.png');
+for (const id of ['1280', '960']) {
+  await setBp(id);
+  await shot(`verify-v2-${id}-rest.png`);
+}
 
 await setBp('600');
-await shot('verify-fix-600-rest.png');
+await shot('verify-v2-600-rest.png');
 
 await setBp('360');
 await hoverLimelight();
 const hover360 = await videoState();
-await shot('verify-fix-360-hover.png', false);
+await shot('verify-v2-360-hover.png', { scroll: 'keep' });
 console.log('360 hover video:', JSON.stringify(hover360, null, 2));
 if (!hover360.found || hover360.paused || hover360.readyState < 2) {
   throw new Error(`360 hover video not playing: ${JSON.stringify(hover360)}`);
@@ -138,4 +146,4 @@ if (!hover360.found || hover360.paused || hover360.readyState < 2) {
 
 await browser.close();
 server.close();
-console.log('Saved 5 verification screenshots to', out);
+console.log('Saved 6 v2 verification screenshots to', out);

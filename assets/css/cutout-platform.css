@@ -174,7 +174,7 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   left: 0;
   right: 0;
   bottom: 0;
-  height: var(--cp-glow-h, 72%);
+  height: var(--cp-card-win-h, 72%);
   pointer-events: none;
   z-index: 0;
   mix-blend-mode: screen;
@@ -184,7 +184,7 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
 .cp-w-halo {
   position: absolute;
   inset: 0;
-  border-radius: 35px;
+  border-radius: var(--cp-card-r, 35px);
   box-shadow:
     0 0 52px 8px rgba(var(--glow), .5),
     0 0 92px 16px rgba(var(--glow), .32),
@@ -198,15 +198,7 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   position: absolute;
   inset: 0;
   overflow: visible;
-  border-radius: 35px;
   z-index: 1;
-  --fall-y: linear-gradient(180deg,
-    rgba(0, 0, 0, .12) 0%,
-    rgba(0, 0, 0, .35) 22%,
-    rgba(0, 0, 0, .62) 42%,
-    rgba(0, 0, 0, .86) 62%,
-    rgba(0, 0, 0, .96) 82%,
-    #000 100%);
 }
 .cp-w-lr-canvas {
   position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0;
@@ -226,41 +218,20 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   filter: saturate(1.18) contrast(1.06) brightness(1.04);
 }
 .cp-w-video { opacity: 0; transition: opacity .6s cubic-bezier(.22,1,.36,1); z-index: 2; }
-.cp-w-vignette {
+.cp-w-card-scrim {
   position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background:
-    radial-gradient(90% 80% at 0% 100%, rgba(var(--base), .38) 0%, rgba(var(--base2), .18) 28%, transparent 52%),
-    radial-gradient(70% 55% at 100% 0%, rgba(var(--base), .22) 0%, transparent 42%),
-    radial-gradient(60% 45% at 100% 100%, rgba(var(--base2), .16) 0%, transparent 40%);
-}
-.cp-w-corner {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  background: linear-gradient(72deg,
-    rgba(0, 0, 0, .48) 0%, rgba(0, 0, 0, .38) 8%, rgba(var(--base), .34) 14%,
-    rgba(var(--base), .26) 20%, rgba(var(--base2), .18) 26%, rgba(var(--base2), .12) 32%,
-    rgba(var(--base2), .07) 36%, rgba(var(--base2), .04) 39%, rgba(var(--base2), 0) 43%);
-  -webkit-mask-image: var(--fall-y);
-  mask-image: var(--fall-y);
-}
-.cp-w-lockshade {
-  position: absolute;
-  inset: 0;
+  left: 0;
+  bottom: 0;
+  width: min(62%, 520px);
+  height: var(--cp-card-win-h, 100%);
+  border-radius: var(--cp-card-r, 35px) 0 0 var(--cp-card-r, 35px);
   z-index: 4;
   pointer-events: none;
-  background:
-    linear-gradient(to top,
-      rgba(6, 6, 8, .82) 0%,
-      rgba(6, 6, 8, .55) 14%,
-      rgba(6, 6, 8, .22) 32%,
-      transparent 58%),
-    radial-gradient(ellipse 82% 88% at 8% 100%,
-      rgba(6, 6, 8, .72) 0%, rgba(6, 6, 8, .34) 48%, rgba(6, 6, 8, 0) 78%);
+  background: radial-gradient(120% 110% at 0% 100%,
+    rgba(0, 0, 0, .58) 0%,
+    rgba(var(--base), .3) 26%,
+    rgba(var(--base2), .1) 40%,
+    transparent 56%);
 }
 .cp-w-lock {
   position: absolute; left: clamp(12px, 5%, 28px); right: clamp(12px, 8%, 40px); bottom: clamp(8px, 6%, 20px);
@@ -294,6 +265,11 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   pointer-events: none;
   transform: translateY(6px);
   transition: opacity .4s cubic-bezier(.22, 1, .36, 1), transform .4s cubic-bezier(.22, 1, .36, 1);
+}
+.cp-w-narrow-card .cp-w-mute {
+  top: 12px;
+  right: 12px;
+  bottom: auto;
 }
 .cp-w-wide.is-playing .cp-w-mute,
 .cp-w-narrow-card.is-playing .cp-w-mute {
