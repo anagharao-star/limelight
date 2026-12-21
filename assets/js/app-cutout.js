@@ -7,10 +7,14 @@
   const PRO_W = 402;
   const MAX_W = 440;
 
-  const MUTE_ICON =
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5zm8.5 7a4.5 4.5 0 0 0-2.1-3.8v7.7a4.48 4.48 0 0 0 2.1-3.9zM16 3.5a8.5 8.5 0 0 1 0 17v-2.2a6.3 6.3 0 0 0 0-12.6V3.5z"/></svg>';
-  const UNMUTE_ICON =
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 12a4.5 4.5 0 0 0-2.1-3.8v7.6A4.48 4.48 0 0 0 16.5 12zM14 3.23v2.06a6.996 6.996 0 0 1 0 13.52v2.06A8.996 8.996 0 0 0 14 3.23zM11 5L6 9H3v6h3l5 4V5z"/></svg>';
+  const NEBULA_PLAY =
+    '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.02539 3.52502C6.03372 3.09169 6.50039 2.82502 6.87539 3.05002C9.48372 4.60002 13.9087 7.45836 16.4254 9.27502C16.9587 9.65836 16.9587 10.3417 16.4254 10.7334C13.9087 12.5417 9.48372 15.4 6.87539 16.95C6.50039 17.175 6.03372 16.9084 6.02539 16.475C5.94206 12.8917 5.94206 7.10836 6.02539 3.52502Z" fill="currentColor" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const NEBULA_PAUSE =
+    '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7 4.5h2.5v11H7V4.5zm4.5 0H14v11h-2.5V4.5z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const NEBULA_VOL_ON =
+    '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.2 7.2v5.6h3.1l4.2 3.4V3.8L7.3 7.2H4.2z" fill="currentColor" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.2 6.3a4.6 4.6 0 0 1 0 7.4" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.4 4.1a7.5 7.5 0 0 1 0 11.8" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const NEBULA_VOL_MUTED =
+    '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.2 7.2v5.6h3.1l4.2 3.4V3.8L7.3 7.2H4.2z" fill="currentColor" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.5 7.2l4.3 4.3M17.8 7.2l-4.3 4.3" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   const TAB_HOME =
     '<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg>';
@@ -28,7 +32,9 @@
   let scrollEl;
   let cardEl;
   let videoEl;
+  let lsVideoEl;
   let showIdx = 0;
+  let viewMode = 'portrait';
   let added = new Set();
   let io;
   let dwellTimer;
@@ -46,13 +52,19 @@
     const scale = w / 370;
     const wrap = cardEl && cardEl.closest('.app-ll-wrap');
     const slot = scrollEl && scrollEl.querySelector('.app-ll-slot');
+    const rise = Math.round(D.portraitCutoutRise(false) * scale);
+    const clear = Math.round(D.PORTRAIT_CAROUSEL_CLEAR * scale);
     if (wrap) {
       wrap.style.setProperty('--app-card-w', `${w}px`);
       wrap.style.setProperty('--app-card-scale', String(scale));
+      wrap.style.setProperty('--cp-cut-rise', `${rise}px`);
+      wrap.style.setProperty('--cp-carousel-clear', `${clear}px`);
     }
     if (slot) {
       slot.style.setProperty('--app-card-w', `${w}px`);
       slot.style.setProperty('--app-card-scale', String(scale));
+      slot.style.setProperty('--cp-cut-rise', `${rise}px`);
+      slot.style.setProperty('--cp-carousel-clear', `${clear}px`);
     }
   }
 
@@ -104,7 +116,10 @@
             <div class="app-ll-v2">
             <div class="app-ll-v2-video-zone">
               <video class="app-ll-video" muted playsinline loop preload="auto"></video>
-              <button type="button" class="app-ll-mute" aria-label="Unmute">${MUTE_ICON}</button>
+              <div class="app-ll-v2-controls">
+                <button type="button" class="app-ll-v2-btn app-ll-v2-btn--play" data-act="play-toggle" aria-label="Pause">${NEBULA_PAUSE}</button>
+                <button type="button" class="app-ll-v2-btn app-ll-v2-btn--mute" data-act="mute" aria-label="Unmute">${NEBULA_VOL_MUTED}</button>
+              </div>
             </div>
             <div class="app-ll-v2-base" aria-hidden="true"></div>
             <div class="app-ll-progressive-blur" aria-hidden="true">
@@ -122,7 +137,16 @@
       </div>`;
   }
 
-  function feedHtml() {
+  function landscapeFeedHtml() {
+    return `
+      <div class="app-ls-feed" tabindex="0">
+        <section class="app-ls-slot" aria-label="Limelight landscape">
+          <div class="app-ls-wide-host">${D.webWideUnitHtml(ORDER[showIdx], { added: added.has(ORDER[showIdx]) })}</div>
+        </section>
+      </div>`;
+  }
+
+  function portraitFeedHtml() {
     const root = TV.root;
     return `
       <div class="app-feed" tabindex="0">
@@ -130,7 +154,11 @@
         <section class="app-ll-slot" aria-label="Limelight">${cardHtml(ORDER[showIdx])}</section>
         <img class="app-feed__img app-feed__img--bottom" src="${root}assets/img/app-home-bottom.png" alt="">
         <div class="app-feed__spacer" aria-hidden="true"></div>
-      </div>
+      </div>`;
+  }
+
+  function feedHtml() {
+    return portraitFeedHtml() + `
       <nav class="app-tabbar" aria-label="App navigation">
         <div class="app-tabbar-pill">
           <button type="button" class="app-tab on" aria-current="page">${TAB_HOME}Home</button>
@@ -142,7 +170,69 @@
       </nav>`;
   }
 
+  function screenInner() {
+    const size = phone.getSize();
+    const o = phone.getOrientation();
+    const map = size === 'max'
+      ? { portrait: { w: 440, h: 956 }, landscape: { w: 956, h: 440 } }
+      : { portrait: { w: 402, h: 874 }, landscape: { w: 874, h: 402 } };
+    return map[o] || map.portrait;
+  }
+
+  function applyLandscapeLayout() {
+    const hostW = scrollEl && scrollEl.querySelector('.app-ls-wide-host');
+    const wide = hostW && hostW.querySelector('.cp-w-wide');
+    if (!hostW || !wide) return;
+    const scr = screenInner();
+    const padX = 14;
+    const padY = 10;
+    const availW = scr.w - padX * 2;
+    const availH = scr.h - padY * 2 - 8;
+    const key = ORDER[showIdx];
+    const outPx = (SHOWS[key]?.cut?.out) ?? 90;
+    const outRatio = outPx / D.CARD.h;
+    let cardH = availH / (1 + outRatio);
+    let cardW = cardH * (D.CARD.w / D.CARD.h);
+    if (cardW > availW) {
+      cardW = availW;
+      cardH = cardW * (D.CARD.h / D.CARD.w);
+    }
+    cardH = Math.round(cardH);
+    cardW = Math.round(cardW);
+    const cardR = Math.max(10, Math.round(D.CARD.r * (cardH / D.CARD.h)));
+    const breakout = Math.round(outPx * (cardH / D.CARD.h));
+    wide.style.width = `${cardW}px`;
+    wide.style.height = `${cardH + breakout}px`;
+    wide.style.paddingTop = `${breakout}px`;
+    wide.style.boxSizing = 'border-box';
+    wide.style.setProperty('--cp-card-win-h', `${cardH}px`);
+    wide.style.setProperty('--cp-card-r', `${cardR}px`);
+    wide.style.setProperty('--cp-breakout', `${breakout}px`);
+    const plate = D.webPlateVars(SHOWS[key], cardW, cardH);
+    Object.entries(plate).forEach(([k, v]) => wide.style.setProperty(k, v));
+    hostW.style.setProperty('--cp-breakout', `${breakout}px`);
+    hostW.style.minHeight = `${cardH + breakout + 8}px`;
+  }
+
+  function paintLandscape() {
+    const slot = scrollEl.querySelector('.app-ls-slot');
+    const hostEl = scrollEl.querySelector('.app-ls-wide-host');
+    if (!slot || !hostEl) return;
+    hostEl.innerHTML = D.webWideUnitHtml(ORDER[showIdx], { added: added.has(ORDER[showIdx]) });
+    cardEl = null;
+    lsVideoEl = hostEl.querySelector('.cp-w-video');
+  applyLandscapeLayout();
+    bindLandscapeCard(hostEl);
+    if (forceState === 'v2' || forceState == null) beginLandscapePlay();
+    else resetLandscapePlay();
+  }
+
   function paintCard() {
+    if (!scrollEl) return;
+    if (viewMode === 'landscape') {
+      paintLandscape();
+      return;
+    }
     const slot = scrollEl.querySelector('.app-ll-slot');
     if (!slot) return;
     slot.innerHTML = cardHtml(ORDER[showIdx]);
@@ -154,6 +244,17 @@
     setupObserver();
     if (forceState === 'v2') enterV2(true);
     else scheduleDwell();
+  }
+
+  function renderShellContent() {
+    if (!phone) return;
+    if (viewMode === 'landscape') {
+      phone.viewportEl.innerHTML = landscapeFeedHtml();
+    } else {
+      phone.viewportEl.innerHTML = feedHtml();
+    }
+    scrollEl = phone.viewportEl.querySelector(viewMode === 'landscape' ? '.app-ls-feed' : '.app-feed');
+    paintCard();
   }
 
   function resetAutoplayState() {
@@ -221,7 +322,23 @@
         TV.toast && TV.toast('Saved', SHOWS[ORDER[showIdx]].title);
       });
     });
-    const muteBtn = cardEl.querySelector('.app-ll-mute');
+    const playBtn = cardEl.querySelector('[data-act="play-toggle"]');
+    if (playBtn) {
+      playBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        if (!videoEl) return;
+        if (videoEl.paused) {
+          videoEl.play().catch(() => {});
+          playBtn.innerHTML = NEBULA_PAUSE;
+          playBtn.setAttribute('aria-label', 'Pause');
+        } else {
+          videoEl.pause();
+          playBtn.innerHTML = NEBULA_PLAY;
+          playBtn.setAttribute('aria-label', 'Play');
+        }
+      });
+    }
+    const muteBtn = cardEl.querySelector('[data-act="mute"]');
     if (muteBtn) {
       muteBtn.addEventListener('click', e => {
         e.stopPropagation();
@@ -233,10 +350,50 @@
   }
 
   function updateMuteBtn() {
-    const btn = cardEl && cardEl.querySelector('.app-ll-mute');
+    const btn = cardEl && cardEl.querySelector('[data-act="mute"]');
     if (!btn) return;
-    btn.innerHTML = muted ? MUTE_ICON : UNMUTE_ICON;
+    btn.innerHTML = muted ? NEBULA_VOL_MUTED : NEBULA_VOL_ON;
     btn.setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
+  }
+
+  function beginLandscapePlay() {
+    if (!lsVideoEl) return;
+    const s = SHOWS[ORDER[showIdx]];
+    TV.setMedia(lsVideoEl, s);
+    lsVideoEl.muted = true;
+    lsVideoEl.loop = true;
+    const wide = lsVideoEl.closest('.cp-w-wide');
+    if (wide) wide.classList.add('is-playing');
+    if (TV.hasMedia(lsVideoEl)) lsVideoEl.play().catch(() => {});
+  }
+
+  function resetLandscapePlay() {
+    if (lsVideoEl) {
+      lsVideoEl.pause();
+      try { lsVideoEl.currentTime = 0; } catch (e) { /* */ }
+    }
+    const wide = scrollEl && scrollEl.querySelector('.cp-w-wide');
+    if (wide) wide.classList.remove('is-playing');
+  }
+
+  function bindLandscapeCard(hostEl) {
+    hostEl.querySelectorAll('.cp-w-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const key = ORDER[showIdx];
+        const act = btn.dataset.act;
+        if (act === 'add') {
+          added.has(key) ? added.delete(key) : added.add(key);
+          paintCard();
+        }
+      });
+    });
+    hostEl.addEventListener('click', () => {
+      const wide = hostEl.querySelector('.cp-w-wide');
+      if (!wide) return;
+      if (wide.classList.contains('is-playing')) resetLandscapePlay();
+      else beginLandscapePlay();
+    });
   }
 
   function setupObserver() {
@@ -259,9 +416,8 @@
     host = mountHost;
     host.innerHTML = '';
     phone = window.createPhoneShell(host, { orientation: 'portrait', size: 'pro' });
-    phone.viewportEl.innerHTML = feedHtml();
-    scrollEl = phone.viewportEl.querySelector('.app-feed');
-    paintCard();
+    viewMode = 'portrait';
+    renderShellContent();
     scrollEl.scrollTop = 0;
 
     const qs = new URLSearchParams(location.search);
@@ -282,16 +438,29 @@
     if (scrollEl && slot) {
       const scale = parseFloat(slot.style.getPropertyValue('--app-card-scale')) || 1;
       /* Crown ~96px from viewport top — ~35px breathing room below Dynamic Island at scale 1. */
-      const top = slot.offsetTop - Math.round(83 * scale);
+      const rise = Math.round(D.portraitCutoutRise(false) * scale);
+      const clear = Math.round(D.PORTRAIT_CAROUSEL_CLEAR * scale);
+      const top = slot.offsetTop - rise - clear;
       scrollEl.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
     }
   }
 
   function setDevice(opts = {}) {
     if (!phone) return;
+    const prevO = phone.getOrientation();
     if (opts.size) phone.setSize(opts.size);
     if (opts.orientation) phone.setOrientation(opts.orientation);
     if (opts.hideOverlays != null) phone.setHideOverlays(opts.hideOverlays);
+    const nextO = phone.getOrientation();
+    if (nextO !== prevO || opts.orientation) {
+      viewMode = nextO === 'landscape' ? 'landscape' : 'portrait';
+      renderShellContent();
+      return;
+    }
+    if (viewMode === 'landscape') {
+      applyLandscapeLayout();
+      return;
+    }
     syncCardScale();
   }
 
