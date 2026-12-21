@@ -44,11 +44,6 @@
   const EXIT_MS = 350;
   const ROLL_MS = 720;
 
-  const MUTE_ICO = {
-    on: '<svg class="ico" viewBox="0 0 24 24"><path d="M11 5.8v12.4a.8.8 0 0 0 1.3.64l5.8-4.7a1 1 0 0 0 .4-.8v-.68a1 1 0 0 0-.4-.8l-5.8-4.7A.8.8 0 0 0 11 5.8z"/><path d="M18.5 8.5L21 11M21 8.5 18.5 11"/></svg>',
-    off: '<svg class="ico" viewBox="0 0 24 24"><path d="M11 5.8v12.4a.8.8 0 0 0 1.3.64l5.8-4.7a1 1 0 0 0 .4-.8v-.68a1 1 0 0 0-.4-.8l-5.8-4.7A.8.8 0 0 0 11 5.8z"/><path d="M4.5 9.5v5"/><path d="M19.5 9.5a4.5 4.5 0 0 1 0 5M16.5 7.8a7.5 7.5 0 0 1 0 8.4"/></svg>'
-  };
-
   function bpById(id) {
     return BREAKPOINTS.find(b => b.id === id) || BREAKPOINTS[0];
   }
@@ -70,43 +65,8 @@
     return bp.mode === 'wide';
   }
 
-  function webWideMediaBlock(key) {
-    const s = SHOWS[key];
-    const cut = s.cut && s.cut.cut ? s.cut.cut : null;
-    return `
-      <div class="cp-w-card-win">
-        <div class="cp-w-plate">
-          <img class="cp-w-art" src="${TV.root}${s.img.hero}" alt="">
-          <video class="cp-w-video" muted playsinline loop preload="auto"></video>
-        </div>
-      </div>
-      ${cut ? `<div class="cp-w-cutout-wrap"><div class="cp-w-plate"><img class="cp-w-cut-art" src="${TV.root}${cut}" alt=""></div></div>` : ''}`;
-  }
-
-  function muteBtn() {
-    return `<button type="button" class="cp-w-btn icon cp-w-mute" data-act="mute" aria-label="${videoMuted ? 'Unmute' : 'Mute'}">${videoMuted ? MUTE_ICO.on : MUTE_ICO.off}</button>`;
-  }
-
   function widescreenUnit(key) {
-    const s = SHOWS[key];
-    const skin = D.skinStyle(s);
-    const on = added.has(key);
-  return `
-      <div class="cp-w-unit cp-w-wide" data-show="${key}" style="${skin}">
-        <div class="cp-w-glow" aria-hidden="true"><i class="cp-w-halo"></i></div>
-        <div class="cp-w-lr-root">
-          ${webWideMediaBlock(key)}
-          <div class="cp-w-card-scrim" aria-hidden="true"></div>
-          ${muteBtn()}
-        </div>
-        <div class="cp-w-lock">
-          <img class="cp-w-logo" src="${TV.root}${s.img.logo}" alt="${D.esc(s.title)}">
-          ${D.webMetaRow(s.card)}
-          <p class="cp-w-callout">${D.esc(D.statusUpper(s))}</p>
-          ${s.card.progress ? `<div class="cp-w-progress"><i style="width:${Math.round(s.card.progress * 100)}%"></i></div>` : ''}
-          ${D.webCtaRow(s.card, on)}
-        </div>
-      </div>`;
+    return D.webWideUnitHtml(key, { added: added.has(key) });
   }
 
   function narrowUnit(key) {
@@ -124,7 +84,6 @@
       <article class="cp-w-narrow-card" data-show="${key}" style="${skin};--cp-matte:${tone.css};--cp-matte2:${tone.css2};--cp-bleed:${tone.bleed};--glow:${glowRgb};--cp-cta-w:${ctaW}px;--card-fill:${tone.css}">
         <div class="cp-w-narrow-glow" aria-hidden="true"><i class="cp-w-narrow-glow-fill"></i><i class="cp-w-narrow-glow-rim"></i></div>
         ${D.webPortraitPlateHtml(key, { bp360: activeBp.id === '360' })}
-        ${muteBtn()}
         <div class="cp-w-portrait-body">
           <img class="cp-m-title-logo" src="${TV.root}${s.img.logo}" alt="${D.esc(s.title)}">
           ${D.metaRowHtml(m.parts, m.racing)}
@@ -165,12 +124,12 @@
     if (narrow) {
       return {
         top: Math.round(Math.max(36, Math.min(72, sh * 0.09))),
-        bottom: Math.round(Math.max(22, Math.min(48, sh * 0.038)))
+        bottom: Math.round(Math.max(48, Math.min(56, sh * 0.042)))
       };
     }
     return {
-      top: Math.round(Math.max(30, Math.min(58, sh * 0.055))),
-      bottom: Math.round(Math.max(20, Math.min(44, sh * 0.034)))
+      top: Math.round(Math.max(34, Math.min(58, sh * 0.055))),
+      bottom: Math.round(Math.max(56, Math.min(72, sh * 0.048)))
     };
   }
 
@@ -217,7 +176,11 @@
     wide.style.setProperty('--cp-card-win-h', `${cardWinHpx}px`);
     wide.style.setProperty('--cp-card-r', `${cardRpx}px`);
     wide.style.setProperty('--cp-breakout', `${Math.round(breakout)}px`);
-    const plate = D.webPlateVars(SHOWS[key], sw, cardWinHpx);
+    let biasDelta = 0;
+    if (activeBp.id === '1280' && (key === 'murder' || key === 'doc')) {
+      biasDelta = key === 'murder' ? 0.1 : 0.08;
+    }
+    const plate = D.webPlateVars(SHOWS[key], sw, cardWinHpx, { biasDelta });
     Object.entries(plate).forEach(([k, v]) => wide.style.setProperty(k, v));
   }
 
@@ -414,13 +377,6 @@
     activeCard()?.classList.toggle('is-playing', on);
   }
 
-  function updateMuteUi() {
-    const btn = unitEl?.querySelector('[data-act="mute"]');
-    if (!btn) return;
-    btn.setAttribute('aria-label', videoMuted ? 'Unmute' : 'Mute');
-    btn.innerHTML = videoMuted ? MUTE_ICO.on : MUTE_ICO.off;
-  }
-
   function preroll() {
     const v = activeVideo();
     if (!v || !TV.hasMedia(v)) return;
@@ -494,7 +450,6 @@
 
   function wireVideoNodes() {
     unitEl?.querySelectorAll('.cp-w-video').forEach(v => syncVideoShow(v));
-    updateMuteUi();
     setPlaying(false);
   }
 
@@ -505,12 +460,6 @@
         e.stopPropagation();
         const key = ORDER[showIdx];
         const act = btn.dataset.act;
-        if (act === 'mute') {
-          videoMuted = !videoMuted;
-          activeVideo() && (activeVideo().muted = videoMuted);
-          updateMuteUi();
-          return;
-        }
         if (act === 'add') {
           added.has(key) ? added.delete(key) : added.add(key);
           paintUnit();
@@ -568,14 +517,7 @@
       if (!playing && activeVideo() && TV.hasMedia(activeVideo())) beginPlay();
     });
 
-    unitEl.addEventListener('mousemove', e => {
-      const el = activeCard();
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width - .5;
-      const py = (e.clientY - r.top) / r.height - .5;
-      el.style.setProperty('--cp-parx', String(px * 5));
-      el.style.setProperty('--cp-pary', String(py * 3));
+    unitEl.addEventListener('mousemove', () => {
       if (!hoverArmed) armHover();
       else scheduleHoverPlay();
     });
