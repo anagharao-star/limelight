@@ -102,7 +102,7 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
 
 /* ---- Web hub (breakpoint PNG + Limelight slot) ---- */
 #cp-web-root { min-height: 100vh; background: #000; color: #fff; font-family: var(--font); }
-.cp-w-hub { width: 100%; overflow-x: clip; }
+.cp-w-hub { width: 100%; overflow-x: clip; overflow-y: visible; }
 .cp-w-stage { width: 100%; box-sizing: border-box; }
 .cp-w-stage.is-framed {
   max-width: var(--cp-stage-w, 1280px);
@@ -117,22 +117,44 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   width: 100%;
   overflow: visible;
   background: #000;
+  display: flex;
+  flex-direction: column;
 }
-.cp-w-bg {
-  display: block;
+.cp-w-hub-top {
+  flex: none;
   width: 100%;
-  height: auto;
-  max-width: none;
+  padding-top: calc(var(--cp-hub-top) * var(--cp-img-h) / var(--cp-img-w) * 100%);
+  background: var(--cp-bg-url) no-repeat top center / 100% auto;
   pointer-events: none;
-  user-select: none;
-  vertical-align: top;
+}
+.cp-w-hub-bottom {
+  flex: none;
+  width: 100%;
+  padding-top: calc((1 - var(--cp-hub-bot)) * var(--cp-img-h) / var(--cp-img-w) * 100%);
+  background-image: var(--cp-bg-url);
+  background-size: 100% auto;
+  background-repeat: no-repeat;
+  background-position: 0 calc(-100% * var(--cp-hub-bot) / max(0.001, 1 - var(--cp-hub-bot)));
+  pointer-events: none;
+}
+.cp-w-limelight-rail {
+  flex: none;
+  position: relative;
+  overflow: visible;
+  background: #000;
+  min-height: 120px;
+  padding-top: var(--cp-rail-pad-top, 32px);
+  padding-bottom: var(--cp-rail-pad-bot, 40px);
+  box-sizing: border-box;
 }
 .cp-w-slot {
   position: absolute;
   left: calc(var(--cp-slot-left) * 100%);
   right: calc(var(--cp-slot-right) * 100%);
-  top: calc(var(--cp-slot-top) * 100%);
-  height: calc(var(--cp-slot-height) * 100%);
+  top: var(--cp-rail-pad-top, 32px);
+  bottom: var(--cp-rail-pad-bot, 40px);
+  height: auto;
+  margin: 0;
   overflow: visible;
   z-index: 2;
   display: flex;
@@ -326,9 +348,11 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
 .cp-w-portrait-media {
   position: absolute;
   inset: 0;
-  overflow: visible;
+  overflow: hidden;
   z-index: 1;
   background: var(--card-fill, #121212);
+  border-radius: 16px;
+  isolation: isolate;
 }
 .cp-p-clip {
   position: absolute;
@@ -349,13 +373,20 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
 .cp-w-portrait-scrim {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 5;
   pointer-events: none;
+  border-radius: 16px;
   background:
     linear-gradient(72deg,
       rgba(0, 0, 0, .42) 0%, rgba(0, 0, 0, .28) 14%, rgba(var(--base, 28, 24, 18), .22) 26%,
       rgba(var(--base2, 34, 30, 24), .12) 36%, transparent 52%),
-  linear-gradient(to bottom, transparent 44%, var(--cp-bleed, rgba(28, 24, 18, .55)) 70%, var(--cp-matte, #121212) 100%);
+    linear-gradient(to bottom,
+      transparent 36%,
+      var(--cp-bleed, rgba(28, 24, 18, .55)) 50%,
+      rgba(15, 36, 56, .62) 62%,
+      var(--cp-matte2, #1a2430) 70%,
+      var(--cp-matte, #0f2438) 78%,
+      var(--cp-matte, #0f2438) 100%);
 }
 .cp-w-narrow-card .cp-w-video {
   position: absolute;
@@ -377,7 +408,7 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  clip-path: inset(-28% 0 0 0 round 0 0 16px 16px);
+  clip-path: inset(-28% 0 20% 0 round 0 0 16px 16px);
 }
 .cp-w-portrait-cut {
   position: absolute;
@@ -397,7 +428,6 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   transform-origin: 0% 30%;
 }
 .cp-w-narrow-card[data-show="baywatch"] .cp-w-portrait-cut { object-position: 52% 86%; }
-.cp-w-narrow-card:not([data-show="sports"]) .cp-w-portrait-cut { mix-blend-mode: screen; }
 .cp-p-cutout-wrap--sports .cp-w-portrait-cut {
   top: -6%;
   height: 58%;
@@ -409,18 +439,42 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 5;
-  padding: 0 16px 18px;
+  z-index: 6;
+  padding: 0 20px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   gap: 8px;
 }
-.cp-w-scene[data-bp="360"] .cp-w-portrait-body { padding: 0 12px 14px; gap: 6px; }
+.cp-w-narrow-card .cp-m-actions {
+  flex: none;
+  width: auto;
+  gap: 12px;
+  margin-top: 6px;
+}
+.cp-w-narrow-card .cp-cta-primary {
+  flex: none;
+  width: 202px;
+  height: 48px;
+  max-width: none;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 10px;
+  letter-spacing: .04em;
+}
+.cp-w-narrow-card .cp-cta-glass {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  background: rgba(0, 0, 0, .32);
+  border: 1px solid rgba(255, 255, 255, .28);
+}
+.cp-w-scene[data-bp="360"] .cp-w-portrait-body { padding: 0 16px 16px; gap: 6px; }
+.cp-w-scene[data-bp="360"] .cp-w-portrait-body .cp-m-actions { gap: 10px; margin-top: 4px; }
 .cp-w-scene[data-bp="360"] .cp-m-title-logo { max-height: 36px; }
-.cp-w-scene[data-bp="360"] .cp-cta-primary { height: 36px; font-size: 9px; max-width: 200px; }
-.cp-w-scene[data-bp="360"] .cp-cta-glass { width: 36px; height: 36px; }
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card .cp-cta-primary { width: 162px; height: 38px; font-size: 8.5px; }
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card .cp-cta-glass { width: 38px; height: 38px; }
 
 /* Review bar: Web breakpoint segmented control */
 .cp-bp-grp { display: flex; align-items: center; gap: 6px; flex-shrink: 1; min-width: 0; }

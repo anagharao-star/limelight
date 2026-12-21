@@ -219,25 +219,16 @@
 }
 
 .cu-lockshade { position: absolute; inset: 0; width: 100%; height: 100%;
-  pointer-events: none; z-index: 3;
-  background: radial-gradient(ellipse 68% 72% at 14% 88%,
-    rgba(6, 6, 8, .68) 0%, rgba(6, 6, 8, .34) 48%, rgba(6, 6, 8, 0) 78%); }
+  pointer-events: none; z-index: 3; opacity: 0; }
 
-.cu-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 1;
-  background:
-    radial-gradient(90% 80% at 0% 100%, rgba(var(--base), .38) 0%, rgba(var(--base2), .18) 28%, transparent 52%),
-    radial-gradient(70% 55% at 100% 0%, rgba(var(--base), .22) 0%, transparent 42%),
-    radial-gradient(60% 45% at 100% 100%, rgba(var(--base2), .16) 0%, transparent 40%); }
+.cu-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0; }
 
 .cu-corner { position: absolute; inset: 0; pointer-events: none; z-index: 2;
   will-change: opacity; background:
   linear-gradient(72deg,
-    rgba(0, 0, 0, .48) 0%, rgba(0, 0, 0, .38) 8%, rgba(var(--base), .34) 14%,
-    rgba(var(--base), .26) 20%, rgba(var(--base2), .18) 26%, rgba(var(--base2), .12) 32%,
-    rgba(var(--base2), .07) 36%, rgba(var(--base2), .04) 39%, rgba(var(--base2), 0) 43%);
-  -webkit-mask-image: var(--fall-y); mask-image: var(--fall-y);
-  /* The corner gradient stays in both states — it is the card's own
-     treatment, and the card is still there. */ }
+    rgba(0, 0, 0, .91) 0%, rgba(0, 0, 0, .74) 8%, rgba(var(--base), .86) 15%, rgba(var(--base), .77) 22%,
+    rgba(var(--base2), .55) 28%, rgba(var(--base2), .27) 35%, transparent 47%);
+  /* Matches Web widescreen .cp-w-corner — single smooth fall, no vertical mask banding. */ }
 
 /* The same fall again, over the cutout and masked to it.
 
@@ -251,18 +242,16 @@
 .cu-cutwin .cu-cutcorner {
   background:
   linear-gradient(72deg,
-    rgba(0, 0, 0, .48) 0%, rgba(0, 0, 0, .38) 8%, rgba(var(--base), .34) 14%,
-    rgba(var(--base), .26) 20%, rgba(var(--base2), .18) 26%, rgba(var(--base2), .12) 32%,
-    rgba(var(--base2), .07) 36%, rgba(var(--base2), .04) 39%, rgba(var(--base2), 0) 43%);
-  -webkit-mask-image: var(--cut-mask), var(--fall-y);
-          mask-image: var(--cut-mask), var(--fall-y);
-  -webkit-mask-size: var(--cut-size), 100% 100%;
-          mask-size: var(--cut-size), 100% 100%;
-  -webkit-mask-position: var(--cut-pos), 0 0;
-          mask-position: var(--cut-pos), 0 0;
-  -webkit-mask-repeat: no-repeat, no-repeat;
-          mask-repeat: no-repeat, no-repeat;
-  -webkit-mask-composite: source-in; mask-composite: intersect; }
+    rgba(0, 0, 0, .91) 0%, rgba(0, 0, 0, .74) 8%, rgba(var(--base), .86) 15%, rgba(var(--base), .77) 22%,
+    rgba(var(--base2), .55) 28%, rgba(var(--base2), .27) 35%, transparent 47%);
+  -webkit-mask-image: var(--cut-mask);
+          mask-image: var(--cut-mask);
+  -webkit-mask-size: var(--cut-size);
+          mask-size: var(--cut-size);
+  -webkit-mask-position: var(--cut-pos);
+          mask-position: var(--cut-pos);
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat; }
 
 /* The player's own scrim is gone with the player: the clip runs inside
    the card, so there is no full-screen black for a scrim to sit on. */
@@ -363,9 +352,8 @@
 /* Autoplay: darker tinted scrim only — no blur or glass. */
 .cu.play .cu-corner { background:
   linear-gradient(72deg,
-    rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, .45) 8%, rgba(var(--base), .40) 14%,
-    rgba(var(--base), .30) 20%, rgba(var(--base2), .22) 26%, rgba(var(--base2), .14) 32%,
-    rgba(var(--base2), .08) 36%, rgba(var(--base2), .04) 39%, rgba(var(--base2), 0) 43%); }
+    rgba(0, 0, 0, .93) 0%, rgba(0, 0, 0, .78) 8%, rgba(var(--base), .88) 15%, rgba(var(--base), .80) 22%,
+    rgba(var(--base2), .58) 28%, rgba(var(--base2), .30) 35%, transparent 47%); }
 
 /* Reduced motion: the changes stay and the movement does not. */
 @media (prefers-reduced-motion: reduce) {
