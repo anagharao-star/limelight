@@ -6,7 +6,7 @@
   const ORDER = D.ORDER;
   const PRO_W = 402;
   const MAX_W = 440;
-  const APP_DWELL_MS = 2000;
+  const APP_DWELL_MS = 3000;
 
   const NEBULA_PLAY =
     '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.02539 3.52502C6.03372 3.09169 6.50039 2.82502 6.87539 3.05002C9.48372 4.60002 13.9087 7.45836 16.4254 9.27502C16.9587 9.65836 16.9587 10.3417 16.4254 10.7334C13.9087 12.5417 9.48372 15.4 6.87539 16.95C6.50039 17.175 6.03372 16.9084 6.02539 16.475C5.94206 12.8917 5.94206 7.10836 6.02539 3.52502Z" fill="currentColor" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -58,19 +58,20 @@
     const scale = w / 370;
     const wrap = cardEl && cardEl.closest('.app-ll-wrap');
     const slot = scrollEl && scrollEl.querySelector('.app-ll-slot');
-    const rise = Math.round(D.portraitCutoutRise(false) * scale);
-    const clear = Math.round(D.PORTRAIT_CAROUSEL_CLEAR * scale);
+    const pads = D.appPortraitSlotPads(false, scale);
     if (wrap) {
       wrap.style.setProperty('--app-card-w', `${w}px`);
       wrap.style.setProperty('--app-card-scale', String(scale));
-      wrap.style.setProperty('--cp-cut-rise', `${rise}px`);
-      wrap.style.setProperty('--cp-carousel-clear', `${clear}px`);
+      wrap.style.setProperty('--cp-cut-rise', `${pads.rise}px`);
+      wrap.style.setProperty('--cp-carousel-clear', `${Math.round(D.PORTRAIT_CAROUSEL_CLEAR * scale)}px`);
     }
     if (slot) {
       slot.style.setProperty('--app-card-w', `${w}px`);
       slot.style.setProperty('--app-card-scale', String(scale));
-      slot.style.setProperty('--cp-cut-rise', `${rise}px`);
-      slot.style.setProperty('--cp-carousel-clear', `${clear}px`);
+      slot.style.setProperty('--cp-cut-rise', `${pads.rise}px`);
+      slot.style.setProperty('--cp-carousel-clear', `${Math.round(D.PORTRAIT_CAROUSEL_CLEAR * scale)}px`);
+      slot.style.setProperty('--app-ll-pad-top', `${pads.padTop}px`);
+      slot.style.setProperty('--app-ll-pad-bottom', `${pads.padBottom}px`);
     }
   }
 
@@ -253,7 +254,10 @@
           added.has(k) ? added.delete(k) : added.add(k);
           TV.paintAdd && TV.paintAdd(hostEl, added.has(k));
         },
-        onWatch: s => openAppPlayer(s)
+        onWatch: s => openAppPlayer(s),
+        onPlayingChange: playing => {
+          window.CP_SYNC_APP_STATE && window.CP_SYNC_APP_STATE(playing ? 'v2' : 'rest');
+        }
       })
       : null;
     if (forceState === 'v2' && wideCtrl && !autoplaySuppressed) wideCtrl.beginPlay();
@@ -333,9 +337,7 @@
       videoEl.play().catch(() => {});
     }
     cardEl.dataset.state = 'v2';
-    if (immediate && forceState !== 'v2') {
-      /* no-op */
-    }
+    window.CP_SYNC_APP_STATE && window.CP_SYNC_APP_STATE('v2');
   }
 
   function setLimelightState(mode) {
@@ -543,20 +545,19 @@
   function setShow(n) {
     showIdx = Math.max(0, Math.min(ORDER.length - 1, n));
     autoplaySuppressed = false;
+    forceState = null;
     clearAppDwell();
     paintCard();
     scrollToLimelight();
+    window.CP_SYNC_APP_STATE && window.CP_SYNC_APP_STATE('rest');
     return showIdx;
   }
 
   function scrollToLimelight() {
     const slot = scrollEl && scrollEl.querySelector('.app-ll-slot');
     if (scrollEl && slot) {
-      const scale = parseFloat(slot.style.getPropertyValue('--app-card-scale')) || 1;
-      /* Crown ~96px from viewport top — ~35px breathing room below Dynamic Island at scale 1. */
-      const rise = Math.round(D.portraitCutoutRise(false) * scale);
-      const clear = Math.round(D.PORTRAIT_CAROUSEL_CLEAR * scale);
-      const top = slot.offsetTop - rise - clear;
+      const padTop = parseFloat(getComputedStyle(slot).paddingTop) || 0;
+      const top = slot.offsetTop - padTop;
       scrollEl.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
     }
   }

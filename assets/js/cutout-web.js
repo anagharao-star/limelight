@@ -129,8 +129,8 @@
     }
     if (bpId === '960') {
       return {
-        top: Math.round(Math.max(26, Math.min(46, sh * 0.042))),
-        bottom: Math.round(Math.max(40, Math.min(54, sh * 0.036)))
+        top: Math.round(Math.max(30, Math.min(50, sh * 0.046))),
+        bottom: Math.round(Math.max(44, Math.min(58, sh * 0.038)))
       };
     }
     return {
@@ -153,7 +153,7 @@
     const { top: topGap, bottom: bottomGap } = slotGutters(sh, false, activeBp.id);
     let lift = Math.round(Math.max(26, Math.min(64, sh * 0.036))) + (activeBp.liftExtra || 0);
     if (activeBp.id === '1280') lift = 28;
-    if (activeBp.id === '960') lift = 22;
+    if (activeBp.id === '960') lift = 26;
 
     const availH = Math.max(96, sh - lift - topGap - bottomGap);
     const outRatio = outPx / CARD.h;
@@ -203,7 +203,10 @@
     const bpNative = Math.abs(window.innerWidth - activeBp.w) <= 3;
     const cardW = bpNative ? spec.w : Math.round(spec.w * scale);
     const cardH = bpNative ? spec.h : Math.round(spec.h * scale);
-    const padTop = Math.round(spec.padTop * scale);
+    const slotPads = D.appPortraitSlotPads
+      ? D.appPortraitSlotPads(activeBp.id === '360', scale)
+      : null;
+    const padTop = slotPads ? slotPads.padTop : Math.round(spec.padTop * scale);
     const left = Math.round(spec.leftPx * scale);
     if (activeBp.hubSlices && rail) {
       const railH = Math.round(activeBp.hubSlices.railH * scale);
@@ -447,6 +450,10 @@
 
   function armHover() {
     hoverArmed = true;
+    if (!isWide()) {
+      scheduleHoverPlay();
+      return;
+    }
     preroll();
     scheduleHoverPlay();
   }
@@ -766,7 +773,7 @@
     resetPlay();
     hoverArmed = false;
     showIdx = next;
-    paintUnit(true);
+    paintUnit(isWide());
     syncPick();
     return showIdx;
   }

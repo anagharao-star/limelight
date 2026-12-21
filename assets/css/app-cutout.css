@@ -42,7 +42,8 @@ html.cv-mobile #cp-mobile-root {
 
 .app-ll-slot {
   position: relative;
-  padding: calc((var(--cp-cut-rise, 83px) + var(--cp-carousel-clear, 52px))) 16px 56px;
+  padding: var(--app-ll-pad-top, calc(var(--cp-cut-rise, 83px) + var(--cp-carousel-clear, 30px))) 16px
+    var(--app-ll-pad-bottom, 44px);
   box-sizing: border-box;
   display: flex;
   justify-content: center;
@@ -101,8 +102,12 @@ html.cv-mobile #cp-mobile-root {
   inset: 0;
   border-radius: 16px;
   overflow: hidden;
+  clip-path: inset(0 round 16px);
   z-index: 1;
   background: var(--app-matte, #121212);
+  isolation: isolate;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }
 
 .app-ll-card[data-state="v2"] .app-ll-card-surface {
@@ -113,6 +118,12 @@ html.cv-mobile #cp-mobile-root {
 .app-ll-v2 {
   position: absolute;
   inset: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  clip-path: inset(0 round 16px);
+  isolation: isolate;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
   transition: opacity 600ms ease;
 }
 
@@ -143,7 +154,11 @@ html.cv-mobile #cp-mobile-root {
   inset: 0;
   z-index: 1;
   border-radius: 16px;
-  overflow: visible;
+  overflow: hidden;
+  clip-path: inset(0 round 16px);
+  isolation: isolate;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }
 
 .app-ll-portrait-media {
@@ -152,7 +167,10 @@ html.cv-mobile #cp-mobile-root {
   z-index: 1;
   overflow: hidden;
   border-radius: 16px;
+  clip-path: inset(0 round 16px);
   isolation: isolate;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
   background: var(--app-matte, #121212);
 }
 
@@ -161,7 +179,11 @@ html.cv-mobile #cp-mobile-root {
   inset: 0;
   border-radius: 16px;
   overflow: hidden;
+  clip-path: inset(0 round 16px);
   z-index: 1;
+  isolation: isolate;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }
 
 .app-ll-hero {
@@ -171,7 +193,10 @@ html.cv-mobile #cp-mobile-root {
   height: 100%;
   object-fit: cover;
   object-position: center center;
+  border-radius: 16px;
   filter: saturate(1.12) contrast(1.04) brightness(1.02);
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
   transition: opacity 600ms ease;
 }
 
@@ -189,8 +214,8 @@ html.cv-mobile #cp-mobile-root {
   z-index: 3;
   pointer-events: none;
   overflow: visible;
-  clip-path: inset(-120px 0 0 0);
-  border-radius: 0 0 16px 16px;
+  clip-path: none;
+  border-radius: 0;
   transition: opacity 600ms ease;
 }
 
@@ -236,6 +261,7 @@ html.cv-mobile #cp-mobile-root {
   pointer-events: none;
   border-radius: 16px;
   overflow: hidden;
+  clip-path: inset(0 round 16px);
 }
 
 .app-ll-v2 > .app-ll-progressive-blur {
@@ -245,6 +271,7 @@ html.cv-mobile #cp-mobile-root {
   pointer-events: none;
   border-radius: 16px;
   overflow: hidden;
+  clip-path: inset(0 round 16px);
 }
 
 .app-ll-portrait-plate > .app-ll-scrim {
@@ -252,6 +279,8 @@ html.cv-mobile #cp-mobile-root {
   inset: 0;
   z-index: 7;
   border-radius: 16px;
+  overflow: hidden;
+  clip-path: inset(0 round 16px);
   pointer-events: none;
 }
 
@@ -306,6 +335,8 @@ html.cv-mobile #cp-mobile-root {
   z-index: 5;
   pointer-events: none;
   border-radius: 16px;
+  overflow: hidden;
+  clip-path: inset(0 round 16px);
   background:
     linear-gradient(to bottom,
       transparent 0%,
@@ -316,13 +347,6 @@ html.cv-mobile #cp-mobile-root {
       var(--app-matte) 100%);
 }
 
-.app-ll-v2 {
-  position: absolute;
-  inset: 0;
-  border-radius: 16px;
-  overflow: hidden;
-}
-
 .app-ll-v2-video-zone {
   position: absolute;
   inset: 0;
@@ -331,6 +355,7 @@ html.cv-mobile #cp-mobile-root {
   overflow: hidden;
   z-index: 1;
   border-radius: 16px;
+  clip-path: inset(0 round 16px);
   isolation: isolate;
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
@@ -344,7 +369,7 @@ html.cv-mobile #cp-mobile-root {
   object-fit: cover;
   object-position: center 22%;
   filter: saturate(1.12) contrast(1.04) brightness(1.02);
-  border-radius: inherit;
+  border-radius: 16px;
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
 }
@@ -393,7 +418,7 @@ html.cv-mobile #cp-mobile-root {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 26px;
+  bottom: 20px;
   z-index: 10;
   width: 330px;
   max-width: calc(100% - 32px);
@@ -401,7 +426,7 @@ html.cv-mobile #cp-mobile-root {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 10px;
+  gap: 8px;
   pointer-events: auto;
   box-sizing: border-box;
 }
@@ -672,7 +697,7 @@ html.cv-web .cp-app-grp {
 }
 
 .app-ll-slot--landscape {
-  padding: calc(var(--cp-breakout, 48px) + 24px) 12px calc(var(--cp-breakout, 48px) * 0.45 + 28px);
+  padding: calc(var(--cp-breakout, 48px) + 16px) 16px calc(var(--cp-breakout, 48px) * 0.35 + 24px);
   box-sizing: border-box;
 }
 
@@ -713,7 +738,6 @@ html.cv-web .cp-app-grp {
 
 .app-ls-wide-host .cp-w-wide .cp-w-cutout-wrap {
   z-index: 3;
-  clip-path: inset(-500px 0 0 0 round 0 0 var(--cp-card-r) var(--cp-card-r));
 }
 
 .app-ls-wide-host .cp-w-wide[data-show="baywatch"] .cp-w-glow {
@@ -746,9 +770,17 @@ html.cv-web .cp-app-grp {
 .app-ls-wide-host .cp-w-lr-root {
   overflow: hidden;
   border-radius: var(--cp-card-r, 16px);
+  clip-path: inset(0 round var(--cp-card-r, 16px));
   isolation: isolate;
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
+}
+
+.app-ls-wide-host .cp-w-wide .cp-w-card-win,
+.app-ls-wide-host .cp-w-wide .cp-w-media-shell {
+  clip-path: inset(0 round var(--cp-card-r, 16px));
+  border-radius: var(--cp-card-r, 16px);
+  overflow: hidden;
 }
 
 .app-ls-wide-host .cp-w-wide .cp-w-video {

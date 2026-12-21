@@ -71,7 +71,43 @@
 
   const PORTRAIT_PLATE_ROOT = 'assets/img/portrait-plates/';
   const PORTRAIT_CUTOUT_RISE = { m: 83, s: 66 };
-  const PORTRAIT_CAROUSEL_CLEAR = 52;
+  /** Breathing room between carousel row above and tallest cutout head (all shows). */
+  const PORTRAIT_CAROUSEL_CLEAR = 30;
+  /** Below card + glow before Suggested rail heading (blur bleed + rail gap). */
+  const PORTRAIT_SLOT_PAD_BOTTOM = 44;
+  const PORTRAIT_CARD_ASPECT = 555 / 370;
+
+  function portraitCardHeight(cardW = 370) {
+    return Math.round(cardW * PORTRAIT_CARD_ASPECT);
+  }
+
+  function portraitCutoutHeadAbovePx(key, bp360 = false) {
+    const rise = portraitCutoutRise(bp360);
+    const cardW = bp360 ? 296 : 370;
+    const cardH = portraitCardHeight(cardW);
+    const pct = portraitCutoutPct(key, bp360);
+    if (!pct || pct.top == null) return rise;
+    const topPct = parseFloat(String(pct.top)) / 100;
+    const windowH = cardH + rise;
+    const imageTopY = -rise + topPct * windowH;
+    return Math.min(rise, Math.max(0, -imageTopY));
+  }
+
+  function portraitMaxCutoutHeadAbove(bp360 = false) {
+    const order = window.CUT_ORDER || Object.keys(PORTRAIT_CUTOUTS);
+    let max = 0;
+    for (const key of order) max = Math.max(max, portraitCutoutHeadAbovePx(key, bp360));
+    return max;
+  }
+
+  /** Mobile App portrait slot gutters (scale × Pro 370 card). */
+  function appPortraitSlotPads(bp360 = false, scale = 1) {
+    const rise = portraitCutoutRise(bp360);
+    const head = portraitMaxCutoutHeadAbove(bp360);
+    const padTop = Math.round((head + PORTRAIT_CAROUSEL_CLEAR) * scale);
+    const padBottom = Math.round(PORTRAIT_SLOT_PAD_BOTTOM * scale);
+    return { padTop, padBottom, rise: Math.round(rise * scale) };
+  }
 
   const portraitCtaWidth = (key, bp360) => {
     const w600 = { baywatch: 202, murder: 161, doc: 186, bear: 158, bestmed: 161, sports: 202, news: 202 };
@@ -256,9 +292,11 @@
     const s = SHOWS[key];
     return `
       <div class="cp-w-card-win">
-        <div class="cp-w-plate">
-          <img class="cp-w-art" src="${TV.root}${s.img.hero}" alt="">
-          <video class="cp-w-video" muted playsinline loop preload="auto"></video>
+        <div class="cp-w-media-shell">
+          <div class="cp-w-plate">
+            <img class="cp-w-art" src="${TV.root}${s.img.hero}" alt="">
+            <video class="cp-w-video" muted playsinline loop preload="auto"></video>
+          </div>
         </div>
         <div class="cp-w-corner" aria-hidden="true"></div>
       </div>`;
@@ -373,7 +411,8 @@
     ctaPrimary, ctaSecondary, plateStyle, frameVars, webPlateVars, showSkinVars, skinStyle, webMetaRow, webCtaRow,
     webPortraitMediaHtml, webPortraitPlateHtml, portraitInteriorHtml, appPortraitRestHtml, appPortraitCutoutHtml,
     webWideCardBlock, webWideCutoutBlock, webWideUnitHtml, verticalMediaHtml, verticalCardBodyHtml,
-    CARD, ORDER: window.CUT_ORDER, PORTRAIT_MATTE, PORTRAIT_CUTOUT_RISE, PORTRAIT_CAROUSEL_CLEAR, portraitCutoutRise,
+    CARD, ORDER: window.CUT_ORDER, PORTRAIT_MATTE, PORTRAIT_CUTOUT_RISE, PORTRAIT_CAROUSEL_CLEAR, PORTRAIT_SLOT_PAD_BOTTOM,
+    portraitCutoutRise, portraitCutoutHeadAbovePx, portraitMaxCutoutHeadAbove, appPortraitSlotPads, portraitCardHeight,
     portraitHeroBg, PORTRAIT_PLATE_ROOT
   };
 })();

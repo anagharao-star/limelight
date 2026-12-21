@@ -288,10 +288,16 @@ html.cv-mobile #cp-mobile-root {
   height: var(--cp-card-win-h, 100%);
   top: auto;
 }
-.cp-w-wide .cp-w-glow { z-index: 0; }
+.cp-w-wide .cp-w-glow {
+  z-index: 0;
+  overflow: hidden;
+  border-radius: var(--cp-card-r, 35px);
+  clip-path: inset(0 round var(--cp-card-r, 35px));
+}
 .cp-w-lr-root {
   overflow: hidden;
   border-radius: var(--cp-card-r, 35px);
+  clip-path: inset(0 round var(--cp-card-r, 35px));
   z-index: 1;
   isolation: isolate;
   transform: translateZ(0);
@@ -305,8 +311,25 @@ html.cv-mobile #cp-mobile-root {
   inset: 0;
   border-radius: var(--cp-card-r, 35px);
   overflow: hidden;
+  clip-path: inset(0 round var(--cp-card-r, 35px));
   z-index: 1;
   background: var(--card-fill, #121212);
+  isolation: isolate;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+/* Clips scaled plate + HW video — prevents square top-left/right leaks at 1280/960. */
+.cp-w-media-shell {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: var(--cp-card-r, 35px);
+  clip-path: inset(0 round var(--cp-card-r, 35px));
+  isolation: isolate;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  contain: paint;
 }
 .cp-w-corner {
   position: absolute;
@@ -314,6 +337,8 @@ html.cv-mobile #cp-mobile-root {
   pointer-events: none;
   z-index: 4;
   border-radius: var(--cp-card-r, 35px);
+  overflow: hidden;
+  clip-path: inset(0 round var(--cp-card-r, 35px));
   background: linear-gradient(72deg,
     rgba(0, 0, 0, .91) 0%, rgba(0, 0, 0, .74) 8%, rgba(var(--base), .86) 15%, rgba(var(--base), .77) 22%,
     rgba(var(--base2), .55) 28%, rgba(var(--base2), .27) 35%, transparent 47%);
@@ -322,6 +347,9 @@ html.cv-mobile #cp-mobile-root {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  border-radius: var(--cp-card-r, 35px);
+  overflow: hidden;
+  clip-path: inset(0 round var(--cp-card-r, 35px));
   background: linear-gradient(72deg,
     rgba(0, 0, 0, .91) 0%, rgba(0, 0, 0, .74) 8%, rgba(var(--base), .86) 15%, rgba(var(--base), .77) 22%,
     rgba(var(--base2), .55) 28%, rgba(var(--base2), .27) 35%, transparent 47%);
@@ -329,9 +357,13 @@ html.cv-mobile #cp-mobile-root {
 .cp-w-cutout-wrap {
   pointer-events: none;
   overflow: visible;
-  clip-path: inset(-500px 0 0 0 round 0 0 var(--cp-card-r) var(--cp-card-r));
+  /* No bottom-only clip — that leaves a straight left edge through top-left/top-right (1280/960). */
   transition: opacity var(--cp-cut-out, 550ms) var(--cp-e, cubic-bezier(.22, 1, .36, 1)),
     transform var(--cp-cut-out, 550ms) var(--cp-e, cubic-bezier(.22, 1, .36, 1));
+}
+.cp-w-cutout-wrap > .cp-w-plate {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.92) 68%, transparent 82%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.92) 68%, transparent 82%);
 }
 .cp-w-plate {
   position: absolute;
@@ -354,7 +386,10 @@ html.cv-mobile #cp-mobile-root {
   display: block;
   object-fit: cover;
   object-position: center center;
+  border-radius: var(--cp-card-r, 35px);
   filter: saturate(1.06) contrast(1.03) brightness(.96);
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }
 .cp-w-wide[data-show="baywatch"] .cp-w-glow {
   opacity: calc(var(--glow-op, .76) * 0.82);
@@ -370,9 +405,7 @@ html.cv-mobile #cp-mobile-root {
   opacity: 0;
   transition: opacity var(--cp-cross, 600ms) var(--cp-e, cubic-bezier(.22, 1, .36, 1));
   z-index: 2;
-  border-radius: inherit;
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
+  border-radius: var(--cp-card-r, 35px);
 }
 .cp-w-lock {
   position: absolute; left: clamp(14px, 5.2%, 32px); right: clamp(14px, 8%, 44px); bottom: clamp(12px, 6.5%, 24px);
@@ -439,6 +472,7 @@ html.cv-mobile #cp-mobile-root {
 
 /* Portrait Web card (600 / 360) — Figma cutout breakout + Paramount+ dissolve */
 .cp-w-narrow-card {
+  --cp-card-r: 16px;
   --cp-cut-rise: 83px;
   --cp-cut-radius: 16px;
   --cp-e: cubic-bezier(.22, 1, .36, 1);
@@ -452,6 +486,9 @@ html.cv-mobile #cp-mobile-root {
   border-radius: 16px;
   box-sizing: border-box;
   background: var(--cp-matte, #121212);
+  isolation: isolate;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card {
   --cp-cut-rise: 66px;
@@ -464,6 +501,8 @@ html.cv-mobile #cp-mobile-root {
   position: absolute;
   inset: 0;
   border-radius: 16px;
+  overflow: hidden;
+  clip-path: inset(0 round 16px);
   pointer-events: none;
   z-index: 0;
 }
@@ -492,6 +531,9 @@ html.cv-mobile #cp-mobile-root {
   z-index: 1;
   border-radius: 16px;
   overflow: visible;
+  isolation: isolate;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }
 .cp-w-portrait-media {
   position: absolute;
@@ -500,7 +542,10 @@ html.cv-mobile #cp-mobile-root {
   z-index: 1;
   background: var(--card-fill, var(--cp-matte, #121212));
   border-radius: 16px;
+  clip-path: inset(0 round 16px);
   isolation: isolate;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }
 .cp-w-portrait-bg--soft {
   filter: blur(10px) brightness(0.82) saturate(1.08) contrast(1.02);
@@ -512,6 +557,7 @@ html.cv-mobile #cp-mobile-root {
   inset: 0;
   border-radius: 16px;
   overflow: hidden;
+  clip-path: inset(0 round 16px);
   z-index: 1;
   isolation: isolate;
   transform: translateZ(0);
@@ -524,7 +570,10 @@ html.cv-mobile #cp-mobile-root {
   height: 100%;
   object-fit: cover;
   object-position: center center;
+  border-radius: 16px;
   filter: saturate(1.12) contrast(1.04) brightness(1.02);
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
   transition: opacity var(--cp-cross, 600ms) var(--cp-e, cubic-bezier(.22, 1, .36, 1));
 }
 .cp-w-progressive-blur {
@@ -534,12 +583,15 @@ html.cv-mobile #cp-mobile-root {
   pointer-events: none;
   border-radius: 16px;
   overflow: hidden;
+  clip-path: inset(0 round 16px);
 }
 .cp-w-portrait-plate > .cp-w-portrait-scrim,
 .cp-w-portrait-plate > .cp-w-portrait-v2-scrim {
   position: absolute;
   inset: 0;
   border-radius: 16px;
+  overflow: hidden;
+  clip-path: inset(0 round 16px);
   pointer-events: none;
 }
 .cp-w-portrait-plate > .cp-w-portrait-scrim {
@@ -613,15 +665,15 @@ html.cv-mobile #cp-mobile-root {
   object-position: center 22%;
   z-index: 2;
   opacity: 0;
+  border-radius: 16px;
   transition: opacity .55s cubic-bezier(.22, 1, .36, 1), height .55s cubic-bezier(.22, 1, .36, 1);
   filter: saturate(1.12) contrast(1.04) brightness(1.02);
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }
 .cp-w-narrow-card.is-playing .cp-w-video {
   opacity: 1;
   height: 100%;
-  border-radius: inherit;
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
 }
 .cp-w-portrait-body .cp-meta,
 .cp-w-portrait-body .cp-m-callout,
@@ -643,12 +695,16 @@ html.cv-mobile #cp-mobile-root {
   transform: none;
   pointer-events: auto;
 }
-.cp-w-narrow-card.is-playing .cp-w-portrait-body .cp-m-title-logo {
-  transition: transform var(--cp-cross, 600ms) var(--cp-e, cubic-bezier(.22, 1, .36, 1));
-  transform: translateY(4px) scale(0.98);
+/* Narrow portrait logos stay fixed (match Mobile App — no Rest ↔ Autoplay shift). */
+.cp-w-narrow-card .cp-m-title-logo {
+  transition: none;
+  transform: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
+.cp-w-narrow-card.is-playing .cp-w-portrait-body .cp-m-title-logo,
 .cp-w-narrow-card.is-playing[data-show="news"] .cp-w-portrait-body .cp-m-title-logo {
-  transform: translateY(4px) scale(0.98);
+  transform: none;
 }
 .cp-portrait-cutout-window {
   position: absolute;
@@ -660,8 +716,8 @@ html.cv-mobile #cp-mobile-root {
   z-index: 3;
   pointer-events: none;
   overflow: visible;
-  clip-path: inset(-120px 0 0 0);
-  border-radius: 0 0 var(--cp-cut-radius, 16px) var(--cp-cut-radius, 16px);
+  clip-path: none;
+  border-radius: 0;
   transition: opacity .5s cubic-bezier(.22, 1, .36, 1);
 }
 .cp-w-portrait-cut {
@@ -716,19 +772,20 @@ html.cv-mobile #cp-mobile-root {
   bottom: 0;
   z-index: 10;
   width: 330px;
-  max-width: calc(100% - 24px);
+  max-width: calc(100% - 32px);
   padding: 0 0 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 10px;
+  gap: 8px;
   box-sizing: border-box;
 }
 .cp-w-narrow-card .cp-m-title-logo {
   max-width: 225px;
   max-height: 80px;
   object-fit: contain;
+  object-position: center bottom;
 }
 .cp-w-narrow-card[data-show="baywatch"] .cp-m-title-logo,
 .cp-w-narrow-card[data-show="bear"] .cp-m-title-logo { max-width: 225px; }
@@ -764,30 +821,21 @@ html.cv-mobile #cp-mobile-root {
   flex: none;
   width: 48px;
   height: 48px;
-  background: rgba(0, 0, 0, .32);
-  border: 1px solid rgba(255, 255, 255, .28);
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 .cp-w-scene[data-bp="360"] .cp-w-portrait-body {
-  width: 264px;
+  width: calc(100% - 32px);
+  max-width: 264px;
   gap: 8px;
-  padding-bottom: 16px;
+  padding-bottom: 20px;
 }
-.cp-w-scene[data-bp="360"] .cp-w-portrait-body .cp-m-actions { gap: 10px; }
-.cp-w-scene[data-bp="360"] .cp-m-title-logo { max-height: 64px; max-width: 180px; }
+.cp-w-scene[data-bp="360"] .cp-w-portrait-body .cp-m-actions { gap: 12px; }
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="baywatch"] .cp-m-title-logo,
-.cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="bear"] .cp-m-title-logo { max-width: 180px; }
-.cp-w-scene[data-bp="360"] .cp-w-narrow-card:not([data-show="baywatch"]):not([data-show="bear"]) .cp-m-title-logo { max-width: 144px; }
-.cp-w-scene[data-bp="360"] .cp-w-narrow-card .cp-meta { font-size: 9px; }
-.cp-w-scene[data-bp="360"] .cp-w-narrow-card .cp-m-callout { font-size: 11.2px; letter-spacing: .6px; }
-.cp-w-scene[data-bp="360"] .cp-w-narrow-card .cp-cta-primary {
-  height: 38px;
-  border-radius: 6px;
-  font-size: 11.8px;
-  padding: 0 14px;
-  white-space: nowrap;
-  letter-spacing: 0.02em;
-}
-.cp-w-scene[data-bp="360"] .cp-w-narrow-card .cp-cta-glass { width: 38px; height: 38px; }
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="bear"] .cp-m-title-logo { max-width: 225px; }
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card:not([data-show="baywatch"]):not([data-show="bear"]) .cp-m-title-logo { max-width: 180px; }
 
 /* Review bar: Web breakpoint segmented control */
 .cp-bp-grp { display: flex; align-items: center; gap: 6px; flex-shrink: 1; min-width: 0; }
