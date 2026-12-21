@@ -147,6 +147,55 @@
   };
 
   /** Web 600/360 — bg clip + cutout + scrim over cutout (Figma). */
+  function mapWebPortraitToApp(html) {
+    return html
+      .replace(/cp-w-portrait-media/g, 'app-ll-portrait-media')
+      .replace(/cp-p-clip/g, 'app-ll-p-clip')
+      .replace(/cp-w-portrait-bg/g, 'app-ll-hero')
+      .replace(/cp-w-portrait-scrim/g, 'app-ll-scrim')
+      .replace(/cp-p-cutout-wrap--sports/g, 'app-ll-cutout-wrap--sports')
+      .replace(/cp-p-cutout-wrap/g, 'app-ll-cutout-wrap')
+      .replace(/cp-w-portrait-cut/g, 'app-ll-cutout')
+      .replace(/cp-w-video/g, 'app-ll-rest-video');
+  }
+
+  const APP_POSTER_SOLO = new Set(['doc', 'news']);
+
+  /** App 370×555 rest — Baywatch/sports: Web plate; doc/news: clipped 2:3 poster; others: poster + body overlay. */
+  function appPortraitRestHtml(key) {
+    if (key === 'sports') return mapWebPortraitToApp(webPortraitMediaHtml(key));
+    if (key === 'baywatch') return mapWebPortraitToApp(webPortraitMediaHtml(key));
+
+    const s = SHOWS[key];
+    const scrim = '<div class="app-ll-scrim" aria-hidden="true"></div>';
+    const poster = s.img.poster || s.img.hero;
+
+    if (APP_POSTER_SOLO.has(key)) {
+      const bgPos = key === 'doc' ? 'center 6%' : 'center 14%';
+      return `<div class="app-ll-portrait-media app-ll-portrait-media--poster-solo">
+        <div class="app-ll-p-clip">
+          <img class="app-ll-hero" src="${TV.root}${poster}" alt="" style="object-position:${bgPos}">
+        </div>
+        ${scrim}
+      </div>`;
+    }
+
+    const cutSrc = s.img.overlay || (s.cut && s.cut.cut) || '';
+    const bgPos = {
+      murder: 'center 22%',
+      bear: 'center 20%',
+      bestmed: 'center 18%'
+    }[key] || 'center 20%';
+
+    return `<div class="app-ll-portrait-media">
+      <div class="app-ll-p-clip">
+        <img class="app-ll-hero" src="${TV.root}${poster}" alt="" style="object-position:${bgPos}">
+      </div>
+      ${cutSrc ? `<div class="app-ll-cutout-wrap app-ll-cutout-wrap--overlay"><img class="app-ll-cutout" src="${TV.root}${cutSrc}" alt=""></div>` : ''}
+      ${scrim}
+    </div>`;
+  }
+
   function webPortraitMediaHtml(key) {
     const scrim = '<div class="cp-w-portrait-scrim" aria-hidden="true"></div>';
     if (key === 'sports') {
@@ -214,6 +263,6 @@
   window.CutoutPlatformData = {
     esc, MOBILE_META, matteFromShow, portraitMatte, mobileAssets, statusUpper, metaRowHtml, ctaPrimary, ctaSecondary,
     plateStyle, frameVars, webPlateVars, showSkinVars, skinStyle, webMetaRow, webCtaRow,
-    webPortraitMediaHtml, verticalMediaHtml, verticalCardBodyHtml, CARD, ORDER: window.CUT_ORDER
+    webPortraitMediaHtml, appPortraitRestHtml, verticalMediaHtml, verticalCardBodyHtml, CARD, ORDER: window.CUT_ORDER
   };
 })();

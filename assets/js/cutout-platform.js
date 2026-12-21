@@ -41,7 +41,7 @@
 
   function currentShowIdx() {
     if (view === 'web' && window.CutoutWeb) return CutoutWeb.getShowIdx();
-    if (view === 'mobile' && window.CutoutMobile) return CutoutMobile.getShowIdx();
+    if (view === 'mobile' && window.AppCutout) return AppCutout.getShowIdx();
     const p = TV.cfg && TV.cfg.pick;
     return p && p.value != null ? p.value : 0;
   }
@@ -49,7 +49,7 @@
   function setShowIdx(n) {
     const next = (n + ORDER.length) % ORDER.length;
     if (view === 'web' && window.CutoutWeb) CutoutWeb.setShow(next);
-    else if (view === 'mobile' && window.CutoutMobile) CutoutMobile.setShow(next);
+    else if (view === 'mobile' && window.AppCutout) AppCutout.setShow(next);
     else if (TV.pick) TV.pick(next, 0);
     else syncPickBar(next);
     return next;
@@ -75,7 +75,7 @@
     p.onPick = n => {
       if (view === 'lr') { orig(n); return; }
       if (view === 'web' && window.CutoutWeb) CutoutWeb.setShow(n);
-      else if (view === 'mobile' && window.CutoutMobile) CutoutMobile.setShow(n);
+      else if (view === 'mobile' && window.AppCutout) AppCutout.setShow(n);
     };
     syncPickBar(currentShowIdx());
   }
@@ -108,6 +108,67 @@
       sync(b.dataset.bp);
     });
     sync(CutoutWeb.getBreakpoint());
+  }
+
+  function appControlsHtml() {
+    return `<div class="grp cp-app-grp" role="group" aria-label="App preview">
+      <div class="cp-app-seg" data-app-seg="size">
+        <button type="button" data-val="pro" class="on">Pro</button>
+        <button type="button" data-val="max">Max</button>
+      </div>
+      <div class="cp-app-seg" data-app-seg="orientation">
+        <button type="button" data-val="portrait" class="on">Portrait</button>
+        <button type="button" data-val="landscape">Landscape</button>
+      </div>
+      <div class="cp-app-seg" data-app-seg="ll">
+        <button type="button" data-val="rest">Rest</button>
+        <button type="button" data-val="v2">Video v2</button>
+      </div>
+    </div>`;
+  }
+
+  function bindAppControls(bar) {
+    const grp = bar.querySelector('.cp-app-grp');
+    if (!grp || !window.AppCutout) return;
+    const syncSeg = (name, val) => {
+      const seg = grp.querySelector(`[data-app-seg="${name}"]`);
+      if (!seg) return;
+      seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.val === val));
+    };
+    window.CP_SYNC_APP_STATE = mode => {
+      if (mode === 'v2') syncSeg('ll', 'v2');
+      else if (mode === 'rest') syncSeg('ll', 'rest');
+    };
+    grp.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-val]');
+      if (!btn) return;
+      const seg = btn.closest('[data-app-seg]');
+      const kind = seg && seg.dataset.appSeg;
+      const val = btn.dataset.val;
+      if (kind === 'size') {
+        AppCutout.setDevice({ size: val });
+        syncSeg('size', val);
+      } else if (kind === 'orientation') {
+        AppCutout.setDevice({ orientation: val });
+        syncSeg('orientation', val);
+      } else if (kind === 'll') {
+        syncSeg('ll', val);
+        AppCutout.setLimelightState(val);
+      }
+    });
+  }
+
+  function injectAppControls(bar) {
+    if (view !== 'mobile' || bar.querySelector('.cp-app-grp')) return;
+    const node = document.createElement('div');
+    node.innerHTML = appControlsHtml().trim();
+    const grp = node.firstElementChild;
+    const bp = bar.querySelector('.cp-bp-grp');
+    const sw = bar.querySelector('.cp-sw-grp');
+    const anchor = bp || sw;
+    if (anchor) bar.insertBefore(grp, anchor);
+    else bar.appendChild(grp);
+    bindAppControls(bar);
   }
 
   function injectBpSwitcher(bar) {
@@ -151,8 +212,9 @@
       }
       if (view === 'mobile' && mobRoot) {
         mobRoot.hidden = false;
-        CutoutMobile.mount(mobRoot);
-        syncPickBar(CutoutMobile.getShowIdx());
+        AppCutout.mount(mobRoot);
+        syncPickBar(AppCutout.getShowIdx());
+        if (bar) injectAppControls(bar);
       }
     }
   }
