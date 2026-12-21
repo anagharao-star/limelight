@@ -27,6 +27,19 @@
   let reminded = new Set();
   let playing = false;
   let activeBp = BREAKPOINTS[0];
+  let hoverArmed = false;
+  let hoverTimer = 0;
+  let exitTimer = 0;
+  let rollTimer = 0;
+  let videoMuted = true;
+  const HOVER_MS = 320;
+  const EXIT_MS = 350;
+  const ROLL_MS = 720;
+
+  const MUTE_ICO = {
+    on: '<svg class="ico" viewBox="0 0 24 24"><path d="M11 5.8v12.4a.8.8 0 0 0 1.3.64l5.8-4.7a1 1 0 0 0 .4-.8v-.68a1 1 0 0 0-.4-.8l-5.8-4.7A.8.8 0 0 0 11 5.8z"/><path d="M18.5 8.5L21 11M21 8.5 18.5 11"/></svg>',
+    off: '<svg class="ico" viewBox="0 0 24 24"><path d="M11 5.8v12.4a.8.8 0 0 0 1.3.64l5.8-4.7a1 1 0 0 0 .4-.8v-.68a1 1 0 0 0-.4-.8l-5.8-4.7A.8.8 0 0 0 11 5.8z"/><path d="M4.5 9.5v5"/><path d="M19.5 9.5a4.5 4.5 0 0 1 0 5M16.5 7.8a7.5 7.5 0 0 1 0 8.4"/></svg>'
+  };
 
   function bpById(id) {
     return BREAKPOINTS.find(b => b.id === id) || BREAKPOINTS[0];
@@ -49,43 +62,34 @@
     return bp.mode === 'wide';
   }
 
-  function clipPaths() {
-    const cR = 1920 - (CARD.x + CARD.w);
-    const clipWin = `inset(${CARD.y}px ${cR}px ${1080 - CARD.y - CARD.h}px ${CARD.x}px round ${CARD.r}px)`;
-    const clipCut = `inset(0px ${cR}px ${1080 - CARD.y - CARD.h}px ${CARD.x}px round 0px 0px ${CARD.r}px ${CARD.r}px)`;
-    return { clipWin, clipCut };
-  }
-
-  function plateBlock(key, clipWin, clipCut) {
+  function webWideMediaBlock(key) {
     const s = SHOWS[key];
     const cut = s.cut && s.cut.cut ? s.cut.cut : null;
     return `
-      <div class="cp-w-lr-canvas">
-        <div class="cp-w-win" style="clip-path:${clipWin}">
-          <div class="cp-w-plate" style="${D.plateStyle(s)}">
-            <img class="cp-w-art" src="${TV.root}${s.img.hero}" alt="">
-            <video class="cp-w-video" muted playsinline preload="auto"></video>
-          </div>
+      <div class="cp-w-card-win">
+        <div class="cp-w-plate">
+          <img class="cp-w-art" src="${TV.root}${s.img.hero}" alt="">
+          <video class="cp-w-video" muted playsinline loop preload="auto"></video>
         </div>
-        ${cut ? `<div class="cp-w-cutwin" style="clip-path:${clipCut}">
-          <div class="cp-w-plate" style="${D.plateStyle(s)}">
-            <img class="cp-w-cut-art" src="${TV.root}${cut}" alt="">
-          </div>
-        </div>` : ''}
-      </div>`;
+      </div>
+      ${cut ? `<div class="cp-w-cutout-wrap"><div class="cp-w-plate"><img class="cp-w-cut-art" src="${TV.root}${cut}" alt=""></div></div>` : ''}`;
+  }
+
+  function muteBtn() {
+    return `<button type="button" class="cp-w-btn icon cp-w-mute" data-act="mute" aria-label="${videoMuted ? 'Unmute' : 'Mute'}">${videoMuted ? MUTE_ICO.on : MUTE_ICO.off}</button>`;
   }
 
   function widescreenUnit(key) {
     const s = SHOWS[key];
     const skin = D.skinStyle(s);
     const on = added.has(key);
-    const { clipWin, clipCut } = clipPaths();
-    return `
+  return `
       <div class="cp-w-unit cp-w-wide" data-show="${key}" style="${skin}">
-        <div class="cp-w-glow" aria-hidden="true"><i class="cp-w-halo"></i><i class="cp-w-crown"></i></div>
+        <div class="cp-w-glow" aria-hidden="true"><i class="cp-w-halo"></i></div>
         <div class="cp-w-lr-root">
-          ${plateBlock(key, clipWin, clipCut)}
-          <div class="cp-w-corner" aria-hidden="true"></div>
+          ${webWideMediaBlock(key)}
+          <div class="cp-w-card-scrim" aria-hidden="true"></div>
+          ${muteBtn()}
         </div>
         <div class="cp-w-lock">
           <img class="cp-w-logo" src="${TV.root}${s.img.logo}" alt="${D.esc(s.title)}">
@@ -110,6 +114,7 @@
       <article class="cp-w-narrow-card" data-show="${key}" style="${skin};--cp-matte:${tone.css};--cp-matte2:${tone.css2};--cp-bleed:${tone.bleed}">
         <div class="cp-w-narrow-glow" aria-hidden="true"></div>
         ${D.webPortraitMediaHtml(key)}
+        ${muteBtn()}
         <div class="cp-w-portrait-body">
           <img class="cp-m-title-logo" src="${TV.root}${s.img.logo}" alt="${D.esc(s.title)}">
           ${D.metaRowHtml(m.parts, m.racing)}
@@ -122,6 +127,19 @@
       </article>`;
   }
 
+  function slotGutters(sh, narrow = false) {
+    if (narrow) {
+      return {
+        top: Math.round(Math.max(36, Math.min(72, sh * 0.09))),
+        bottom: Math.round(Math.max(22, Math.min(48, sh * 0.038)))
+      };
+    }
+    return {
+      top: Math.round(Math.max(30, Math.min(58, sh * 0.055))),
+      bottom: Math.round(Math.max(20, Math.min(44, sh * 0.034)))
+    };
+  }
+
   function applyWideScale() {
     const wide = unitEl && unitEl.querySelector('.cp-w-wide');
     if (!wide || !slotEl) return;
@@ -132,38 +150,55 @@
     if (!sw || !sh) return;
     const key = ORDER[showIdx];
     const outPx = (SHOWS[key]?.cut?.out) ?? 90;
-    const ls = (sw / CARD.w) * 1.012;
-    const breakout = outPx * ls;
-    const topGap = 28;
-    let lift = Math.round(Math.max(36, Math.min(88, 18 + sh * 0.042 + 26 * ls))) + (activeBp.liftExtra || 0);
-    let ch;
-    if (activeBp.id === '1280') {
-      lift = 34;
-      ch = Math.min(sh - lift, sw * (CARD.h / CARD.w));
-    } else {
-      const maxByVertical = sh - lift - breakout - topGap;
-      ch = Math.min(sw / 2.4, sh * 0.77, maxByVertical);
-    }
+    const { top: topGap, bottom: bottomGap } = slotGutters(sh);
+    let lift = Math.round(Math.max(26, Math.min(64, sh * 0.036))) + (activeBp.liftExtra || 0);
+    if (activeBp.id === '1280') lift = 28;
+    if (activeBp.id === '960') lift = Math.min(lift, 32);
+
+    const availH = Math.max(96, sh - lift - topGap - bottomGap);
+    const outRatio = outPx / CARD.h;
+    const cardWinH = availH / (1 + outRatio);
+    const breakout = outPx * (cardWinH / CARD.h);
+    const scaleY = cardWinH / CARD.h;
+
+    const cardWinHpx = Math.round(cardWinH);
+    const cardRpx = Math.max(12, Math.round(CARD.r * scaleY));
     slotEl.style.setProperty('--cp-slot-lift', `${lift}px`);
     wide.style.width = '100%';
-    wide.style.height = `${Math.max(ch, 120)}px`;
+    wide.style.height = `${cardWinHpx}px`;
     wide.style.aspectRatio = 'auto';
-    host.style.setProperty('--cp-lr-scale', ls.toFixed(6));
+    wide.style.setProperty('--cp-card-win-h', `${cardWinHpx}px`);
+    wide.style.setProperty('--cp-card-r', `${cardRpx}px`);
+    wide.style.setProperty('--cp-breakout', `${Math.round(breakout)}px`);
+    const plate = D.webPlateVars(SHOWS[key], sw, cardWinHpx);
+    Object.entries(plate).forEach(([k, v]) => wide.style.setProperty(k, v));
   }
 
   function applyNarrowScale() {
     const card = unitEl && unitEl.querySelector('.cp-w-narrow-card');
     if (!card || !slotEl || !activeBp.narrow) return;
     const spec = activeBp.narrow;
+    const sw = slotEl.clientWidth;
     const sh = slotEl.clientHeight;
-    const lift = Math.round(Math.max(20, sh * 0.06));
+    const { top: topGap, bottom: bottomGap } = slotGutters(sh, true);
+    const lift = Math.round(Math.max(18, sh * 0.04));
+    const cutoutOverhang = 0.17;
+    const availH = Math.max(80, sh - lift - topGap - bottomGap);
+    const maxW = sw * spec.widthPct;
+    let cardW = maxW;
+    let cardH = cardW * (spec.h / spec.w);
+    const totalH = cardH * (1 + cutoutOverhang);
+    if (totalH > availH) {
+      cardH = availH / (1 + cutoutOverhang);
+      cardW = cardH * (spec.w / spec.h);
+    }
     slotEl.style.setProperty('--cp-slot-lift', `${lift}px`);
-    card.style.width = `${spec.widthPct * 100}%`;
-    card.style.marginLeft = `${spec.leftPct * 100}%`;
+    card.style.width = `${cardW}px`;
+    card.style.marginLeft = `${spec.leftPct * sw}px`;
     card.style.marginRight = 'auto';
-    card.style.aspectRatio = `${spec.w} / ${spec.h}`;
-    card.style.height = 'auto';
-    card.style.maxHeight = `calc(100% - ${lift}px)`;
+    card.style.aspectRatio = 'auto';
+    card.style.height = `${Math.round(cardH)}px`;
+    card.style.maxHeight = `${Math.round(availH)}px`;
   }
 
   function applyLayoutScale() {
@@ -215,10 +250,10 @@
     const narrow = narrowUnit(key);
     const html = `<div class="cp-w-unit-stack">${wide}${narrow}</div>`;
     const done = () => {
-      const w = unitEl.querySelector('.cp-w-wide');
-      if (w) w.classList.toggle('is-playing', playing);
       applyLayoutScale();
+      wireVideoNodes();
       bindUnit();
+      if (playing) beginPlay();
     };
     if (crossfade) {
       unitEl.classList.add('is-crossfading');
@@ -237,31 +272,133 @@
     if (window.CP_SYNC_TITLE_SELECT) CP_SYNC_TITLE_SELECT(showIdx);
   }
 
-  function resetPlay() {
-    playing = false;
-    const v = unitEl && unitEl.querySelector('.cp-w-video');
-    if (v) { v.pause(); v.removeAttribute('src'); }
-    if (unitEl) paintUnit();
+  function activeCard() {
+    if (!unitEl) return null;
+    return isWide() ? unitEl.querySelector('.cp-w-wide') : unitEl.querySelector('.cp-w-narrow-card');
   }
 
-  function startPlay() {
-    if (!isWide()) return;
-    const key = ORDER[showIdx];
-    const s = SHOWS[key];
-    playing = true;
-    paintUnit();
-    const v = unitEl.querySelector('.cp-w-video');
+  function activeVideo() {
+    return activeCard()?.querySelector('.cp-w-video') || null;
+  }
+
+  function clearPlayTimers() {
+    clearTimeout(hoverTimer);
+    clearTimeout(exitTimer);
+    clearTimeout(rollTimer);
+    hoverTimer = exitTimer = rollTimer = 0;
+  }
+
+  function syncVideoShow(v) {
+    if (!v) return;
+    const s = SHOWS[ORDER[showIdx]];
     TV.setMedia(v, s);
-    if (TV.hasMedia(v)) { v.currentTime = 0; v.play().catch(() => {}); }
-    unitEl.querySelector('.cp-w-wide')?.classList.add('is-playing');
+    v.muted = videoMuted;
+    v.loop = true;
+    v.playsInline = true;
+  }
+
+  function setPlaying(on) {
+    playing = on;
+    activeCard()?.classList.toggle('is-playing', on);
+  }
+
+  function updateMuteUi() {
+    const btn = unitEl?.querySelector('[data-act="mute"]');
+    if (!btn) return;
+    btn.setAttribute('aria-label', videoMuted ? 'Unmute' : 'Mute');
+    btn.innerHTML = videoMuted ? MUTE_ICO.on : MUTE_ICO.off;
+  }
+
+  function preroll() {
+    const v = activeVideo();
+    if (!v || !TV.hasMedia(v)) return;
+    syncVideoShow(v);
+    try { v.currentTime = 0; } catch (e) { /* seek blocked */ }
+    const p = v.play();
+    if (p && p.catch) p.catch(() => {});
+    clearTimeout(rollTimer);
+    rollTimer = setTimeout(() => {
+      rollTimer = 0;
+      if (!playing && v) v.pause();
+    }, ROLL_MS);
+  }
+
+  function beginPlay() {
+    hoverTimer = 0;
+    const v = activeVideo();
+    if (!v || !TV.hasMedia(v)) return;
+    clearTimeout(rollTimer);
+    rollTimer = 0;
+    setPlaying(true);
+    syncVideoShow(v);
+    const p = v.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+
+  function resetPlay() {
+    clearPlayTimers();
+    setPlaying(false);
+    const v = activeVideo();
+    if (v) {
+      v.pause();
+      try { v.currentTime = 0; } catch (e) { /* */ }
+    }
+  }
+
+  function scheduleHoverPlay() {
+    clearTimeout(hoverTimer);
+    if (playing || !hoverArmed) return;
+    const v = activeVideo();
+    if (!v || !TV.hasMedia(v)) return;
+    hoverTimer = setTimeout(() => {
+      hoverTimer = 0;
+      if (hoverArmed) beginPlay();
+    }, HOVER_MS);
+  }
+
+  function armHover() {
+    hoverArmed = true;
+    preroll();
+    scheduleHoverPlay();
+  }
+
+  function disarmHover() {
+    hoverArmed = false;
+    clearTimeout(hoverTimer);
+    hoverTimer = 0;
+    clearTimeout(rollTimer);
+    rollTimer = 0;
+    if (!playing) {
+      const v = activeVideo();
+      if (v) { v.pause(); try { v.currentTime = 0; } catch (e) { /* */ } }
+      return;
+    }
+    clearTimeout(exitTimer);
+    exitTimer = setTimeout(() => {
+      exitTimer = 0;
+      resetPlay();
+    }, EXIT_MS);
+  }
+
+  function wireVideoNodes() {
+    unitEl?.querySelectorAll('.cp-w-video').forEach(v => syncVideoShow(v));
+    updateMuteUi();
+    setPlaying(false);
   }
 
   function bindUnit() {
     if (!unitEl) return;
-    unitEl.querySelectorAll('.cp-w-btn, .cp-cta-primary').forEach(btn => {
-      btn.addEventListener('click', () => {
+    unitEl.querySelectorAll('.cp-w-btn, .cp-cta-primary, .cp-cta-glass').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
         const key = ORDER[showIdx];
         const act = btn.dataset.act;
+        if (act === 'mute') {
+          videoMuted = !videoMuted;
+          activeVideo() && (activeVideo().muted = videoMuted);
+          updateMuteUi();
+          return;
+        }
         if (act === 'add') {
           added.has(key) ? added.delete(key) : added.add(key);
           paintUnit();
@@ -279,7 +416,7 @@
         }
         if (act === 'watch' || act === 'primary') {
           if (playing) resetPlay();
-          else startPlay();
+          else beginPlay();
         }
       });
     });
@@ -310,14 +447,25 @@
     addEventListener('resize', () => relayoutAfterBg());
 
     unitEl.addEventListener('mousemove', e => {
-      if (playing) return;
-      const el = isWide() ? unitEl.querySelector('.cp-w-wide') : unitEl.querySelector('.cp-w-narrow-card');
+      const el = activeCard();
       if (!el) return;
       const r = el.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width - .5;
       const py = (e.clientY - r.top) / r.height - .5;
       el.style.setProperty('--cp-parx', String(px * 5));
       el.style.setProperty('--cp-pary', String(py * 3));
+      if (!hoverArmed) armHover();
+      else scheduleHoverPlay();
+    });
+
+    unitEl.addEventListener('mouseenter', () => armHover());
+    unitEl.addEventListener('mouseleave', () => disarmHover());
+
+    document.addEventListener('visibilitychange', () => {
+      const v = activeVideo();
+      if (!v) return;
+      if (document.hidden) v.pause();
+      else if (playing) v.play().catch(() => {});
     });
   }
 
@@ -325,6 +473,7 @@
     const bp = bpById(id);
     if (bp.id === activeBp.id) return activeBp.id;
     resetPlay();
+    hoverArmed = false;
     applyBreakpoint(bp);
     return bp.id;
   }
@@ -332,7 +481,8 @@
   function setShow(n) {
     const next = Math.max(0, Math.min(ORDER.length - 1, n));
     if (next === showIdx) { syncPick(); return showIdx; }
-    playing = false;
+    resetPlay();
+    hoverArmed = false;
     showIdx = next;
     paintUnit(true);
     syncPick();
