@@ -1,11 +1,12 @@
 import { chromium } from '@playwright/test';
 import { createServer } from 'http';
-import { readFileSync } from 'fs';
+import { readFileSync, mkdirSync } from 'fs';
 import { join, extname } from 'path';
 import { fileURLToPath } from 'url';
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const out = '/opt/cursor/artifacts';
+mkdirSync(out, { recursive: true });
 
 const mime = {
   '.html': 'text/html',
@@ -39,15 +40,24 @@ const base = `http://127.0.0.1:${PORT}/prototypes/c-cutout.html?view=web`;
 const browser = await chromium.launch();
 const page = await browser.newPage();
 
-async function scrollToLimelight() {
+/** Frame Limelight with Top 10 above and Game Recaps below visible. */
+async function scrollToLimelightFramed() {
   await page.evaluate(() => {
-    const slot = document.querySelector('.cp-w-slot');
-    if (!slot) return;
-    const r = slot.getBoundingClientRect();
-    const target = r.top + window.scrollY - (window.innerHeight - r.height) * 0.42;
-    window.scrollTo({ top: Math.max(0, target), behavior: 'instant' });
+    const scene = document.querySelector('.cp-w-scene');
+    const bg = document.querySelector('.cp-w-bg');
+    if (!scene || !bg || !bg.naturalHeight) return;
+    const imgH = bg.clientHeight;
+    const scale = imgH / bg.naturalHeight;
+    const sceneStyle = getComputedStyle(scene);
+    const slotTop = parseFloat(sceneStyle.getPropertyValue('--cp-slot-top') || '0.54');
+    const slotH = parseFloat(sceneStyle.getPropertyValue('--cp-slot-height') || '0.28');
+    const yTop = slotTop * imgH - scale * 100;
+    const yBot = (slotTop + slotH) * imgH + scale * 88;
+    const mid = (yTop + yBot) / 2;
+    const vh = window.innerHeight;
+    window.scrollTo({ top: Math.max(0, mid - vh * 0.48), behavior: 'instant' });
   });
-  await page.waitForTimeout(450);
+  await page.waitForTimeout(500);
 }
 
 async function setBp(id) {
@@ -58,31 +68,61 @@ async function setBp(id) {
     id,
     { timeout: 8000 }
   );
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(400);
 }
 
-async function shot(name, scroll = true) {
-  if (scroll) await scrollToLimelight();
-  else await page.evaluate(() => window.scrollTo(0, 0));
+async function shot(name, opts = {}) {
+  const keep = opts === false || opts.scroll === 'keep';
+  if (!keep) await scrollToLimelightFramed();
   await page.waitForTimeout(200);
   await page.screenshot({ path: `${out}/${name}` });
 }
 
-await page.setViewportSize({ width: 1440, height: 900 });
+async function hoverLimelight() {
+  await scrollToLimelightFramed();
+  const box = await page.$eval('.cp-w-unit-host', el => {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.45 };
+  });
+  await page.mouse.move(8, 8);
+  await page.waitForTimeout(80);
+  await page.mouse.move(box.x, box.y);
+  await page.waitForTimeout(900);
+}
+
+async function videoState() {
+  return page.evaluate(() => {
+    const mode = document.querySelector('.cp-w-scene')?.dataset.bpMode;
+    const root = mode === 'narrow'
+      ? document.querySelector('.cp-w-narrow-card')
+      : document.querySelector('.cp-w-wide');
+    const v = root?.querySelector('.cp-w-video');
+    if (!v) return { found: false, mode };
+    return {
+      found: true,
+      mode,
+      playingUi: root?.classList.contains('is-playing'),
+      paused: v.paused,
+      currentTime: v.currentTime,
+      readyState: v.readyState,
+      hasSrc: !!(v.currentSrc || v.getAttribute('src'))
+    };
+  });
+}
+
+await page.setViewportSize({ width: 1440, height: 1040 });
 await page.goto(base);
-await page.waitForTimeout(900);
+await page.waitForSelector('.cp-w-unit-host', { timeout: 12000 });
+await page.waitForTimeout(600);
 
 const defaultBp = await page.$eval('.cp-bp-btn.on', el => el.dataset.bp);
 if (defaultBp !== '1920') throw new Error(`Expected default bp 1920+, got ${defaultBp}`);
 
-await shot('verify-bp-1920-top.png', false);
-await shot('verify-bp-1920-limelight.png');
-
-for (const id of ['1280', '960', '600', '360']) {
-  await setBp(id);
-  await shot(`verify-bp-${id}-limelight.png`);
+for (const id of ['1920', '1280', '960']) {
+  if (id !== '1920') await setBp(id);
+  await shot(`verify-v5-${id}-rest.png`);
 }
 
 await browser.close();
 server.close();
-console.log('Saved 6 breakpoint verification screenshots to', out);
+console.log('Saved 3 v5 verification screenshots to', out);

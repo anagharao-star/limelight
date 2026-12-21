@@ -30,7 +30,7 @@
     };
   };
 
-  /** Web portrait 600/360 — Figma-tinted bottom scrims + perimeter bleed hues. */
+  /** Web portrait 600/360 — Figma-tinted bottom scrims. */
   const PORTRAIT_MATTE = {
     baywatch: { matte: '#0f2438', matte2: '#152e48', bleed: 'rgba(255, 180, 100, 0.5)' },
     murder: { matte: '#0a1c16', matte2: '#0f2820', bleed: 'rgba(47, 211, 163, 0.4)' },
@@ -48,7 +48,6 @@
     return { css: P.matte, css2: P.matte2, bleed: P.bleed };
   };
 
-  /* Same frame math as cutout.js — one plate, two windows. */
   function frameVars(s) {
     const c = s.cut || {};
     const sc = Math.max(COVER, c.s || COVER);
@@ -67,6 +66,25 @@
   }
 
   const plateStyle = s => Object.entries(frameVars(s)).map(([k, v]) => `${k}:${v}`).join(';');
+
+  function webPlateVars(s, cardW, cardH) {
+    const c = s.cut || {};
+    const sc = Math.max(COVER, c.s || COVER);
+    const ty = CARD.y - (c.out || 0) - sc * (c.ink || 0);
+    const cardL = CARD.x;
+    const cardR = CARD.x + CARD.w;
+    const slack = W * sc - CARD.w;
+    const bias = c.frameBias != null ? c.frameBias : 0.5;
+    let tx = slack > 0.5 ? cardL - slack * bias : cardL + (CARD.w - W * sc) / 2;
+    if (tx > cardL) tx = cardL;
+    if (tx + W * sc < cardR) tx = cardR - W * sc;
+    const m = Math.max(cardW / CARD.w, cardH / CARD.h);
+    return {
+      '--wp-tx': `${((tx - CARD.x) * m).toFixed(3)}px`,
+      '--wp-ty': `${((ty - CARD.y) * m).toFixed(3)}px`,
+      '--wp-s': (sc * m).toFixed(6)
+    };
+  }
 
   function showSkinVars(s) {
     const c = s.cut || {};
@@ -128,24 +146,19 @@
     return `<button type="button" class="cp-cta-glass" data-act="secondary" aria-label="${kind === 'bell' ? 'Remind me' : 'Add'}">${TV.icon(icon)}</button>`;
   };
 
-  const MUTE_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9H4z"/><path d="M16 9.5a4.5 4.5 0 0 1 0 5M19 6a8 8 0 0 1 0 12"/></svg>';
-
-  /** Web 600/360 — clipped bg/scrim + breakout cutout (Figma 12818:269740). */
+  /** Web 600/360 — bg clip + cutout + scrim over cutout (Figma). */
   function webPortraitMediaHtml(key) {
     const scrim = '<div class="cp-w-portrait-scrim" aria-hidden="true"></div>';
-    const video = '<video class="cp-w-portrait-video" muted playsinline preload="auto" aria-hidden="true"></video>';
-    const mute = `<button type="button" class="cp-w-mute-btn" data-act="mute" aria-label="Mute" hidden>${MUTE_SVG}</button>`;
     if (key === 'sports') {
       return `<div class="cp-w-portrait-media">
         <div class="cp-p-clip">
           <img class="cp-w-portrait-bg" src="${TV.root}assets/img/sports-track-bg.png" alt="">
-          ${video}
-          ${scrim}
+          <video class="cp-w-video" muted playsinline loop preload="auto"></video>
         </div>
-        ${mute}
         <div class="cp-p-cutout-wrap cp-p-cutout-wrap--sports">
           <img class="cp-w-portrait-cut" src="${TV.root}assets/img/sports-red-racer.png" alt="">
         </div>
+        ${scrim}
       </div>`;
     }
     const s = SHOWS[key];
@@ -156,11 +169,10 @@
     return `<div class="cp-w-portrait-media">
       <div class="cp-p-clip">
         <img class="cp-w-portrait-bg" src="${TV.root}${bg}" alt="" style="object-position:${bgPos}">
-        ${video}
-        ${scrim}
+        <video class="cp-w-video" muted playsinline loop preload="auto"></video>
       </div>
-      ${mute}
       ${cut ? `<div class="cp-p-cutout-wrap"><img class="cp-w-portrait-cut" src="${TV.root}${cut}" alt=""></div>` : ''}
+      ${scrim}
     </div>`;
   }
 
@@ -171,7 +183,7 @@
     if (assets.mode === 'sports') {
       return `<div class="cp-m-card-media cp-m-sports-stack">
             <img class="cp-m-hero-img" src="${TV.root}${assets.hero}" alt="">
-            <img class="cp-m-cut" src="${TV.root}${assets.cut}" alt="">
+            <img class="cp-m-cut" src="${TV.root}assets/img/sports-red-racer.png" alt="">
             <div class="cp-m-sports-feather" aria-hidden="true"></div>
             <div class="cp-m-matte" aria-hidden="true"></div>
           </div>`;
@@ -201,7 +213,7 @@
 
   window.CutoutPlatformData = {
     esc, MOBILE_META, matteFromShow, portraitMatte, mobileAssets, statusUpper, metaRowHtml, ctaPrimary, ctaSecondary,
-    plateStyle, frameVars, showSkinVars, skinStyle, webMetaRow, webCtaRow,
+    plateStyle, frameVars, webPlateVars, showSkinVars, skinStyle, webMetaRow, webCtaRow,
     webPortraitMediaHtml, verticalMediaHtml, verticalCardBodyHtml, CARD, ORDER: window.CUT_ORDER
   };
 })();

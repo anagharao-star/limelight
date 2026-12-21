@@ -37,55 +37,54 @@ await new Promise(r => server.listen(PORT, r));
 const base = `http://127.0.0.1:${PORT}/prototypes/c-cutout.html`;
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const page = await browser.newPage({ viewport: { width: 1440, height: 1500 } });
 
 async function scrollToLimelight() {
   await page.evaluate(() => {
-    const slot = document.querySelector('.cp-w-slot');
-    if (!slot) return;
-    const r = slot.getBoundingClientRect();
-    const target = r.top + window.scrollY - (window.innerHeight - r.height) * 0.42;
+    const rail = document.querySelector('.cp-w-limelight-rail');
+    if (!rail) return;
+    const r = rail.getBoundingClientRect();
+    const target = r.top + window.scrollY - Math.min(72, window.innerHeight * 0.08);
     window.scrollTo({ top: Math.max(0, target), behavior: 'instant' });
   });
-  await page.waitForTimeout(450);
+  await page.waitForTimeout(500);
 }
 
 async function setBp(id) {
   await page.click(`.cp-bp-btn[data-bp="${id}"]`);
   await page.waitForFunction(
-    bp => document.querySelector('.cp-w-scene')?.dataset.bp === bp
-      && document.querySelector('.cp-w-bg')?.complete,
+    bp => document.querySelector('.cp-w-scene')?.dataset.bp === bp,
     id,
     { timeout: 8000 }
   );
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(500);
 }
 
 async function shot(name, scroll = true) {
   if (scroll) await scrollToLimelight();
   else await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(250);
   await page.screenshot({ path: `${out}/${name}` });
 }
 
-await page.goto(`${base}?view=web&v=cutoutwm20`);
-await page.waitForTimeout(1000);
+await page.goto(`${base}?view=web&v=cutoutwm26`);
+await page.waitForTimeout(1200);
 
 for (const id of ['1920', '1280', '600', '360']) {
   if (id !== '1920') await setBp(id);
-  await shot(`verify-${id}-rest.png`);
+  await shot(`verify-v2-${id}-rest.png`);
 }
 
 await setBp('360');
 const card = page.locator('.cp-w-narrow-card');
 await card.hover();
-await page.waitForTimeout(1200);
-await shot('verify-360-hover.png');
+await page.waitForTimeout(1400);
+await shot('verify-v2-360-hover.png', true);
 
 await page.goto(`${base}?v=specfix15`);
 await page.waitForTimeout(900);
-await page.screenshot({ path: `${out}/verify-lr-rest.png` });
+await page.screenshot({ path: `${out}/verify-v2-lr-rest.png` });
 
 await browser.close();
 server.close();
-console.log('Saved verification screenshots to', out);
+console.log('Saved v2 verification screenshots to', out);
