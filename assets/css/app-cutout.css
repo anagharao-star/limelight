@@ -42,7 +42,7 @@ html.cv-mobile #cp-mobile-root {
 
 .app-ll-slot {
   position: relative;
-  padding: calc((var(--cp-cut-rise, 96px) + var(--cp-carousel-clear, 52px))) 16px 56px;
+  padding: calc((var(--cp-cut-rise, 83px) + var(--cp-carousel-clear, 52px))) 16px 56px;
   box-sizing: border-box;
   display: flex;
   justify-content: center;
@@ -176,10 +176,12 @@ html.cv-mobile #cp-mobile-root {
   left: 0;
   right: 0;
   top: calc(-1 * var(--cp-cut-rise, 83px));
-  bottom: 0;
+  height: calc(100% + var(--cp-cut-rise, 83px));
+  bottom: auto;
   z-index: 3;
   pointer-events: none;
-  overflow: hidden;
+  overflow: visible;
+  clip-path: inset(-120px 0 0 0);
   border-radius: 0 0 16px 16px;
   transition: opacity 600ms ease;
 }
@@ -211,6 +213,7 @@ html.cv-mobile #cp-mobile-root {
   margin-inline: auto;
   display: block;
   object-position: center bottom;
+  transform: translateX(15%);
 }
 
 .app-ll-portrait-plate > .app-ll-progressive-blur {
@@ -641,11 +644,11 @@ html.cv-web .cp-app-grp {
 .app-ls-feed {
   width: 100%;
   height: 100%;
-  overflow: hidden;
+  overflow: visible;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 14px 12px;
+  padding: calc(10px + var(--cp-breakout, 48px)) 14px 12px;
   box-sizing: border-box;
   background: #000;
 }
@@ -670,6 +673,36 @@ html.cv-web .cp-app-grp {
 .app-ls-wide-host .cp-w-wide {
   flex: none;
   max-width: 100%;
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+.app-ls-wide-host .cp-w-wide .cp-w-glow,
+.app-ls-wide-host .cp-w-wide .cp-w-lr-root,
+.app-ls-wide-host .cp-w-wide .cp-w-cutout-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--cp-card-win-h, 100%);
+  top: auto;
+}
+
+.app-ls-wide-host .cp-w-wide .cp-w-cutout-wrap {
+  z-index: 3;
+  clip-path: inset(-500px 0 0 0 round 0 0 var(--cp-card-r) var(--cp-card-r));
+}
+
+.app-ls-wide-host .cp-w-wide[data-show="baywatch"] .cp-w-glow {
+  opacity: calc(var(--glow-op, .76) * 0.82);
+}
+
+.app-ls-wide-host .cp-w-wide[data-show="baywatch"] .cp-w-halo {
+  box-shadow:
+    0 0 52px 8px rgba(var(--glow), .46),
+    0 0 92px 16px rgba(var(--glow), .28),
+    0 0 132px 4px rgba(var(--glow), .16);
+  filter: blur(3px) saturate(1.12) brightness(1.04);
 }
 
 .app-ls-wide-host .cp-w-lock .cp-meta {

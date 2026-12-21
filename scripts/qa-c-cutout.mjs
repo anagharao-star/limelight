@@ -43,14 +43,11 @@ function startServer(port = 4188) {
 const SHOTS = [
   { file: 'qa-web-1920-baywatch.png', view: 'web', bp: '1920', title: 0, vw: 1920, vh: 1400 },
   { file: 'qa-web-1280-murder.png', view: 'web', bp: '1280', title: 1, vw: 1280, vh: 1200 },
-  { file: 'qa-web-1280-doc.png', view: 'web', bp: '1280', title: 2, vw: 1280, vh: 1200 },
   { file: 'qa-web-960-baywatch.png', view: 'web', bp: '960', title: 0, vw: 960, vh: 1100 },
-  ...ORDER.map((k, i) => ({ file: `qa-web-600-${k}.png`, view: 'web', bp: '600', title: i, vw: 600, vh: 1200 })),
-  { file: 'qa-web-360-baywatch.png', view: 'web', bp: '360', title: 0, vw: 360, vh: 1100 },
-  { file: 'qa-web-360-news.png', view: 'web', bp: '360', title: 6, vw: 360, vh: 1100 },
+  { file: 'qa-web-600-news.png', view: 'web', bp: '600', title: 6, vw: 600, vh: 1200 },
+  { file: 'qa-web-600-sports.png', view: 'web', bp: '600', title: 5, vw: 600, vh: 1200 },
   { file: 'qa-app-portrait-bestmed.png', view: 'app', title: 4, state: 'rest', vw: 1280, vh: 1200 },
   { file: 'qa-app-portrait-news.png', view: 'app', title: 6, state: 'rest', vw: 1280, vh: 1200 },
-  { file: 'qa-app-v2-baywatch.png', view: 'app', title: 0, state: 'v2', vw: 1280, vh: 1200 },
   { file: 'qa-app-landscape-baywatch.png', view: 'app', title: 0, orientation: 'landscape', vw: 1280, vh: 900 }
 ];
 
@@ -95,7 +92,7 @@ async function main() {
         view: shot.view,
         title: String(shot.title),
         state: shot.state || 'rest',
-        v: 'cutoutqa33'
+        v: 'cutoutqa34'
       });
       if (shot.bp) q.set('bp', shot.bp);
       await page.goto(`${base}/prototypes/c-cutout.html?${q}`, { waitUntil: 'networkidle', timeout: 120000 });

@@ -202,13 +202,16 @@
     const cardR = Math.max(10, Math.round(D.CARD.r * (cardH / D.CARD.h)));
     const breakout = Math.round(outPx * (cardH / D.CARD.h));
     wide.style.width = `${cardW}px`;
-    wide.style.height = `${cardH}px`;
+    wide.style.height = `${cardH + breakout}px`;
+    wide.style.paddingTop = `${breakout}px`;
+    wide.style.boxSizing = 'border-box';
     wide.style.setProperty('--cp-card-win-h', `${cardH}px`);
     wide.style.setProperty('--cp-card-r', `${cardR}px`);
     wide.style.setProperty('--cp-breakout', `${breakout}px`);
     const plate = D.webPlateVars(SHOWS[key], cardW, cardH);
     Object.entries(plate).forEach(([k, v]) => wide.style.setProperty(k, v));
-    hostW.style.minHeight = `${cardH + breakout + 4}px`;
+    hostW.style.setProperty('--cp-breakout', `${breakout}px`);
+    hostW.style.minHeight = `${cardH + breakout + 8}px`;
   }
 
   function paintLandscape() {

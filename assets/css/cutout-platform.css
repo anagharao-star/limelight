@@ -156,6 +156,11 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   padding-top: 0;
   padding-bottom: 0;
 }
+.cp-w-unit-host,
+.cp-w-unit-stack,
+.cp-w-limelight-rail {
+  overflow: visible !important;
+}
 .cp-w-limelight-rail {
   flex: none;
   position: relative;
@@ -170,7 +175,10 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
 .cp-w-scene[data-hub-slices="1"] .cp-w-limelight-rail {
   margin-bottom: 52px;
 }
-.cp-w-scene:not([data-hub-slices="1"]) .cp-w-hub-bottom {
+.cp-w-scene[data-hub-slices="bottom"] .cp-w-slice--bottom {
+  margin-top: 60px;
+}
+.cp-w-scene:not([data-hub-slices="1"]):not([data-hub-slices="bottom"]) .cp-w-hub-bottom {
   margin-top: 56px;
 }
 .cp-w-slot {
@@ -259,12 +267,24 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
 }
 .cp-w-wide.is-playing .cp-w-glow,
 .cp-w-narrow-card.is-playing .cp-w-narrow-glow { opacity: calc(var(--glow-op, .72) * 1.18); }
-.cp-w-lr-root {
+.cp-w-wide .cp-w-glow,
+.cp-w-wide .cp-w-lr-root,
+.cp-w-wide .cp-w-cutout-wrap {
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--cp-card-win-h, 100%);
+  top: auto;
+}
+.cp-w-wide .cp-w-glow { z-index: 0; }
+.cp-w-lr-root {
   overflow: hidden;
   border-radius: var(--cp-card-r, 35px);
   z-index: 1;
+}
+.cp-w-wide .cp-w-cutout-wrap {
+  z-index: 3;
 }
 .cp-w-card-win {
   position: absolute;
@@ -293,9 +313,6 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
     rgba(var(--base2), .55) 28%, rgba(var(--base2), .27) 35%, transparent 47%);
 }
 .cp-w-cutout-wrap {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
   pointer-events: none;
   overflow: visible;
   clip-path: inset(-500px 0 0 0 round 0 0 var(--cp-card-r) var(--cp-card-r));
@@ -323,7 +340,17 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   display: block;
   object-fit: cover;
   object-position: center center;
-  filter: saturate(1.18) contrast(1.06) brightness(1.04);
+  filter: saturate(1.06) contrast(1.03) brightness(.96);
+}
+.cp-w-wide[data-show="baywatch"] .cp-w-glow {
+  opacity: calc(var(--glow-op, .76) * 0.82);
+}
+.cp-w-wide[data-show="baywatch"] .cp-w-halo {
+  box-shadow:
+    0 0 52px 8px rgba(var(--glow), .46),
+    0 0 92px 16px rgba(var(--glow), .28),
+    0 0 132px 4px rgba(var(--glow), .16);
+  filter: blur(3px) saturate(1.12) brightness(1.04);
 }
 .cp-w-wide .cp-w-video { opacity: 0; transition: opacity var(--cp-cross, 600ms) var(--cp-e, cubic-bezier(.22, 1, .36, 1)); z-index: 2; }
 .cp-w-lock {
@@ -389,7 +416,7 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
 
 /* Portrait Web card (600 / 360) — Figma cutout breakout + Paramount+ dissolve */
 .cp-w-narrow-card {
-  --cp-cut-rise: 96px;
+  --cp-cut-rise: 83px;
   --cp-cut-radius: 16px;
   --cp-e: cubic-bezier(.22, 1, .36, 1);
   --cp-cut-out: 550ms;
@@ -404,7 +431,7 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   background: var(--cp-matte, #121212);
 }
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card {
-  --cp-cut-rise: 77px;
+  --cp-cut-rise: 66px;
 }
 .cp-w-narrow-card[data-show="baywatch"] .cp-w-narrow-glow-fill {
   opacity: .36;
@@ -591,15 +618,20 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   transition: transform var(--cp-cross, 600ms) var(--cp-e, cubic-bezier(.22, 1, .36, 1));
   transform: translateY(6px) scale(0.96);
 }
+.cp-w-narrow-card.is-playing[data-show="news"] .cp-w-portrait-body .cp-m-title-logo {
+  transform: translateX(15%) translateY(6px) scale(0.96);
+}
 .cp-portrait-cutout-window {
   position: absolute;
   left: 0;
   right: 0;
   top: calc(-1 * var(--cp-cut-rise, 83px));
-  bottom: 0;
+  height: calc(100% + var(--cp-cut-rise, 83px));
+  bottom: auto;
   z-index: 3;
   pointer-events: none;
-  overflow: hidden;
+  overflow: visible;
+  clip-path: inset(-120px 0 0 0);
   border-radius: 0 0 var(--cp-cut-radius, 16px) var(--cp-cut-radius, 16px);
   transition: opacity .5s cubic-bezier(.22, 1, .36, 1);
 }
@@ -616,6 +648,7 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   margin-inline: auto;
   display: block;
   object-position: center bottom;
+  transform: translateX(15%);
 }
 .cp-w-portrait-body {
   position: absolute;

@@ -9,13 +9,13 @@
   const BREAKPOINTS = [
     { id: '1920', label: '1920+', file: 'bp-1920.png', w: 1920, h: 3244, edge: true,
       slot: { top: 0.5425, height: 0.2870, left: 0.0417, right: 0.0417 }, mode: 'wide', liftExtra: 0,
-      hub: { top: 0.5425, bot: 0.8295 } },
+      hub: { top: 0.5425, bot: 0.8295 }, hubBottom: 'web-1920-bottom.png' },
     { id: '1280', label: '1280', file: 'bp-1280.png', w: 1280, h: 2605, edge: false,
       slot: { top: 0.6230, height: 0.1880, left: 0.0625, right: 0.0625 }, mode: 'wide', liftExtra: 0,
-      hub: { top: 0.6230, bot: 0.8110 } },
+      hub: { top: 0.6230, bot: 0.8110 }, hubBottom: 'web-1280-bottom.png' },
     { id: '960', label: '960', file: 'bp-960.png', w: 960, h: 2463, edge: false,
       slot: { top: 0.6358, height: 0.1855, left: 0.0833, right: 0.0833 }, mode: 'wide', liftExtra: 0,
-      hub: { top: 0.6358, bot: 0.8213 } },
+      hub: { top: 0.6358, bot: 0.8213 }, hubBottom: 'web-960-bottom.png' },
     { id: '600', label: '600', file: 'bp-600.png', w: 600, h: 2520, edge: false,
       slot: { top: 0, height: 1, left: 0, right: 0 }, mode: 'narrow',
       narrow: { w: 370, h: 555, leftPx: 115, railH: 702, padTop: 107, r: 16 }, liftExtra: 0,
@@ -170,12 +170,15 @@
     const cardWinHpx = Math.round(cardWinH);
     const cardRpx = Math.max(12, Math.round(CARD.r * scaleY));
     slotEl.style.setProperty('--cp-slot-lift', `${lift}px`);
+    const breakoutPx = Math.round(breakout);
     wide.style.width = '100%';
-    wide.style.height = `${cardWinHpx}px`;
+    wide.style.height = `${cardWinHpx + breakoutPx}px`;
+    wide.style.paddingTop = `${breakoutPx}px`;
+    wide.style.boxSizing = 'border-box';
     wide.style.aspectRatio = 'auto';
     wide.style.setProperty('--cp-card-win-h', `${cardWinHpx}px`);
     wide.style.setProperty('--cp-card-r', `${cardRpx}px`);
-    wide.style.setProperty('--cp-breakout', `${Math.round(breakout)}px`);
+    wide.style.setProperty('--cp-breakout', `${breakoutPx}px`);
     let biasDelta = 0;
     if (activeBp.id === '1280' && (key === 'murder' || key === 'doc')) {
       biasDelta = key === 'murder' ? 0.1 : 0.08;
@@ -252,22 +255,34 @@
     }
     const sliceTop = sceneEl.querySelector('.cp-w-slice--top');
     const sliceBot = sceneEl.querySelector('.cp-w-slice--bottom');
+    const hubBottomEl = sceneEl.querySelector('.cp-w-hub-bottom');
     if (bp.hubSlices) {
       const S = bp.hubSlices;
       const topUrl = `${TV.root}${BP_ROOT}${S.top}`;
       const botUrl = `${TV.root}${BP_ROOT}${S.bottom}`;
       if (sliceTop) { sliceTop.src = topUrl; sliceTop.hidden = false; }
       if (sliceBot) { sliceBot.src = botUrl; sliceBot.hidden = false; }
+      if (hubBottomEl) hubBottomEl.hidden = true;
       sceneEl.style.setProperty('--cp-bg-url', 'none');
       sceneEl.dataset.hubSlices = '1';
+    } else if (bp.hubBottom) {
+      if (sliceTop) { sliceTop.removeAttribute('src'); sliceTop.hidden = true; }
+      if (sliceBot) {
+        sliceBot.src = `${TV.root}${BP_ROOT}${bp.hubBottom}`;
+        sliceBot.hidden = false;
+      }
+      if (hubBottomEl) hubBottomEl.hidden = true;
+      sceneEl.style.setProperty('--cp-bg-url', `url("${TV.root}${BP_ROOT}${bp.file}")`);
+      sceneEl.dataset.hubSlices = 'bottom';
     } else {
       if (sliceTop) { sliceTop.removeAttribute('src'); sliceTop.hidden = true; }
       if (sliceBot) { sliceBot.removeAttribute('src'); sliceBot.hidden = true; }
+      if (hubBottomEl) hubBottomEl.hidden = false;
       sceneEl.style.setProperty('--cp-bg-url', `url("${TV.root}${BP_ROOT}${bp.file}")`);
       sceneEl.dataset.hubSlices = '';
     }
     const rail = hubRail();
-    if (rail && !bp.hubSlices) {
+    if (rail && !bp.hubSlices && bp.mode === 'wide') {
       const sliceH = railSliceHeight();
       const gutters = slotGutters(sliceH || 400, bp.mode === 'narrow');
       sceneEl.style.setProperty('--cp-rail-pad-top', `${gutters.top}px`);

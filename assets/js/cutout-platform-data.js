@@ -62,11 +62,11 @@
     bear: { file: 'cutout-bear-portrait.png', pct: { left: '-8.65%', top: '9.09%', width: '117.30%', height: '86.99%' } },
     bestmed: { file: 'cutout-bestmed-portrait.png', pct: { left: '-115.41%', top: '0.63%', width: '288.65%', height: '94.20%' } },
     sports: { file: 'cutout-sports-portrait.png', pct: { left: '0%', top: '8.93%', width: '97.30%', height: '68.34%' } },
-    news: { file: 'cutout-news-portrait.png', pct: { left: '0.8%', top: '7.5%', width: '98.4%', height: '84.5%' } }
+    news: { file: 'cutout-news-portrait.png', pct: { left: '0.55%', top: '7.5%', width: '98.4%', height: '84.5%' } }
   };
 
   const PORTRAIT_PLATE_ROOT = 'assets/img/portrait-plates/';
-  const PORTRAIT_CUTOUT_RISE = { m: 96, s: 77 };
+  const PORTRAIT_CUTOUT_RISE = { m: 83, s: 66 };
   const PORTRAIT_CAROUSEL_CLEAR = 52;
 
   const portraitCtaWidth = (key, bp360) => {
@@ -233,9 +233,8 @@
       </div>`;
   }
 
-  function webWideMediaBlock(key) {
+  function webWideCardBlock(key) {
     const s = SHOWS[key];
-    const cut = s.cut && s.cut.cut ? s.cut.cut : null;
     return `
       <div class="cp-w-card-win">
         <div class="cp-w-plate">
@@ -243,8 +242,17 @@
           <video class="cp-w-video" muted playsinline loop preload="auto"></video>
         </div>
         <div class="cp-w-corner" aria-hidden="true"></div>
-      </div>
-      ${cut ? `<div class="cp-w-cutout-wrap"><div class="cp-w-plate"><img class="cp-w-cut-art" src="${TV.root}${cut}" alt=""></div><div class="cp-w-cutcorner" aria-hidden="true"></div></div>` : ''}`;
+      </div>`;
+  }
+
+  function webWideCutoutBlock(key) {
+    const s = SHOWS[key];
+    const cut = s.cut && s.cut.cut ? s.cut.cut : null;
+    if (!cut) return '';
+    return `<div class="cp-w-cutout-wrap" aria-hidden="true">
+        <div class="cp-w-plate"><img class="cp-w-cut-art" src="${TV.root}${cut}" alt=""></div>
+        <div class="cp-w-cutcorner" aria-hidden="true"></div>
+      </div>`;
   }
 
   function webWideUnitHtml(key, { added = false } = {}) {
@@ -254,8 +262,9 @@
     return `
       <div class="cp-w-unit cp-w-wide" data-show="${key}" style="${skin}">
         <div class="cp-w-glow" aria-hidden="true"><i class="cp-w-halo"></i><i class="cp-w-crown"></i></div>
+        ${webWideCutoutBlock(key)}
         <div class="cp-w-lr-root">
-          ${webWideMediaBlock(key)}
+          ${webWideCardBlock(key)}
         </div>
         <div class="cp-w-lock">
           <img class="cp-w-logo" src="${TV.root}${s.img.logo}" alt="${esc(s.title)}">
@@ -344,7 +353,7 @@
     esc, MOBILE_META, matteFromShow, portraitMatte, portraitCtaWidth, mobileAssets, statusUpper, metaRowHtml,
     ctaPrimary, ctaSecondary, plateStyle, frameVars, webPlateVars, showSkinVars, skinStyle, webMetaRow, webCtaRow,
     webPortraitMediaHtml, webPortraitPlateHtml, portraitInteriorHtml, appPortraitRestHtml, appPortraitCutoutHtml,
-    webWideMediaBlock, webWideUnitHtml, verticalMediaHtml, verticalCardBodyHtml,
+    webWideCardBlock, webWideCutoutBlock, webWideUnitHtml, verticalMediaHtml, verticalCardBodyHtml,
     CARD, ORDER: window.CUT_ORDER, PORTRAIT_MATTE, PORTRAIT_CUTOUT_RISE, PORTRAIT_CAROUSEL_CLEAR, portraitCutoutRise,
     portraitHeroBg, PORTRAIT_PLATE_ROOT
   };
