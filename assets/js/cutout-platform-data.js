@@ -58,6 +58,7 @@
       const sc = parseFloat(fv['--s']);
       return tx + sc * (c.inkX != null ? c.inkX : W / 2);
     })();
+    const cutLeft = ((gx - CARD.x) / CARD.w) * 100;
     return Object.assign({}, frameVars(s), {
       '--glow': c.glow,
       '--glow-op': String(c.glowOp != null ? c.glowOp : 1),
@@ -65,6 +66,7 @@
       '--base2': c.base2 || c.base || s.card.shade,
       '--accent': s.card.accent,
       '--gx': `${gx.toFixed(1)}px`,
+      '--cp-cut-left': `${cutLeft.toFixed(3)}%`,
       '--card-fill': s.bg || '#121212'
     });
   }

@@ -62,30 +62,16 @@
     return bp.mode === 'wide';
   }
 
-  function clipPaths() {
-    const cR = 1920 - (CARD.x + CARD.w);
-    const clipWin = `inset(${CARD.y}px ${cR}px ${1080 - CARD.y - CARD.h}px ${CARD.x}px round ${CARD.r}px)`;
-    const clipCut = `inset(0px ${cR}px ${1080 - CARD.y - CARD.h}px ${CARD.x}px round 0px 0px ${CARD.r}px ${CARD.r}px)`;
-    return { clipWin, clipCut };
-  }
-
-  function plateBlock(key, clipWin, clipCut) {
+  function webWideMediaBlock(key) {
     const s = SHOWS[key];
     const cut = s.cut && s.cut.cut ? s.cut.cut : null;
+    const heroPos = s.pos || '50% 42%';
     return `
-      <div class="cp-w-lr-canvas">
-        <div class="cp-w-win" style="clip-path:${clipWin}">
-          <div class="cp-w-plate" style="${D.plateStyle(s)}">
-            <img class="cp-w-art" src="${TV.root}${s.img.hero}" alt="">
-            <video class="cp-w-video" muted playsinline preload="auto"></video>
-          </div>
-        </div>
-        ${cut ? `<div class="cp-w-cutwin" style="clip-path:${clipCut}">
-          <div class="cp-w-plate" style="${D.plateStyle(s)}">
-            <img class="cp-w-cut-art" src="${TV.root}${cut}" alt="">
-          </div>
-        </div>` : ''}
-      </div>`;
+      <div class="cp-w-card-win">
+        <img class="cp-w-art" src="${TV.root}${s.img.hero}" alt="" style="object-position:${heroPos}">
+        <video class="cp-w-video" muted playsinline loop preload="auto"></video>
+      </div>
+      ${cut ? `<div class="cp-w-cutout-wrap"><img class="cp-w-cut-art" src="${TV.root}${cut}" alt=""></div>` : ''}`;
   }
 
   function muteBtn() {
@@ -96,12 +82,11 @@
     const s = SHOWS[key];
     const skin = D.skinStyle(s);
     const on = added.has(key);
-    const { clipWin, clipCut } = clipPaths();
   return `
       <div class="cp-w-unit cp-w-wide" data-show="${key}" style="${skin}">
         <div class="cp-w-glow" aria-hidden="true"><i class="cp-w-halo"></i></div>
         <div class="cp-w-lr-root">
-          ${plateBlock(key, clipWin, clipCut)}
+          ${webWideMediaBlock(key)}
           <div class="cp-w-card-scrim" aria-hidden="true"></div>
           ${muteBtn()}
         </div>
@@ -170,18 +155,13 @@
     if (activeBp.id === '960') lift = Math.min(lift, 32);
 
     const availH = Math.max(96, sh - lift - topGap - bottomGap);
-    let ls = sw / CARD.w;
-    let cardWinH = CARD.h * ls;
-    let breakout = outPx * ls;
-    if (cardWinH + breakout > availH) {
-      const fit = availH / (cardWinH + breakout);
-      ls *= fit;
-      cardWinH = CARD.h * ls;
-      breakout = outPx * ls;
-    }
+    const outRatio = outPx / CARD.h;
+    const cardWinH = availH / (1 + outRatio);
+    const breakout = outPx * (cardWinH / CARD.h);
+    const scaleY = cardWinH / CARD.h;
 
     const cardWinHpx = Math.round(cardWinH);
-    const cardRpx = Math.max(12, Math.round(CARD.r * ls));
+    const cardRpx = Math.max(12, Math.round(CARD.r * scaleY));
     slotEl.style.setProperty('--cp-slot-lift', `${lift}px`);
     wide.style.width = '100%';
     wide.style.height = `${cardWinHpx}px`;
@@ -189,7 +169,6 @@
     wide.style.setProperty('--cp-card-win-h', `${cardWinHpx}px`);
     wide.style.setProperty('--cp-card-r', `${cardRpx}px`);
     wide.style.setProperty('--cp-breakout', `${Math.round(breakout)}px`);
-    host.style.setProperty('--cp-lr-scale', ls.toFixed(6));
   }
 
   function applyNarrowScale() {

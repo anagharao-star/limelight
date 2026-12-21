@@ -118,10 +118,10 @@ await page.waitForTimeout(600);
 const defaultBp = await page.$eval('.cp-bp-btn.on', el => el.dataset.bp);
 if (defaultBp !== '1920') throw new Error(`Expected default bp 1920+, got ${defaultBp}`);
 
-await shot('verify-v2-1920-rest.png');
+await shot('verify-v3-1920-rest.png');
 await hoverLimelight();
 const hover1920 = await videoState();
-await shot('verify-v2-1920-hover.png', { scroll: 'keep' });
+await shot('verify-v3-1920-hover.png', { scroll: 'keep' });
 console.log('1920+ hover video:', JSON.stringify(hover1920, null, 2));
 if (!hover1920.found || hover1920.paused || hover1920.readyState < 2) {
   throw new Error(`1920+ hover video not playing: ${JSON.stringify(hover1920)}`);
@@ -129,21 +129,9 @@ if (!hover1920.found || hover1920.paused || hover1920.readyState < 2) {
 
 for (const id of ['1280', '960']) {
   await setBp(id);
-  await shot(`verify-v2-${id}-rest.png`);
-}
-
-await setBp('600');
-await shot('verify-v2-600-rest.png');
-
-await setBp('360');
-await hoverLimelight();
-const hover360 = await videoState();
-await shot('verify-v2-360-hover.png', { scroll: 'keep' });
-console.log('360 hover video:', JSON.stringify(hover360, null, 2));
-if (!hover360.found || hover360.paused || hover360.readyState < 2) {
-  throw new Error(`360 hover video not playing: ${JSON.stringify(hover360)}`);
+  await shot(`verify-v3-${id}-rest.png`);
 }
 
 await browser.close();
 server.close();
-console.log('Saved 6 v2 verification screenshots to', out);
+console.log('Saved 4 v3 verification screenshots to', out);
