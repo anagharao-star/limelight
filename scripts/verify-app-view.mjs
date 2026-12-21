@@ -16,12 +16,22 @@ async function clickSeg(page, seg, val) {
   await page.waitForTimeout(500);
 }
 
-async function clickShow(page, index) {
-  const pills = page.locator('.review-bar [data-pick-name="0"]');
-  await pills.nth(index).click().catch(async () => {
-    await page.locator('.review-bar .pick button').nth(index).click();
-  });
-  await page.waitForTimeout(400);
+async function advanceShow(page, steps = 1) {
+  for (let i = 0; i < steps; i++) {
+    await page.locator('button[data-pick="0"][data-pick-step="1"]').click();
+    await page.waitForTimeout(350);
+  }
+}
+
+async function setShowIndex(page, index) {
+  const name = await page.locator('[data-pick-name="0"]').textContent();
+  const target = await page.evaluate(idx => window.SHOWS[window.CUT_ORDER[idx]].title, index);
+  let guard = 0;
+  while (guard++ < 12) {
+    const cur = await page.locator('[data-pick-name="0"]').textContent();
+    if (cur && cur.trim() === target) break;
+    await advanceShow(page, 1);
+  }
 }
 
 async function main() {
@@ -37,28 +47,20 @@ async function main() {
   await page.screenshot({ path: path.join(OUT, 'verify-app-top.png'), fullPage: false });
 
   await clickSeg(page, 'll', 'rest');
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(400);
   await page.screenshot({ path: path.join(OUT, 'verify-app-rest-baywatch.png'), fullPage: false });
 
   await clickSeg(page, 'll', 'v2');
   await page.waitForTimeout(900);
   await page.screenshot({ path: path.join(OUT, 'verify-app-v2-autoplay-baywatch.png'), fullPage: false });
 
-  for (let i = 0; i < 2; i++) {
-    await page.locator('button[data-pick="0"][data-pick-step="1"]').click();
-  }
+  await setShowIndex(page, 2);
+  await clickSeg(page, 'll', 'rest');
   await page.waitForTimeout(400);
-  await clickSeg(page, 'll', 'v2');
-  await page.waitForTimeout(900);
-  await page.screenshot({ path: path.join(OUT, 'verify-app-v2-autoplay-doc.png'), fullPage: false });
-
-  await clickSeg(page, 'size', 'max');
-  await clickSeg(page, 'orientation', 'landscape');
-  await page.waitForTimeout(700);
-  await page.screenshot({ path: path.join(OUT, 'verify-app-max-landscape.png'), fullPage: false });
+  await page.screenshot({ path: path.join(OUT, 'verify-app-rest-doc.png'), fullPage: false });
 
   await browser.close();
-  console.log('Wrote 5 screenshots to', OUT);
+  console.log('Wrote verification screenshots to', OUT);
 }
 
 main().catch(e => {

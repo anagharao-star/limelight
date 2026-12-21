@@ -24,14 +24,25 @@ html.cv-mobile #cp-mobile-root {
 
 .app-feed__img {
   width: 100%;
+  height: auto;
+  max-width: 100%;
   display: block;
   pointer-events: none;
   user-select: none;
+  flex: none;
+}
+
+.app-feed__img--top {
+  aspect-ratio: 804 / 2407;
+}
+
+.app-feed__img--bottom {
+  aspect-ratio: 804 / 414;
 }
 
 .app-ll-slot {
   position: relative;
-  padding: 83px 16px 32px;
+  padding: calc(83px * var(--app-card-scale, 1)) 16px 32px;
   box-sizing: border-box;
   display: flex;
   justify-content: center;
@@ -41,6 +52,7 @@ html.cv-mobile #cp-mobile-root {
   position: relative;
   width: var(--app-card-w, 370px);
   flex-shrink: 0;
+  overflow: visible;
 }
 
 .app-ll-glow-outer {
@@ -70,10 +82,15 @@ html.cv-mobile #cp-mobile-root {
   width: 100%;
   aspect-ratio: 370 / 555;
   border-radius: 16px;
-  overflow: hidden;
+  overflow: visible;
   z-index: 2;
-  background: var(--app-matte, #121212);
+  background: transparent;
   isolation: isolate;
+}
+
+.app-ll-card[data-state="v2"] {
+  overflow: hidden;
+  background: var(--app-matte, #121212);
 }
 
 .app-ll-rest,
@@ -110,6 +127,7 @@ html.cv-mobile #cp-mobile-root {
   border-radius: 16px;
   overflow: hidden;
   z-index: 1;
+  background: var(--app-matte, #121212);
 }
 
 .app-ll-hero {
@@ -123,22 +141,32 @@ html.cv-mobile #cp-mobile-root {
 
 .app-ll-cutout-wrap {
   position: absolute;
-  inset: 0;
+  top: calc(-83px * var(--app-card-scale, 1));
+  bottom: 0;
+  left: 0;
+  right: 0;
   z-index: 3;
   pointer-events: none;
-  overflow: visible;
-  clip-path: inset(-40% 0 0 0 round 0 0 16px 16px);
+  overflow: hidden;
+  border-radius: 0 0 16px 16px;
+  transition: opacity 600ms ease;
+}
+
+.app-ll-card[data-state="v2"] .app-ll-cutout-wrap {
+  opacity: 0;
 }
 
 .app-ll-cutout {
   position: absolute;
-  top: -18%;
+  top: -11%;
   left: 50%;
   transform: translateX(-50%);
-  height: 108%;
+  height: 106%;
   width: auto;
+  min-width: 100%;
   max-width: none;
   object-fit: cover;
+  object-position: 68% 92%;
   filter: saturate(1.14) contrast(1.05) brightness(1.03);
 }
 
@@ -153,11 +181,19 @@ html.cv-mobile #cp-mobile-root {
 }
 
 .app-ll-card[data-show="baywatch"] .app-ll-cutout {
-  object-position: 52% 86%;
+  top: -16%;
+  height: 112%;
+  object-position: 52% 88%;
 }
 
 .app-ll-card[data-show="doc"] .app-ll-hero {
   object-position: center 14%;
+}
+
+.app-ll-card[data-show="doc"] .app-ll-cutout {
+  top: -14%;
+  height: 110%;
+  object-position: 50% 90%;
 }
 
 .app-ll-card[data-show="sports"] .app-ll-hero {
@@ -173,10 +209,11 @@ html.cv-mobile #cp-mobile-root {
   mix-blend-mode: normal;
 }
 
-.app-ll-scrim {
+.app-ll-rest .app-ll-scrim {
   position: absolute;
   inset: 0;
   z-index: 4;
+  border-radius: 16px;
   pointer-events: none;
   background:
     linear-gradient(
@@ -189,6 +226,11 @@ html.cv-mobile #cp-mobile-root {
     );
 }
 
+.app-ll-v2 {
+  border-radius: 16px;
+  overflow: hidden;
+}
+
 .app-ll-v2-video-zone {
   position: absolute;
   top: 0;
@@ -197,6 +239,7 @@ html.cv-mobile #cp-mobile-root {
   height: 66.7%;
   overflow: hidden;
   z-index: 1;
+  border-radius: 16px 16px 0 0;
 }
 
 .app-ll-video {

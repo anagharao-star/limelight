@@ -43,24 +43,35 @@
   function syncCardScale() {
     if (!phone || !cardEl) return;
     const w = cardWidthForSize(phone.getSize());
-    const wrap = cardEl.closest('.app-ll-wrap');
-    if (wrap) wrap.style.setProperty('--app-card-w', `${w}px`);
+    const scale = w / 370;
+    const wrap = cardEl && cardEl.closest('.app-ll-wrap');
+    const slot = scrollEl && scrollEl.querySelector('.app-ll-slot');
+    if (wrap) {
+      wrap.style.setProperty('--app-card-w', `${w}px`);
+      wrap.style.setProperty('--app-card-scale', String(scale));
+    }
+    if (slot) {
+      slot.style.setProperty('--app-card-w', `${w}px`);
+      slot.style.setProperty('--app-card-scale', String(scale));
+    }
   }
 
-  function mediaHtml(key) {
+  function heroHtml(key) {
     if (key === 'sports') {
-      return `
-        <img class="app-ll-hero" src="${TV.root}assets/img/sports-track-bg.png" alt="">
-        <div class="app-ll-cutout-wrap"><img class="app-ll-cutout" src="${TV.root}assets/img/sports-red-racer.png" alt=""></div>`;
+      return `<img class="app-ll-hero" src="${TV.root}assets/img/sports-track-bg.png" alt="">`;
+    }
+    const s = SHOWS[key];
+    return `<img class="app-ll-hero" src="${TV.root}${s.img.hero}" alt="">`;
+  }
+
+  function cutoutHtml(key) {
+    if (key === 'sports') {
+      return `<div class="app-ll-cutout-wrap"><img class="app-ll-cutout" src="${TV.root}assets/img/sports-red-racer.png" alt=""></div>`;
     }
     const s = SHOWS[key];
     const c = s.cut || {};
-    const cut = c.cut
-      ? `<div class="app-ll-cutout-wrap"><img class="app-ll-cutout" src="${TV.root}${c.cut}" alt=""></div>`
-      : '';
-    return `
-      <img class="app-ll-hero" src="${TV.root}${s.img.hero}" alt="">
-      ${cut}`;
+    if (!c.cut) return '';
+    return `<div class="app-ll-cutout-wrap"><img class="app-ll-cutout" src="${TV.root}${c.cut}" alt=""></div>`;
   }
 
   function metaHtml(key) {
@@ -107,10 +118,9 @@
         <div class="app-ll-glow-rim" aria-hidden="true"></div>
         <article class="app-ll-card" data-show="${key}" data-state="rest">
           <div class="app-ll-rest">
-            <div class="app-ll-window">
-              ${mediaHtml(key)}
-              <div class="app-ll-scrim" aria-hidden="true"></div>
-            </div>
+            <div class="app-ll-window">${heroHtml(key)}</div>
+            ${cutoutHtml(key)}
+            <div class="app-ll-scrim" aria-hidden="true"></div>
           </div>
           <div class="app-ll-v2">
             <div class="app-ll-v2-video-zone">
@@ -129,9 +139,9 @@
     const root = TV.root;
     return `
       <div class="app-feed" tabindex="0">
-        <img class="app-feed__img" src="${root}assets/img/app-home-top.png" width="804" height="2407" alt="">
+        <img class="app-feed__img app-feed__img--top" src="${root}assets/img/app-home-top.png" alt="">
         <section class="app-ll-slot" aria-label="Limelight">${cardHtml(ORDER[showIdx])}</section>
-        <img class="app-feed__img" src="${root}assets/img/app-home-bottom.png" width="804" height="414" alt="">
+        <img class="app-feed__img app-feed__img--bottom" src="${root}assets/img/app-home-bottom.png" alt="">
         <div class="app-feed__spacer" aria-hidden="true"></div>
       </div>
       <nav class="app-tabbar" aria-label="App navigation">
