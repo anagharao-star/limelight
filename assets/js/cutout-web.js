@@ -8,17 +8,22 @@
 
   const BREAKPOINTS = [
     { id: '1920', label: '1920+', file: 'bp-1920.png', w: 1920, h: 3244, edge: true,
-      slot: { top: 0.5425, height: 0.2870, left: 0.0417, right: 0.0417 }, mode: 'wide', liftExtra: 0 },
+      slot: { top: 0.5425, height: 0.2870, left: 0.0417, right: 0.0417 }, mode: 'wide', liftExtra: 0,
+      hub: { top: 0.5425, bot: 0.8295 } },
     { id: '1280', label: '1280', file: 'bp-1280.png', w: 1280, h: 2605, edge: false,
-      slot: { top: 0.6230, height: 0.1880, left: 0.0625, right: 0.0625 }, mode: 'wide', liftExtra: 0 },
+      slot: { top: 0.6230, height: 0.1880, left: 0.0625, right: 0.0625 }, mode: 'wide', liftExtra: 0,
+      hub: { top: 0.6230, bot: 0.8110 } },
     { id: '960', label: '960', file: 'bp-960.png', w: 960, h: 2463, edge: false,
-      slot: { top: 0.6358, height: 0.1855, left: 0.0833, right: 0.0833 }, mode: 'wide', liftExtra: 0 },
+      slot: { top: 0.6358, height: 0.1855, left: 0.0833, right: 0.0833 }, mode: 'wide', liftExtra: 0,
+      hub: { top: 0.6358, bot: 0.8213 } },
     { id: '600', label: '600', file: 'bp-600.png', w: 600, h: 2532, edge: false,
       slot: { top: 0.5502, height: 0.2713, left: 0.0533, right: 0.0533 }, mode: 'narrow',
-      narrow: { w: 370, h: 555, widthPct: 0.6167, leftPct: 0.1917, r: 16 }, liftExtra: 0 },
+      narrow: { w: 370, h: 555, widthPct: 0.6167, leftPct: 0.1917, r: 16 }, liftExtra: 0,
+      hub: { top: 0.5502, bot: 0.8215 } },
     { id: '360', label: '360', file: 'bp-360.png', w: 360, h: 2160, edge: false,
       slot: { top: 0.6324, height: 0.1972, left: 0.0889, right: 0.0889 }, mode: 'narrow',
-      narrow: { w: 296, h: 444, widthPct: 0.8222, leftPct: 0.0889, r: 16 }, liftExtra: 0 }
+      narrow: { w: 296, h: 444, widthPct: 0.8222, leftPct: 0.0889, r: 16 }, liftExtra: 0,
+      hub: { top: 0.6324, bot: 0.8296 } }
   ];
 
   let root, stageEl, sceneEl, slotEl, unitEl;
@@ -104,7 +109,7 @@
   function narrowUnit(key) {
     const s = SHOWS[key];
     const skin = D.skinStyle(s);
-    const tone = D.matteFromShow(s);
+    const tone = D.portraitMatte(key);
     const spec = activeBp.narrow || BREAKPOINTS.find(b => b.id === '600').narrow;
     const on = added.has(key);
     const bellOn = reminded.has(key);
@@ -127,6 +132,29 @@
       </article>`;
   }
 
+  function hubRail() {
+    return sceneEl && sceneEl.querySelector('.cp-w-limelight-rail');
+  }
+
+  function railSliceHeight() {
+    if (!sceneEl || !activeBp?.hub) return 0;
+    const sceneW = sceneEl.getBoundingClientRect().width;
+    return sceneW * (activeBp.h / activeBp.w) * (activeBp.hub.bot - activeBp.hub.top);
+  }
+
+  function cardWinHeightForBp(bpId, viewportW) {
+    const bp = bpById(bpId);
+    const stageW = bp.edge ? viewportW : Math.min(viewportW, bp.w);
+    const sh = stageW * (bp.h / bp.w) * (bp.hub.bot - bp.hub.top);
+    const { top: topGap, bottom: bottomGap } = slotGutters(sh, bp.mode === 'narrow');
+    let lift = Math.round(Math.max(26, Math.min(64, sh * 0.036)));
+    if (bpId === '1280') lift = 28;
+    if (bpId === '960') lift = Math.min(lift, 32);
+    const availH = Math.max(96, sh - lift - topGap - bottomGap);
+    const outPx = (SHOWS[ORDER[showIdx]]?.cut?.out) ?? 90;
+    return availH / (1 + outPx / CARD.h);
+  }
+
   function slotGutters(sh, narrow = false) {
     if (narrow) {
       return {
@@ -140,8 +168,9 @@
     };
   }
 
-  function applyWideScale() {
+  function applyWideScale(depth = 0) {
     const wide = unitEl && unitEl.querySelector('.cp-w-wide');
+    const rail = hubRail();
     if (!wide || !slotEl) return;
     const host = wide.querySelector('.cp-w-lr-root');
     if (!host) return;
@@ -157,7 +186,19 @@
 
     const availH = Math.max(96, sh - lift - topGap - bottomGap);
     const outRatio = outPx / CARD.h;
-    const cardWinH = availH / (1 + outRatio);
+    let cardWinH = availH / (1 + outRatio);
+    if (activeBp.id === '1280') {
+      cardWinH = Math.max(cardWinH, cardWinHeightForBp('1920', window.innerWidth));
+    }
+
+    const needSlotH = cardWinH * (1 + outRatio) + lift + topGap + bottomGap;
+    const padTop = parseFloat(getComputedStyle(sceneEl).getPropertyValue('--cp-rail-pad-top')) || 32;
+    const padBot = parseFloat(getComputedStyle(sceneEl).getPropertyValue('--cp-rail-pad-bot')) || 40;
+    if (rail && sh < needSlotH - 4 && depth < 5) {
+      rail.style.minHeight = `${Math.ceil(needSlotH + padTop + padBot)}px`;
+      return applyWideScale(depth + 1);
+    }
+
     const breakout = outPx * (cardWinH / CARD.h);
     const scaleY = cardWinH / CARD.h;
 
@@ -174,31 +215,34 @@
     Object.entries(plate).forEach(([k, v]) => wide.style.setProperty(k, v));
   }
 
-  function applyNarrowScale() {
+  function applyNarrowScale(depth = 0) {
     const card = unitEl && unitEl.querySelector('.cp-w-narrow-card');
-    if (!card || !slotEl || !activeBp.narrow) return;
+    const rail = hubRail();
+    if (!card || !slotEl || !activeBp.narrow || !sceneEl) return;
     const spec = activeBp.narrow;
     const sw = slotEl.clientWidth;
     const sh = slotEl.clientHeight;
     const { top: topGap, bottom: bottomGap } = slotGutters(sh, true);
     const lift = Math.round(Math.max(18, sh * 0.04));
     const cutoutOverhang = 0.17;
-    const availH = Math.max(80, sh - lift - topGap - bottomGap);
-    const maxW = sw * spec.widthPct;
-    let cardW = maxW;
-    let cardH = cardW * (spec.h / spec.w);
-    const totalH = cardH * (1 + cutoutOverhang);
-    if (totalH > availH) {
-      cardH = availH / (1 + cutoutOverhang);
-      cardW = cardH * (spec.w / spec.h);
+    const sceneW = sceneEl.getBoundingClientRect().width;
+    const scale = sceneW > 0 ? sceneW / activeBp.w : 1;
+    const cardW = spec.w * scale;
+    const cardH = spec.h * scale;
+    const needSlotH = lift + topGap + bottomGap + cardH * (1 + cutoutOverhang);
+    const padTop = parseFloat(getComputedStyle(sceneEl).getPropertyValue('--cp-rail-pad-top')) || 32;
+    const padBot = parseFloat(getComputedStyle(sceneEl).getPropertyValue('--cp-rail-pad-bot')) || 40;
+    if (rail && sh < needSlotH - 4 && depth < 5) {
+      rail.style.minHeight = `${Math.ceil(needSlotH + padTop + padBot)}px`;
+      return applyNarrowScale(depth + 1);
     }
     slotEl.style.setProperty('--cp-slot-lift', `${lift}px`);
-    card.style.width = `${cardW}px`;
-    card.style.marginLeft = `${spec.leftPct * sw}px`;
+    card.style.width = `${Math.round(cardW)}px`;
+    card.style.marginLeft = `${Math.round(spec.leftPct * sw)}px`;
     card.style.marginRight = 'auto';
     card.style.aspectRatio = 'auto';
     card.style.height = `${Math.round(cardH)}px`;
-    card.style.maxHeight = `${Math.round(availH)}px`;
+    card.style.maxHeight = 'none';
   }
 
   function applyLayoutScale() {
@@ -223,23 +267,24 @@
     stageEl.style.setProperty('--cp-stage-w', `${bp.w}px`);
     sceneEl.dataset.bp = bp.id;
     sceneEl.dataset.bpMode = bp.mode;
-    sceneEl.style.setProperty('--cp-slot-top', bp.slot.top);
-    sceneEl.style.setProperty('--cp-slot-height', bp.slot.height);
     const slotL = bp.mode === 'narrow' ? 0 : bp.slot.left;
     const slotR = bp.mode === 'narrow' ? 0 : bp.slot.right;
     sceneEl.style.setProperty('--cp-slot-left', slotL);
     sceneEl.style.setProperty('--cp-slot-right', slotR);
-    const img = sceneEl.querySelector('.cp-w-bg');
-    if (img) {
-      const src = `${TV.root}${BP_ROOT}${bp.file}`;
-      const onLoad = () => {
-        img.removeEventListener('load', onLoad);
-        relayoutAfterBg();
-      };
-      img.addEventListener('load', onLoad);
-      if (img.getAttribute('src') !== src) img.src = src;
-      else if (img.complete) onLoad();
-    } else relayoutAfterBg();
+    sceneEl.style.setProperty('--cp-img-w', bp.w);
+    sceneEl.style.setProperty('--cp-img-h', bp.h);
+    sceneEl.style.setProperty('--cp-hub-top', bp.hub.top);
+    sceneEl.style.setProperty('--cp-hub-bot', bp.hub.bot);
+    sceneEl.style.setProperty('--cp-bg-url', `url("${TV.root}${BP_ROOT}${bp.file}")`);
+    const rail = hubRail();
+    if (rail) {
+      const sliceH = railSliceHeight();
+      const gutters = slotGutters(sliceH || 400, bp.mode === 'narrow');
+      sceneEl.style.setProperty('--cp-rail-pad-top', `${gutters.top}px`);
+      sceneEl.style.setProperty('--cp-rail-pad-bot', `${gutters.bottom}px`);
+      rail.style.minHeight = `${Math.max(120, Math.round(sliceH + gutters.top + gutters.bottom))}px`;
+    }
+    relayoutAfterBg();
     window.CP_SYNC_BP_SWITCHER && CP_SYNC_BP_SWITCHER(bp.id);
     relayoutAfterBg();
   }
@@ -428,10 +473,13 @@
       <main class="cp-w-hub" aria-label="FOX One Web Hub">
         <div class="cp-w-stage is-edge">
           <div class="cp-w-scene" id="cp-limelight">
-            <img class="cp-w-bg" alt="" decoding="async">
-            <div class="cp-w-slot">
-              <div class="cp-w-unit-host"></div>
+            <div class="cp-w-hub-top" aria-hidden="true"></div>
+            <div class="cp-w-limelight-rail">
+              <div class="cp-w-slot">
+                <div class="cp-w-unit-host"></div>
+              </div>
             </div>
+            <div class="cp-w-hub-bottom" aria-hidden="true"></div>
           </div>
         </div>
       </main>`;
