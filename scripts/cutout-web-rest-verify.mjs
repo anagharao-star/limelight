@@ -67,7 +67,7 @@ async function shot(name, scroll = true) {
   await page.screenshot({ path: `${out}/${name}` });
 }
 
-await page.goto(`${base}?view=web&v=cutoutwm26`);
+await page.goto(`${base}?view=web&v=cutoutwm27`);
 await page.waitForTimeout(1200);
 
 for (const id of ['1920', '1280', '600', '360']) {

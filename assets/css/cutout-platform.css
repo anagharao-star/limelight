@@ -379,10 +379,11 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
       rgba(0, 0, 0, .42) 0%, rgba(0, 0, 0, .28) 14%, rgba(var(--base, 28, 24, 18), .22) 26%,
       rgba(var(--base2, 34, 30, 24), .12) 36%, transparent 52%),
     linear-gradient(to bottom,
-      transparent 40%,
-      var(--cp-bleed, rgba(28, 24, 18, .55)) 58%,
-      var(--cp-matte2, #1a2430) 72%,
-      var(--cp-matte, #0f2438) 86%,
+      transparent 36%,
+      var(--cp-bleed, rgba(28, 24, 18, .55)) 50%,
+      rgba(15, 36, 56, .62) 62%,
+      var(--cp-matte2, #1a2430) 70%,
+      var(--cp-matte, #0f2438) 78%,
       var(--cp-matte, #0f2438) 100%);
 }
 .cp-w-narrow-card .cp-w-video {
