@@ -275,10 +275,13 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
 }
 .cp-w-narrow-glow {
   position: absolute;
-  inset: -2px;
-  border-radius: 18px;
-  box-shadow: 0 0 32px 4px rgba(var(--glow), .42), 0 0 56px 10px rgba(var(--glow), .22);
-  opacity: .82;
+  inset: -1px;
+  border-radius: 17px;
+  box-shadow:
+    0 0 0 1px rgba(var(--glow), .14),
+    0 0 18px 2px rgba(var(--glow), .24),
+    0 0 34px 6px rgba(var(--glow), .14);
+  opacity: .7;
   pointer-events: none;
   z-index: 0;
 }
@@ -308,10 +311,53 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
 .cp-w-portrait-scrim {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   pointer-events: none;
-  background: linear-gradient(to bottom, transparent 48%, var(--cp-bleed, rgba(28, 24, 18, .55)) 72%, var(--cp-matte, #121212) 100%);
+  background: linear-gradient(to bottom,
+    transparent 50%,
+    var(--cp-bleed, rgba(28, 24, 18, .55)) 62%,
+    var(--cp-matte2, #1a2430) 78%,
+    var(--cp-matte, #0f2438) 100%);
 }
+.cp-w-portrait-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity .5s cubic-bezier(.22, 1, .36, 1);
+  filter: saturate(1.12) contrast(1.04) brightness(1.02);
+}
+.cp-w-narrow-card.is-hover-play .cp-w-portrait-video { opacity: 1; }
+.cp-w-narrow-card.is-hover-play .cp-w-portrait-cut {
+  opacity: 0;
+  transition: opacity .45s cubic-bezier(.22, 1, .36, 1);
+}
+.cp-w-mute-btn {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 8;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, .48);
+  border: 1px solid rgba(255, 255, 255, .28);
+  backdrop-filter: blur(10px);
+}
+.cp-w-mute-btn .ico { width: 16px; height: 16px; stroke: #fff; fill: none; stroke-width: 2; }
+.cp-w-mute-btn[hidden] { display: none !important; }
+.cp-w-scene[data-bp="360"] .cp-w-mute-btn { top: 8px; right: 8px; width: 28px; height: 28px; }
+.cp-w-scene[data-bp="360"] .cp-w-mute-btn .ico { width: 14px; height: 14px; }
 .cp-p-cutout-wrap {
   position: absolute;
   inset: 0;
@@ -337,7 +383,6 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   transform-origin: 0% 30%;
 }
 .cp-w-narrow-card[data-show="baywatch"] .cp-w-portrait-cut { object-position: 52% 86%; }
-.cp-w-narrow-card:not([data-show="sports"]) .cp-w-portrait-cut { mix-blend-mode: screen; }
 .cp-p-cutout-wrap--sports .cp-w-portrait-cut {
   top: -6%;
   height: 58%;
@@ -349,18 +394,42 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 5;
-  padding: 0 16px 18px;
+  z-index: 6;
+  padding: 0 20px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   gap: 8px;
 }
-.cp-w-scene[data-bp="360"] .cp-w-portrait-body { padding: 0 12px 14px; gap: 6px; }
+.cp-w-narrow-card .cp-m-actions {
+  flex: none;
+  width: auto;
+  gap: 12px;
+  margin-top: 6px;
+}
+.cp-w-narrow-card .cp-cta-primary {
+  flex: none;
+  width: 202px;
+  height: 48px;
+  max-width: none;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 10px;
+  letter-spacing: .04em;
+}
+.cp-w-narrow-card .cp-cta-glass {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  background: rgba(0, 0, 0, .32);
+  border: 1px solid rgba(255, 255, 255, .28);
+}
+.cp-w-scene[data-bp="360"] .cp-w-portrait-body { padding: 0 16px 16px; gap: 6px; }
+.cp-w-scene[data-bp="360"] .cp-w-portrait-body .cp-m-actions { gap: 10px; margin-top: 4px; }
 .cp-w-scene[data-bp="360"] .cp-m-title-logo { max-height: 36px; }
-.cp-w-scene[data-bp="360"] .cp-cta-primary { height: 36px; font-size: 9px; max-width: 200px; }
-.cp-w-scene[data-bp="360"] .cp-cta-glass { width: 36px; height: 36px; }
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card .cp-cta-primary { width: 162px; height: 38px; font-size: 8.5px; }
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card .cp-cta-glass { width: 38px; height: 38px; }
 
 /* Review bar: Web breakpoint segmented control */
 .cp-bp-grp { display: flex; align-items: center; gap: 6px; flex-shrink: 1; min-width: 0; }

@@ -10,14 +10,14 @@
     { id: '1920', label: '1920+', file: 'bp-1920.png', w: 1920, h: 3244, edge: true,
       slot: { top: 0.5425, height: 0.2870, left: 0.0417, right: 0.0417 }, mode: 'wide', liftExtra: 0 },
     { id: '1280', label: '1280', file: 'bp-1280.png', w: 1280, h: 2605, edge: false,
-      slot: { top: 0.6230, height: 0.1880, left: 0.0625, right: 0.0625 }, mode: 'wide', liftExtra: 0 },
+      slot: { top: 0.5865, height: 0.2835, left: 0.0625, right: 0.0625 }, mode: 'wide', liftExtra: 0 },
     { id: '960', label: '960', file: 'bp-960.png', w: 960, h: 2463, edge: false,
       slot: { top: 0.6358, height: 0.1855, left: 0.0833, right: 0.0833 }, mode: 'wide', liftExtra: 0 },
     { id: '600', label: '600', file: 'bp-600.png', w: 600, h: 2532, edge: false,
       slot: { top: 0.5502, height: 0.2713, left: 0.0533, right: 0.0533 }, mode: 'narrow',
       narrow: { w: 370, h: 555, widthPct: 0.6167, leftPct: 0.1917, r: 16 }, liftExtra: 0 },
     { id: '360', label: '360', file: 'bp-360.png', w: 360, h: 2160, edge: false,
-      slot: { top: 0.6324, height: 0.1972, left: 0.0889, right: 0.0889 }, mode: 'narrow',
+      slot: { top: 0.6080, height: 0.2340, left: 0.0889, right: 0.0889 }, mode: 'narrow',
       narrow: { w: 296, h: 444, widthPct: 0.8222, leftPct: 0.0889, r: 16 }, liftExtra: 0 }
   ];
 
@@ -26,6 +26,8 @@
   let added = new Set();
   let reminded = new Set();
   let playing = false;
+  let narrowPlaying = false;
+  let narrowMuted = true;
   let activeBp = BREAKPOINTS[0];
 
   function bpById(id) {
@@ -100,7 +102,7 @@
   function narrowUnit(key) {
     const s = SHOWS[key];
     const skin = D.skinStyle(s);
-    const tone = D.matteFromShow(s);
+    const tone = D.portraitMatte(key);
     const spec = activeBp.narrow || BREAKPOINTS.find(b => b.id === '600').narrow;
     const on = added.has(key);
     const bellOn = reminded.has(key);
@@ -136,12 +138,14 @@
     const breakout = outPx * ls;
     const topGap = 28;
     let lift = Math.round(Math.max(36, Math.min(88, 18 + sh * 0.042 + 26 * ls))) + (activeBp.liftExtra || 0);
+    const maxByVertical = sh - lift - breakout - topGap;
+    const scaledCardH = CARD.h * ls;
     let ch;
     if (activeBp.id === '1280') {
-      lift = 34;
-      ch = Math.min(sh - lift, sw * (CARD.h / CARD.w));
+      /* Match 1920+ visual height at laptop review widths (not capped short by sw/2.4). */
+      const heightTarget = Math.max(scaledCardH, sw / 2.4 + 58);
+      ch = Math.min(heightTarget, maxByVertical);
     } else {
-      const maxByVertical = sh - lift - breakout - topGap;
       ch = Math.min(sw / 2.4, sh * 0.77, maxByVertical);
     }
     slotEl.style.setProperty('--cp-slot-lift', `${lift}px`);
@@ -153,17 +157,19 @@
 
   function applyNarrowScale() {
     const card = unitEl && unitEl.querySelector('.cp-w-narrow-card');
-    if (!card || !slotEl || !activeBp.narrow) return;
+    if (!card || !slotEl || !activeBp.narrow || !sceneEl) return;
     const spec = activeBp.narrow;
     const sh = slotEl.clientHeight;
-    const lift = Math.round(Math.max(20, sh * 0.06));
+    const lift = Math.round(Math.max(16, Math.min(36, sh * 0.05)));
+    const sceneW = sceneEl.getBoundingClientRect().width;
+    const scale = sceneW > 0 ? sceneW / activeBp.w : 1;
     slotEl.style.setProperty('--cp-slot-lift', `${lift}px`);
-    card.style.width = `${spec.widthPct * 100}%`;
+    card.style.width = `${spec.w * scale}px`;
+    card.style.height = `${spec.h * scale}px`;
     card.style.marginLeft = `${spec.leftPct * 100}%`;
     card.style.marginRight = 'auto';
-    card.style.aspectRatio = `${spec.w} / ${spec.h}`;
-    card.style.height = 'auto';
-    card.style.maxHeight = `calc(100% - ${lift}px)`;
+    card.style.aspectRatio = 'auto';
+    card.style.maxHeight = 'none';
   }
 
   function applyLayoutScale() {
@@ -237,11 +243,42 @@
     if (window.CP_SYNC_TITLE_SELECT) CP_SYNC_TITLE_SELECT(showIdx);
   }
 
+  function resetNarrowPlay() {
+    narrowPlaying = false;
+    narrowMuted = true;
+    const card = unitEl && unitEl.querySelector('.cp-w-narrow-card');
+    const v = card && card.querySelector('.cp-w-portrait-video');
+    if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
+    if (card) {
+      card.classList.remove('is-hover-play');
+      const m = card.querySelector('.cp-w-mute-btn');
+      if (m) m.hidden = true;
+    }
+  }
+
   function resetPlay() {
     playing = false;
+    resetNarrowPlay();
     const v = unitEl && unitEl.querySelector('.cp-w-video');
     if (v) { v.pause(); v.removeAttribute('src'); }
     if (unitEl) paintUnit();
+  }
+
+  function startNarrowPlay() {
+    if (isWide() || narrowPlaying) return;
+    const key = ORDER[showIdx];
+    const s = SHOWS[key];
+    const card = unitEl.querySelector('.cp-w-narrow-card');
+    if (!card) return;
+    const v = card.querySelector('.cp-w-portrait-video');
+    if (!v) return;
+    narrowPlaying = true;
+    card.classList.add('is-hover-play');
+    const muteBtn = card.querySelector('.cp-w-mute-btn');
+    if (muteBtn) muteBtn.hidden = false;
+    TV.setMedia(v, s);
+    v.muted = narrowMuted;
+    if (TV.hasMedia(v)) { v.currentTime = 0; v.play().catch(() => {}); }
   }
 
   function startPlay() {
@@ -258,6 +295,22 @@
 
   function bindUnit() {
     if (!unitEl) return;
+    const narrow = unitEl.querySelector('.cp-w-narrow-card');
+    if (narrow) {
+      narrow.addEventListener('mouseenter', () => startNarrowPlay());
+      narrow.addEventListener('mouseleave', () => resetNarrowPlay());
+      const muteBtn = narrow.querySelector('.cp-w-mute-btn');
+      if (muteBtn) {
+        muteBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          narrowMuted = !narrowMuted;
+          const v = narrow.querySelector('.cp-w-portrait-video');
+          if (v) v.muted = narrowMuted;
+          muteBtn.setAttribute('aria-label', narrowMuted ? 'Unmute' : 'Mute');
+        });
+      }
+    }
+
     unitEl.querySelectorAll('.cp-w-btn, .cp-cta-primary').forEach(btn => {
       btn.addEventListener('click', () => {
         const key = ORDER[showIdx];
@@ -333,6 +386,7 @@
     const next = Math.max(0, Math.min(ORDER.length - 1, n));
     if (next === showIdx) { syncPick(); return showIdx; }
     playing = false;
+    resetNarrowPlay();
     showIdx = next;
     paintUnit(true);
     syncPick();
