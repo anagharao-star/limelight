@@ -65,13 +65,14 @@
   function webWideMediaBlock(key) {
     const s = SHOWS[key];
     const cut = s.cut && s.cut.cut ? s.cut.cut : null;
-    const heroPos = s.pos || '50% 42%';
     return `
       <div class="cp-w-card-win">
-        <img class="cp-w-art" src="${TV.root}${s.img.hero}" alt="" style="object-position:${heroPos}">
-        <video class="cp-w-video" muted playsinline loop preload="auto"></video>
+        <div class="cp-w-plate">
+          <img class="cp-w-art" src="${TV.root}${s.img.hero}" alt="">
+          <video class="cp-w-video" muted playsinline loop preload="auto"></video>
+        </div>
       </div>
-      ${cut ? `<div class="cp-w-cutout-wrap"><img class="cp-w-cut-art" src="${TV.root}${cut}" alt=""></div>` : ''}`;
+      ${cut ? `<div class="cp-w-cutout-wrap"><div class="cp-w-plate"><img class="cp-w-cut-art" src="${TV.root}${cut}" alt=""></div></div>` : ''}`;
   }
 
   function muteBtn() {
@@ -169,6 +170,8 @@
     wide.style.setProperty('--cp-card-win-h', `${cardWinHpx}px`);
     wide.style.setProperty('--cp-card-r', `${cardRpx}px`);
     wide.style.setProperty('--cp-breakout', `${Math.round(breakout)}px`);
+    const plate = D.webPlateVars(SHOWS[key], sw, cardWinHpx);
+    Object.entries(plate).forEach(([k, v]) => wide.style.setProperty(k, v));
   }
 
   function applyNarrowScale() {

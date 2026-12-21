@@ -198,48 +198,43 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
 }
 .cp-w-card-win {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  top: 0;
+  inset: 0;
   border-radius: var(--cp-card-r, 35px);
   overflow: hidden;
   z-index: 1;
   background: var(--card-fill, #121212);
 }
-.cp-w-wide .cp-w-art,
-.cp-w-wide .cp-w-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 42%;
-  filter: saturate(1.18) contrast(1.06) brightness(1.04);
-}
-.cp-w-wide .cp-w-video { opacity: 0; transition: opacity .6s cubic-bezier(.22, 1, .36, 1); z-index: 2; }
 .cp-w-cutout-wrap {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 100%;
+  inset: 0;
   z-index: 3;
   pointer-events: none;
   overflow: visible;
 }
-.cp-w-wide .cp-w-cut-art {
+.cp-w-plate {
   position: absolute;
-  left: var(--cp-cut-left, 56%);
-  bottom: 0;
-  height: calc(100% + var(--cp-breakout, 48px));
-  width: auto;
-  max-width: min(92%, 980px);
-  transform: translateX(-50%);
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 0 0;
+  transform: translate(var(--wp-tx, 0px), var(--wp-ty, 0px)) scale(var(--wp-s, 0.42));
+  pointer-events: none;
+}
+.cp-w-wide .cp-w-art,
+.cp-w-wide .cp-w-cut-art,
+.cp-w-wide .cp-w-video {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  display: block;
   object-fit: cover;
-  object-position: center 100%;
+  object-position: center center;
   filter: saturate(1.18) contrast(1.06) brightness(1.04);
 }
+.cp-w-wide .cp-w-video { opacity: 0; transition: opacity .6s cubic-bezier(.22, 1, .36, 1); z-index: 2; }
 .cp-w-card-scrim {
   position: absolute;
   left: 0;

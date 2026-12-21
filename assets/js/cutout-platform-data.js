@@ -50,6 +50,26 @@
 
   const plateStyle = s => Object.entries(frameVars(s)).map(([k, v]) => `${k}:${v}`).join(';');
 
+  /** LR plate → Web card-win pixels (one transform for hero + cutout). */
+  function webPlateVars(s, cardW, cardH) {
+    const c = s.cut || {};
+    const sc = Math.max(COVER, c.s || COVER);
+    const ty = CARD.y - (c.out || 0) - sc * (c.ink || 0);
+    const cardL = CARD.x;
+    const cardR = CARD.x + CARD.w;
+    const slack = W * sc - CARD.w;
+    const bias = c.frameBias != null ? c.frameBias : 0.5;
+    let tx = slack > 0.5 ? cardL - slack * bias : cardL + (CARD.w - W * sc) / 2;
+    if (tx > cardL) tx = cardL;
+    if (tx + W * sc < cardR) tx = cardR - W * sc;
+    const m = Math.max(cardW / CARD.w, cardH / CARD.h);
+    return {
+      '--wp-tx': `${((tx - CARD.x) * m).toFixed(3)}px`,
+      '--wp-ty': `${((ty - CARD.y) * m).toFixed(3)}px`,
+      '--wp-s': (sc * m).toFixed(6)
+    };
+  }
+
   function showSkinVars(s) {
     const c = s.cut || {};
     const gx = (() => {
@@ -58,7 +78,6 @@
       const sc = parseFloat(fv['--s']);
       return tx + sc * (c.inkX != null ? c.inkX : W / 2);
     })();
-    const cutLeft = ((gx - CARD.x) / CARD.w) * 100;
     return Object.assign({}, frameVars(s), {
       '--glow': c.glow,
       '--glow-op': String(c.glowOp != null ? c.glowOp : 1),
@@ -66,7 +85,6 @@
       '--base2': c.base2 || c.base || s.card.shade,
       '--accent': s.card.accent,
       '--gx': `${gx.toFixed(1)}px`,
-      '--cp-cut-left': `${cutLeft.toFixed(3)}%`,
       '--card-fill': s.bg || '#121212'
     });
   }
@@ -179,7 +197,7 @@
 
   window.CutoutPlatformData = {
     esc, MOBILE_META, matteFromShow, mobileAssets, statusUpper, metaRowHtml, ctaPrimary, ctaSecondary,
-    plateStyle, frameVars, showSkinVars, skinStyle, webMetaRow, webCtaRow,
+    plateStyle, frameVars, webPlateVars, showSkinVars, skinStyle, webMetaRow, webCtaRow,
     webPortraitMediaHtml, verticalMediaHtml, verticalCardBodyHtml, CARD, ORDER: window.CUT_ORDER
   };
 })();

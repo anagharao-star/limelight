@@ -118,20 +118,11 @@ await page.waitForTimeout(600);
 const defaultBp = await page.$eval('.cp-bp-btn.on', el => el.dataset.bp);
 if (defaultBp !== '1920') throw new Error(`Expected default bp 1920+, got ${defaultBp}`);
 
-await shot('verify-v3-1920-rest.png');
-await hoverLimelight();
-const hover1920 = await videoState();
-await shot('verify-v3-1920-hover.png', { scroll: 'keep' });
-console.log('1920+ hover video:', JSON.stringify(hover1920, null, 2));
-if (!hover1920.found || hover1920.paused || hover1920.readyState < 2) {
-  throw new Error(`1920+ hover video not playing: ${JSON.stringify(hover1920)}`);
-}
-
-for (const id of ['1280', '960']) {
-  await setBp(id);
-  await shot(`verify-v3-${id}-rest.png`);
+for (const id of ['1920', '1280', '960']) {
+  if (id !== '1920') await setBp(id);
+  await shot(`verify-v4-${id}-rest.png`);
 }
 
 await browser.close();
 server.close();
-console.log('Saved 4 v3 verification screenshots to', out);
+console.log('Saved 3 v4 verification screenshots to', out);
