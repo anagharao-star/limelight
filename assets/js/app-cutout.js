@@ -46,13 +46,19 @@
     const scale = w / 370;
     const wrap = cardEl && cardEl.closest('.app-ll-wrap');
     const slot = scrollEl && scrollEl.querySelector('.app-ll-slot');
+    const rise = Math.round(D.portraitCutoutRise(false) * scale);
+    const clear = Math.round(D.PORTRAIT_CAROUSEL_CLEAR * scale);
     if (wrap) {
       wrap.style.setProperty('--app-card-w', `${w}px`);
       wrap.style.setProperty('--app-card-scale', String(scale));
+      wrap.style.setProperty('--cp-cut-rise', `${rise}px`);
+      wrap.style.setProperty('--cp-carousel-clear', `${clear}px`);
     }
     if (slot) {
       slot.style.setProperty('--app-card-w', `${w}px`);
       slot.style.setProperty('--app-card-scale', String(scale));
+      slot.style.setProperty('--cp-cut-rise', `${rise}px`);
+      slot.style.setProperty('--cp-carousel-clear', `${clear}px`);
     }
   }
 
@@ -282,7 +288,9 @@
     if (scrollEl && slot) {
       const scale = parseFloat(slot.style.getPropertyValue('--app-card-scale')) || 1;
       /* Crown ~96px from viewport top — ~35px breathing room below Dynamic Island at scale 1. */
-      const top = slot.offsetTop - Math.round(83 * scale);
+      const rise = Math.round(D.portraitCutoutRise(false) * scale);
+      const clear = Math.round(D.PORTRAIT_CAROUSEL_CLEAR * scale);
+      const top = slot.offsetTop - rise - clear;
       scrollEl.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
     }
   }

@@ -18,12 +18,12 @@
       hub: { top: 0.6358, bot: 0.8213 } },
     { id: '600', label: '600', file: 'bp-600.png', w: 600, h: 2520, edge: false,
       slot: { top: 0, height: 1, left: 0, right: 0 }, mode: 'narrow',
-      narrow: { w: 370, h: 555, leftPx: 115, railH: 688, padTop: 93, r: 16 }, liftExtra: 0,
-      hubSlices: { top: 'web-600-top.png', topH: 1393, bottom: 'web-600-bottom.png', bottomH: 439, railH: 688 } },
+      narrow: { w: 370, h: 555, leftPx: 115, railH: 702, padTop: 107, r: 16 }, liftExtra: 0,
+      hubSlices: { top: 'web-600-top.png', topH: 1393, bottom: 'web-600-bottom.png', bottomH: 439, railH: 702 } },
     { id: '360', label: '360', file: 'bp-360.png', w: 360, h: 2160, edge: false,
       slot: { top: 0, height: 1, left: 0, right: 0 }, mode: 'narrow',
-      narrow: { w: 296, h: 444, leftPx: 32, railH: 518, padTop: 74, r: 16 }, liftExtra: 0,
-      hubSlices: { top: 'web-360-top.png', topH: 1364, bottom: 'web-360-bottom.png', bottomH: 352, railH: 444 } }
+      narrow: { w: 296, h: 444, leftPx: 32, railH: 534, padTop: 90, r: 16 }, liftExtra: 0,
+      hubSlices: { top: 'web-360-top.png', topH: 1364, bottom: 'web-360-bottom.png', bottomH: 352, railH: 534 } }
   ];
 
   let root, stageEl, sceneEl, slotEl, unitEl;
@@ -228,8 +228,9 @@
     const spec = activeBp.narrow;
     const sceneW = sceneEl.getBoundingClientRect().width;
     const scale = sceneW > 0 ? sceneW / activeBp.w : 1;
-    const cardW = Math.round(spec.w * scale);
-    const cardH = Math.round(spec.h * scale);
+    const bpNative = Math.abs(window.innerWidth - activeBp.w) <= 3;
+    const cardW = bpNative ? spec.w : Math.round(spec.w * scale);
+    const cardH = bpNative ? spec.h : Math.round(spec.h * scale);
     const padTop = Math.round(spec.padTop * scale);
     const left = Math.round(spec.leftPx * scale);
     if (activeBp.hubSlices && rail) {
@@ -249,6 +250,9 @@
     card.style.aspectRatio = 'auto';
     card.style.height = `${cardH}px`;
     card.style.maxHeight = 'none';
+    const rise = Math.round(D.portraitCutoutRise(activeBp.id === '360') * scale);
+    card.style.setProperty('--cp-cut-rise', `${rise}px`);
+    card.style.setProperty('--cp-cut-radius', `${Math.round(spec.r * scale)}px`);
   }
 
   function applyLayoutScale() {

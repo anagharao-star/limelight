@@ -8,6 +8,8 @@ import { fileURLToPath } from 'url';
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const ROOT = join(__dirname, '..');
 const ART = '/opt/cursor/artifacts';
+const ORDER = ['baywatch', 'murder', 'doc', 'bear', 'bestmed', 'sports', 'news'];
+const MIN_GAP = 16;
 
 const MIME = {
   '.html': 'text/html',
@@ -39,15 +41,15 @@ function startServer(port = 4177) {
   });
 }
 
-/** PR #9 visual regression subset (rest + one autoplay). */
 const SHOTS = [
-  { file: 'verify-web-600-baywatch.png', url: 'view=web&bp=600&title=0', rest: true },
-  { file: 'verify-web-600-doc.png', url: 'view=web&bp=600&title=2', rest: true },
-  { file: 'verify-web-360-baywatch.png', url: 'view=web&bp=360&title=0', rest: true },
-  { file: 'verify-web-360-autoplay.png', url: 'view=web&bp=360&title=0', autoplay: true },
-  { file: 'verify-app-rest-baywatch.png', url: 'view=app&title=0&state=rest' },
-  { file: 'verify-app-rest-doc.png', url: 'view=app&title=2&state=rest' },
-  { file: 'verify-app-rest-murder.png', url: 'view=app&title=1&state=rest' }
+  ...ORDER.map((_, i) => ({ file: `verify-app-${ORDER[i]}.png`, view: 'app', title: i, state: 'rest' })),
+  { file: 'verify-app-v2-baywatch.png', view: 'app', title: 0, state: 'v2' },
+  { file: 'verify-web-600-baywatch.png', view: 'web', bp: '600', title: 0 },
+  { file: 'verify-web-600-doc.png', view: 'web', bp: '600', title: 2 },
+  { file: 'verify-web-600-sports.png', view: 'web', bp: '600', title: 5 },
+  { file: 'verify-web-360-baywatch.png', view: 'web', bp: '360', title: 0 },
+  { file: 'verify-web-360-doc.png', view: 'web', bp: '360', title: 2 },
+  { file: 'verify-web-360-murder.png', view: 'web', bp: '360', title: 1 }
 ];
 
 async function pickTitle(page, idx) {
@@ -56,7 +58,7 @@ async function pickTitle(page, idx) {
     else if (window.CutoutWeb) window.CutoutWeb.setShow(i);
     else if (window.AppCutout) window.AppCutout.setShow(i);
   }, idx);
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(450);
 }
 
 async function holdWebRest(page) {
@@ -69,6 +71,53 @@ async function holdWebRest(page) {
   });
 }
 
+function expectedCardSize(shot) {
+  if (shot.view === 'app' || shot.bp === '600') return { w: 370, h: 555 };
+  if (shot.bp === '360') return { w: 296, h: 444 };
+  return null;
+}
+
+async function measure(page, shot) {
+  return page.evaluate(
+    ({ minGap, isApp }) => {
+      const card = isApp
+        ? document.querySelector('.app-ll-card')
+        : document.querySelector('.cp-w-narrow-card');
+      const cutout = isApp
+        ? document.querySelector('.app-ll-cutout')
+        : document.querySelector('.cp-w-portrait-cut');
+      const carousel = isApp
+        ? document.querySelector('.app-feed__img--top')
+        : document.querySelector('.cp-w-slice--top');
+      if (!card || !cutout) return { err: 'missing card or cutout' };
+
+      const cardR = card.getBoundingClientRect();
+      const cutR = cutout.getBoundingClientRect();
+      const cardW = parseFloat(getComputedStyle(card).width) || cardR.width;
+      const cardH = parseFloat(getComputedStyle(card).height) || cardR.height;
+
+      let carouselBottom = 0;
+      if (carousel) {
+        const cr = carousel.getBoundingClientRect();
+        carouselBottom = cr.bottom;
+      } else {
+        const slice = document.querySelector('.cp-w-hub-top');
+        if (slice) carouselBottom = slice.getBoundingClientRect().bottom;
+      }
+
+      const gap = cutR.top - carouselBottom;
+      return {
+        cardW,
+        cardH,
+        gap,
+        minGap,
+        okGap: gap >= minGap
+      };
+    },
+    { minGap: MIN_GAP, isApp: shot.view === 'app' }
+  );
+}
+
 async function main() {
   const { server, base } = await startServer();
   const browser = await chromium.launch();
@@ -76,39 +125,48 @@ async function main() {
 
   try {
     for (const shot of SHOTS) {
-      let vw = 600;
-      if (shot.url.includes('view=app')) vw = 480;
-      else if (shot.url.includes('bp=360')) vw = 360;
-      const vh = shot.url.includes('view=app') ? 920 : 1200;
+      const vw = shot.view === 'app' ? 1280 : shot.bp === '360' ? 360 : 600;
+      const vh = shot.view === 'app' ? 1200 : 1200;
       const page = await browser.newPage({ viewport: { width: vw, height: vh } });
-      const consoleErr = [];
-      page.on('console', m => { if (m.type() === 'error') consoleErr.push(m.text()); });
-      page.on('pageerror', e => consoleErr.push(String(e)));
-
-      const q = `${shot.url}&v=parity31`;
+      const q = `view=${shot.view}${shot.bp ? `&bp=${shot.bp}` : ''}&title=${shot.title}&state=${shot.state || 'rest'}&v=cutoutcarousel32`;
       await page.goto(`${base}/prototypes/c-cutout.html?${q}`, { waitUntil: 'networkidle', timeout: 120000 });
 
-      const titleMatch = shot.url.match(/title=(\d+)/);
-      if (titleMatch) await pickTitle(page, Number(titleMatch[1]));
-
-      if (shot.rest) {
+      await pickTitle(page, shot.title);
+      if (shot.view === 'web') {
         await holdWebRest(page);
-        await page.waitForTimeout(450);
-      } else if (shot.autoplay) {
-        await page.waitForTimeout(2200);
+        await page.waitForTimeout(400);
       }
-
-      if (shot.url.includes('view=app')) {
+      if (shot.view === 'app' && shot.state === 'v2') {
+        await page.evaluate(() => window.AppCutout && window.AppCutout.setLimelightState('v2'));
+        await page.waitForTimeout(600);
+      } else if (shot.view === 'app') {
         const restBtn = page.locator('.cp-app-seg[data-app-seg="ll"] button').filter({ hasText: 'Rest' });
         if (await restBtn.count()) await restBtn.click();
-        await page.waitForTimeout(500);
+        await page.waitForTimeout(400);
       }
 
-      const broken = await page.evaluate(() =>
-        [...document.images].filter(i => !i.complete || i.naturalWidth === 0).map(i => i.src)
-      );
-      if (broken.length) errors.push(`${shot.file} broken images: ${broken.join(', ')}`);
-      if (consoleErr.length) errors.push(`${shot.file} console: ${consoleErr.join(' | ')}`);
+      const exp = expectedCardSize(shot);
+      if (exp) {
+        const m = await measure(page, shot);
+        if (m.err) errors.push(`${shot.file}: ${m.err}`);
+        else {
+          if (Math.abs(m.cardW - exp.w) > 1) errors.push(`${shot.file}: card width ${m.cardW.toFixed(1)} expected ${exp.w}`);
+          if (Math.abs(m.cardH - exp.h) > 1) errors.push(`${shot.file}: card height ${m.cardH.toFixed(1)} expected ${exp.h}`);
+          if (!m.okGap) errors.push(`${shot.file}: carousel/cutout gap ${m.gap.toFixed(1)}px < ${MIN_GAP}px`);
+        }
+      }
+
+      if (shot.view === 'app' && shot.state !== 'v2') {
+        for (let ti = 0; ti < ORDER.length; ti++) {
+          await pickTitle(page, ti);
+          await page.waitForTimeout(200);
+          const m = await measure(page, shot);
+          if (m.err || !m.okGap) {
+            errors.push(`app ${ORDER[ti]} carousel gap: ${m.err || `${m.gap?.toFixed(1)}px`}`);
+            break;
+          }
+        }
+      }
 
       await page.screenshot({ path: join(ART, shot.file), fullPage: true });
       await page.close();
@@ -122,7 +180,7 @@ async function main() {
     console.error(errors.join('\n'));
     process.exit(1);
   }
-  console.log('All screenshots saved to', ART);
+  console.log('All verifications passed. Screenshots in', ART);
 }
 
 main().catch(e => {

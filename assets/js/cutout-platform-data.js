@@ -54,20 +54,19 @@
   };
 
   const PORTRAIT_CUTOUT_ROOT = 'assets/img/portrait-cutouts/';
+  /** Registered coords inside 370×638 (296×510 @360) cutout window — Figma Block 02/03. */
   const PORTRAIT_CUTOUTS = {
-    baywatch: { file: 'cutout-baywatch-portrait.png', m: { w: 370, h: 561, x: 1, y: -29 }, s: { w: 296, h: 449, x: 1, y: -23 } },
-    murder: { file: 'cutout-murder-portrait.png', m: { w: 309, h: 487, x: 31, y: -19 }, s: { w: 247, h: 390, x: 25, y: -15 } },
-    doc: { file: 'cutout-doc-portrait.png', m: { w: 341, h: 539, x: 15, y: -19 }, s: { w: 273, h: 431, x: 12, y: -15 } },
-    bear: { file: 'cutout-bear-portrait.png', m: { w: 433, h: 554, x: -31, y: -24 }, s: { w: 346, h: 443, x: -25, y: -19 } },
-    bestmed: { file: 'cutout-bestmed-portrait.png', m: { w: 1067, h: 600, x: -426, y: -79 }, s: { w: 853, h: 480, x: -341, y: -63 } },
-    sports: {
-      file: 'cutout-sports-portrait.png',
-      m: { w: 360, h: 436, x: 5, y: -62 },
-      mApp: { w: 360, h: 436, x: 0, y: -26 },
-      s: { w: 288, h: 349, x: 4, y: -50 }
-    },
-    news: { file: 'cutout-news-portrait.png', m: { w: 364, h: 540, x: 3, y: -19 }, s: { w: 291, h: 432, x: 2, y: -15 } }
+    baywatch: { file: 'cutout-baywatch-portrait.png', pct: { left: '0.27%', top: '8.31%', width: '100%', height: '88.09%' } },
+    murder: { file: 'cutout-murder-portrait.png', pct: { left: '8.38%', top: '10.03%', width: '83.51%', height: '76.49%' } },
+    doc: { file: 'cutout-doc-portrait.png', pct: { left: '4.05%', top: '10.03%', width: '92.43%', height: '84.48%' } },
+    bear: { file: 'cutout-bear-portrait.png', pct: { left: '-8.65%', top: '9.09%', width: '117.30%', height: '86.99%' } },
+    bestmed: { file: 'cutout-bestmed-portrait.png', pct: { left: '-115.41%', top: '0.63%', width: '288.65%', height: '94.20%' } },
+    sports: { file: 'cutout-sports-portrait.png', pct: { left: '0%', top: '8.93%', width: '97.30%', height: '68.34%' } },
+    news: { file: 'cutout-news-portrait.png', pct: { left: '0.8%', top: '7.5%', width: '98.4%', height: '84.5%' } }
   };
+
+  const PORTRAIT_CUTOUT_RISE = { m: 83, s: 66 };
+  const PORTRAIT_CAROUSEL_CLEAR = 24;
 
   const portraitCtaWidth = (key, bp360) => {
     const w600 = { baywatch: 202, murder: 161, doc: 186, bear: 158, bestmed: 161, sports: 202, news: 202 };
@@ -84,23 +83,19 @@
     </div>`;
   }
 
-  function portraitCutoutSpec(key, sizeKey) {
-    const C = PORTRAIT_CUTOUTS[key];
-    if (!C) return null;
-    return C[sizeKey] || C.m;
+  function portraitCutoutRise(bp360) {
+    return bp360 ? PORTRAIT_CUTOUT_RISE.s : PORTRAIT_CUTOUT_RISE.m;
   }
 
   function portraitCutoutImgHtml(key, opts = {}) {
     const C = PORTRAIT_CUTOUTS[key];
-    if (!C) return '';
-    const sizeKey = opts.app && C.mApp ? 'mApp' : opts.bp360 ? 's' : 'm';
-    const spec = portraitCutoutSpec(key, sizeKey);
+    if (!C || !C.pct) return '';
+    const p = C.pct;
     const wrapCls = opts.wrapClass || 'cp-portrait-cutout-window';
     const imgCls = opts.imgClass || 'cp-w-portrait-cut';
     return `<div class="${wrapCls}" aria-hidden="true">
       <img class="${imgCls}" src="${TV.root}${PORTRAIT_CUTOUT_ROOT}${C.file}" alt=""
-        width="${spec.w}" height="${spec.h}"
-        style="left:${spec.x}px;top:${spec.y}px;width:${spec.w}px;height:${spec.h}px">
+        style="left:${p.left};top:${p.top};width:${p.width};height:${p.height}">
     </div>`;
   }
 
@@ -325,6 +320,6 @@
     ctaPrimary, ctaSecondary, plateStyle, frameVars, webPlateVars, showSkinVars, skinStyle, webMetaRow, webCtaRow,
     webPortraitMediaHtml, webPortraitPlateHtml, portraitInteriorHtml, appPortraitRestHtml, appPortraitCutoutHtml,
     verticalMediaHtml, verticalCardBodyHtml,
-    CARD, ORDER: window.CUT_ORDER, PORTRAIT_MATTE
+    CARD, ORDER: window.CUT_ORDER, PORTRAIT_MATTE, PORTRAIT_CUTOUT_RISE, PORTRAIT_CAROUSEL_CLEAR, portraitCutoutRise
   };
 })();
