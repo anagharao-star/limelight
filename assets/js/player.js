@@ -85,7 +85,11 @@
         <div class="pv-explore" data-f="player-explore" data-group="player"
           data-label="Explore" role="button" tabindex="0">EXPLORE<span class="chev">⌄</span></div>
       </div>`;
-    document.querySelector('.stage').appendChild(layer);
+    const mountEl = document.getElementById('cp-web-root')
+      || document.getElementById('cp-mobile-root')
+      || document.querySelector('.stage')
+      || document.body;
+    mountEl.appendChild(layer);
     video = layer.querySelector('.pv-video');
     ui = {
       logo: layer.querySelector('.pv-logo'),
@@ -148,6 +152,10 @@
     else if (TV.cfg.primary) TV.focusById(TV.cfg.primary, 'back');
   };
 
-  TV.isWatchNow = el => el && el.dataset.act === 'watch' && /watch now/i.test(el.dataset.label || '');
+  TV.isWatchNow = el => {
+    if (!el || el.dataset.act !== 'watch') return false;
+    const label = (el.dataset.label || el.textContent || '').toLowerCase();
+    return /watch|continue|s\d+\s*e\d+/i.test(label);
+  };
 
 })();
