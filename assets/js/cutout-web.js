@@ -283,15 +283,19 @@
       sceneEl.style.setProperty('--cp-hub-top', bp.hub.top);
       sceneEl.style.setProperty('--cp-hub-bot', bp.hub.bot);
     }
+    const sliceTop = sceneEl.querySelector('.cp-w-slice--top');
+    const sliceBot = sceneEl.querySelector('.cp-w-slice--bottom');
     if (bp.hubSlices) {
       const S = bp.hubSlices;
-      sceneEl.style.setProperty('--cp-hub-top-url', `url("${TV.root}${BP_ROOT}${S.top}")`);
-      sceneEl.style.setProperty('--cp-hub-top-ar', `${S.topH} / ${bp.w}`);
-      sceneEl.style.setProperty('--cp-hub-bot-url', `url("${TV.root}${BP_ROOT}${S.bottom}")`);
-      sceneEl.style.setProperty('--cp-hub-bot-ar', `${S.bottomH} / ${bp.w}`);
+      const topUrl = `${TV.root}${BP_ROOT}${S.top}`;
+      const botUrl = `${TV.root}${BP_ROOT}${S.bottom}`;
+      if (sliceTop) { sliceTop.src = topUrl; sliceTop.hidden = false; }
+      if (sliceBot) { sliceBot.src = botUrl; sliceBot.hidden = false; }
       sceneEl.style.setProperty('--cp-bg-url', 'none');
       sceneEl.dataset.hubSlices = '1';
     } else {
+      if (sliceTop) { sliceTop.removeAttribute('src'); sliceTop.hidden = true; }
+      if (sliceBot) { sliceBot.removeAttribute('src'); sliceBot.hidden = true; }
       sceneEl.style.setProperty('--cp-bg-url', `url("${TV.root}${BP_ROOT}${bp.file}")`);
       sceneEl.dataset.hubSlices = '';
     }
@@ -532,6 +536,7 @@
       <main class="cp-w-hub" aria-label="FOX One Web Hub">
         <div class="cp-w-stage is-edge">
           <div class="cp-w-scene" id="cp-limelight">
+            <img class="cp-w-slice cp-w-slice--top" alt="" decoding="async">
             <div class="cp-w-hub-top" aria-hidden="true"></div>
             <div class="cp-w-limelight-rail">
               <div class="cp-w-slot">
@@ -539,6 +544,7 @@
               </div>
             </div>
             <div class="cp-w-hub-bottom" aria-hidden="true"></div>
+            <img class="cp-w-slice cp-w-slice--bottom" alt="" decoding="async">
           </div>
         </div>
       </main>`;
@@ -602,9 +608,19 @@
     return showIdx;
   }
 
+  function setViewportAutoplayEnabled(on) {
+    if (!on) clearDwell();
+    if (viewportIo) {
+      viewportIo.disconnect();
+      if (!on) { viewportIo = null; return; }
+    }
+    if (on) setupViewportAutoplay();
+  }
+
   window.CutoutWeb = {
     mount, resetPlay, setShow, getShowIdx: () => showIdx,
     setBreakpoint, getBreakpoint: () => activeBp.id,
+    setViewportAutoplayEnabled, clearDwell,
     scrollAnchor: () => slotEl || root?.querySelector('.cp-w-slot'),
     BREAKPOINTS
   };

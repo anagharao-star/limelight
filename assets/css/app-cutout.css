@@ -88,8 +88,16 @@ html.cv-mobile #cp-mobile-root {
   isolation: isolate;
 }
 
-.app-ll-card[data-state="v2"] {
+.app-ll-card-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
   overflow: hidden;
+  z-index: 1;
+  background: var(--app-matte, #121212);
+}
+
+.app-ll-card[data-state="v2"] .app-ll-card-surface {
   background: var(--app-matte, #121212);
 }
 
@@ -127,6 +135,7 @@ html.cv-mobile #cp-mobile-root {
   inset: 0;
   z-index: 1;
   border-radius: 16px;
+  overflow: visible;
 }
 
 .app-ll-portrait-media {
@@ -162,20 +171,20 @@ html.cv-mobile #cp-mobile-root {
   display: none;
 }
 
-.app-ll-portrait-cutout-window {
+.app-ll-card > .app-ll-portrait-cutout-window {
   position: absolute;
   left: 0;
   right: 0;
   top: -83px;
   bottom: 0;
-  z-index: 8;
+  z-index: 3;
   pointer-events: none;
   overflow: hidden;
   clip-path: inset(-83px 0 0 0);
   transition: opacity 600ms ease;
 }
 
-.app-ll-card[data-state="v2"] .app-ll-portrait-cutout-window {
+.app-ll-card[data-state="v2"] > .app-ll-portrait-cutout-window {
   opacity: 0;
 }
 
@@ -185,6 +194,14 @@ html.cv-mobile #cp-mobile-root {
   max-width: none;
   object-fit: fill;
   filter: saturate(1.1) contrast(1.04) brightness(1.02);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 42%, rgba(0, 0, 0, 0.6) 56%, transparent 72%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 42%, rgba(0, 0, 0, 0.6) 56%, transparent 72%);
+}
+
+.app-ll-hero--soft {
+  filter: blur(10px) brightness(0.82) saturate(1.08) contrast(1.02);
+  transform: scale(1.08);
+  transform-origin: center 28%;
 }
 
 .app-ll-card[data-show="baywatch"] .app-ll-hero {
@@ -193,13 +210,30 @@ html.cv-mobile #cp-mobile-root {
   transform-origin: 0% 30%;
 }
 
-.app-ll-progressive-blur {
+.app-ll-portrait-plate > .app-ll-progressive-blur {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.app-ll-v2 > .app-ll-progressive-blur {
   position: absolute;
   inset: 0;
   z-index: 4;
   pointer-events: none;
   border-radius: 16px;
   overflow: hidden;
+}
+
+.app-ll-portrait-plate > .app-ll-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  border-radius: 16px;
+  pointer-events: none;
 }
 
 .app-ll-blur-layer {
@@ -218,11 +252,6 @@ html.cv-mobile #cp-mobile-root {
 .app-ll-blur-layer--4 { --cp-blur-amt: 28px; --cp-blur-a: 58%; --cp-blur-b: 76%; }
 
 .app-ll-scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  border-radius: 16px;
   background:
     linear-gradient(72deg,
       color-mix(in srgb, var(--app-matte) 18%, transparent) 0%,
@@ -252,10 +281,10 @@ html.cv-mobile #cp-mobile-root {
       var(--app-matte) 100%);
 }
 
-.app-ll-v2-scrim {
+.app-ll-v2 > .app-ll-v2-scrim {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 5;
   pointer-events: none;
   border-radius: 16px;
   background:
@@ -269,6 +298,8 @@ html.cv-mobile #cp-mobile-root {
 }
 
 .app-ll-v2 {
+  position: absolute;
+  inset: 0;
   border-radius: 16px;
   overflow: hidden;
 }

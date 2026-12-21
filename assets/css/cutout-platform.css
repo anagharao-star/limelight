@@ -127,10 +127,20 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   background: var(--cp-bg-url) no-repeat top center / 100% auto;
   pointer-events: none;
 }
-.cp-w-scene[data-hub-slices="1"] .cp-w-hub-top {
-  padding-top: 0;
-  aspect-ratio: var(--cp-hub-top-ar);
-  background: var(--cp-hub-top-url) no-repeat top center / 100% 100%;
+.cp-w-slice {
+  width: 100%;
+  height: auto;
+  display: block;
+  flex: none;
+  pointer-events: none;
+  user-select: none;
+}
+.cp-w-slice[hidden] {
+  display: none !important;
+}
+.cp-w-scene[data-hub-slices="1"] .cp-w-hub-top,
+.cp-w-scene[data-hub-slices="1"] .cp-w-hub-bottom {
+  display: none !important;
 }
 .cp-w-hub-bottom {
   flex: none;
@@ -141,12 +151,6 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   background-repeat: no-repeat;
   background-position: 0 calc(-100% * var(--cp-hub-bot) / max(0.001, 1 - var(--cp-hub-bot)));
   pointer-events: none;
-}
-.cp-w-scene[data-hub-slices="1"] .cp-w-hub-bottom {
-  padding-top: 0;
-  aspect-ratio: var(--cp-hub-bot-ar);
-  background: var(--cp-hub-bot-url) no-repeat top center / 100% 100%;
-  background-image: var(--cp-hub-bot-url);
 }
 .cp-w-scene[data-hub-slices="1"] .cp-w-limelight-rail {
   padding-top: 0;
@@ -383,6 +387,7 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   inset: 0;
   z-index: 1;
   border-radius: 16px;
+  overflow: visible;
 }
 .cp-w-portrait-media {
   position: absolute;
@@ -392,6 +397,11 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   background: var(--card-fill, var(--cp-matte, #121212));
   border-radius: 16px;
   isolation: isolate;
+}
+.cp-w-portrait-bg--soft {
+  filter: blur(10px) brightness(0.82) saturate(1.08) contrast(1.02);
+  transform: scale(1.08);
+  transform-origin: center 28%;
 }
 .cp-p-clip {
   position: absolute;
@@ -413,10 +423,23 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
 .cp-w-progressive-blur {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: 6;
   pointer-events: none;
   border-radius: 16px;
   overflow: hidden;
+}
+.cp-w-portrait-plate > .cp-w-portrait-scrim,
+.cp-w-portrait-plate > .cp-w-portrait-v2-scrim {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  pointer-events: none;
+}
+.cp-w-portrait-plate > .cp-w-portrait-scrim {
+  z-index: 7;
+}
+.cp-w-portrait-plate > .cp-w-portrait-v2-scrim {
+  z-index: 8;
 }
 .cp-w-blur-layer {
   position: absolute;
@@ -432,11 +455,6 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
 .cp-w-blur-layer--3 { --cp-blur-amt: 18px; --cp-blur-a: 46%; --cp-blur-b: 66%; }
 .cp-w-blur-layer--4 { --cp-blur-amt: 28px; --cp-blur-a: 58%; --cp-blur-b: 76%; }
 .cp-w-portrait-scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  border-radius: 16px;
   transition: opacity .5s ease;
   background:
     linear-gradient(72deg,
@@ -466,11 +484,6 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
       var(--cp-matte) 100%);
 }
 .cp-w-portrait-v2-scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-  border-radius: 16px;
   opacity: 0;
   transition: opacity .55s cubic-bezier(.22, 1, .36, 1);
   background:
@@ -513,7 +526,7 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   right: 0;
   top: -83px;
   bottom: 0;
-  z-index: 8;
+  z-index: 3;
   pointer-events: none;
   overflow: hidden;
   clip-path: inset(-83px 0 0 0);
@@ -529,6 +542,8 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   max-width: none;
   object-fit: fill;
   filter: saturate(1.1) contrast(1.04) brightness(1.02);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 42%, rgba(0, 0, 0, 0.6) 56%, transparent 72%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 42%, rgba(0, 0, 0, 0.6) 56%, transparent 72%);
 }
 .cp-w-narrow-card[data-show="baywatch"] .cp-w-portrait-bg {
   object-position: 0% 26%;
@@ -608,7 +623,10 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card .cp-cta-primary {
   height: 38px;
   border-radius: 6px;
-  font-size: 12.8px;
+  font-size: 11.8px;
+  padding: 0 14px;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
 }
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card .cp-cta-glass { width: 38px; height: 38px; }
 

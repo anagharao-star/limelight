@@ -99,8 +99,9 @@
         <div class="app-ll-glow-outer" aria-hidden="true"></div>
         <div class="app-ll-glow-rim" aria-hidden="true"></div>
         <article class="app-ll-card" data-show="${key}" data-state="rest">
-          <div class="app-ll-rest">${D.appPortraitRestHtml(key)}</div>
-          <div class="app-ll-v2">
+          <div class="app-ll-card-surface">
+            <div class="app-ll-rest">${D.appPortraitRestHtml(key)}</div>
+            <div class="app-ll-v2">
             <div class="app-ll-v2-video-zone">
               <video class="app-ll-video" muted playsinline loop preload="auto"></video>
               <button type="button" class="app-ll-mute" aria-label="Unmute">${MUTE_ICON}</button>
@@ -113,7 +114,9 @@
               <i class="app-ll-blur-layer app-ll-blur-layer--4"></i>
             </div>
             <div class="app-ll-v2-scrim" aria-hidden="true"></div>
+            </div>
           </div>
+          ${D.appPortraitCutoutHtml(key)}
           <div class="app-ll-meta">${metaHtml(key)}</div>
         </article>
       </div>`;

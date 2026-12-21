@@ -105,17 +105,21 @@
   }
 
   function portraitHeroBg(key) {
-    if (key === 'sports') return { src: 'assets/img/sports-track-bg.png', pos: 'center 30%' };
+    if (key === 'sports') return { src: 'assets/img/sports-track-bg.png', pos: 'center 30%', soft: false };
     const s = SHOWS[key];
+    if (key === 'doc') {
+      return { src: s.img.poster || s.img.hero, pos: 'center 24%', soft: true };
+    }
+    if (key === 'murder') {
+      return { src: s.img.poster || s.img.hero, pos: 'center 30%', soft: true };
+    }
     const pos = {
       baywatch: '22% 20%',
-      doc: 'center 14%',
-      murder: 'center 22%',
       bear: 'center 20%',
       bestmed: 'center 18%',
       news: 'center 14%'
     }[key] || 'center 20%';
-    return { src: s.img.hero, pos };
+    return { src: s.img.hero, pos, soft: false };
   }
 
   function frameVars(s) {
@@ -221,6 +225,7 @@
       .replace(/cp-w-portrait-plate/g, 'app-ll-portrait-plate')
       .replace(/cp-w-portrait-media/g, 'app-ll-portrait-media')
       .replace(/cp-p-clip/g, 'app-ll-p-clip')
+      .replace(/cp-w-portrait-bg--soft/g, 'app-ll-hero app-ll-hero--soft')
       .replace(/cp-w-portrait-bg/g, 'app-ll-hero')
       .replace(/cp-w-portrait-scrim/g, 'app-ll-scrim')
       .replace(/cp-w-portrait-v2-scrim/g, 'app-ll-v2-scrim')
@@ -231,34 +236,49 @@
       .replace(/cp-w-video/g, 'app-ll-rest-video');
   }
 
-  /** Portrait Limelight plate — hero clip, progressive blur, scrims; cutout is a sibling outside overflow clip. */
-  function webPortraitPlateHtml(key, opts = {}) {
+  function portraitMediaHtml(key) {
     const hero = portraitHeroBg(key);
+    const bgCls = hero.soft ? 'cp-w-portrait-bg cp-w-portrait-bg--soft' : 'cp-w-portrait-bg';
+    return `<div class="cp-w-portrait-media">
+        <div class="cp-p-clip">
+          <img class="${bgCls}" src="${TV.root}${hero.src}" alt="" style="object-position:${hero.pos}">
+          <video class="cp-w-video" muted playsinline loop preload="auto"></video>
+        </div>
+      </div>`;
+  }
+
+  function portraitDissolveHtml() {
     const blur = progressiveBlurHtml('cp-w');
     const scrim = '<div class="cp-w-portrait-scrim" aria-hidden="true"></div>';
     const v2Scrim = '<div class="cp-w-portrait-v2-scrim" aria-hidden="true"></div>';
-    const cutout = portraitCutoutImgHtml(key, {
+    return `${blur}${scrim}${v2Scrim}`;
+  }
+
+  function portraitInteriorHtml(key) {
+    return `${portraitMediaHtml(key)}${portraitDissolveHtml()}`;
+  }
+
+  /** Portrait Limelight plate — cutout torso under frosted blur + scrim (Paramount+ dissolve). */
+  function webPortraitPlateHtml(key, opts = {}) {
+    const cutout = opts.omitCutout ? '' : portraitCutoutImgHtml(key, {
       app: opts.app,
       bp360: opts.bp360,
       wrapClass: 'cp-portrait-cutout-window',
       imgClass: 'cp-w-portrait-cut'
     });
-    return `<div class="cp-w-portrait-plate">
-      <div class="cp-w-portrait-media">
-        <div class="cp-p-clip">
-          <img class="cp-w-portrait-bg" src="${TV.root}${hero.src}" alt="" style="object-position:${hero.pos}">
-          <video class="cp-w-video" muted playsinline loop preload="auto"></video>
-        </div>
-        ${blur}
-        ${scrim}
-        ${v2Scrim}
-      </div>
-      ${cutout}
-    </div>`;
+    return `<div class="cp-w-portrait-plate">${portraitMediaHtml(key)}${cutout}${portraitDissolveHtml()}</div>`;
   }
 
   function appPortraitRestHtml(key) {
-    return mapWebPortraitToApp(webPortraitPlateHtml(key, { app: true }));
+    return mapWebPortraitToApp(`<div class="app-ll-portrait-plate">${portraitInteriorHtml(key)}</div>`);
+  }
+
+  function appPortraitCutoutHtml(key) {
+    return mapWebPortraitToApp(portraitCutoutImgHtml(key, {
+      app: true,
+      wrapClass: 'cp-portrait-cutout-window',
+      imgClass: 'cp-w-portrait-cut'
+    }));
   }
 
   function webPortraitMediaHtml(key) {
@@ -303,7 +323,8 @@
   window.CutoutPlatformData = {
     esc, MOBILE_META, matteFromShow, portraitMatte, portraitCtaWidth, mobileAssets, statusUpper, metaRowHtml,
     ctaPrimary, ctaSecondary, plateStyle, frameVars, webPlateVars, showSkinVars, skinStyle, webMetaRow, webCtaRow,
-    webPortraitMediaHtml, webPortraitPlateHtml, appPortraitRestHtml, verticalMediaHtml, verticalCardBodyHtml,
+    webPortraitMediaHtml, webPortraitPlateHtml, portraitInteriorHtml, appPortraitRestHtml, appPortraitCutoutHtml,
+    verticalMediaHtml, verticalCardBodyHtml,
     CARD, ORDER: window.CUT_ORDER, PORTRAIT_MATTE
   };
 })();
