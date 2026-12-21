@@ -71,26 +71,23 @@
     const secKind = m.secondary;
     const secIcon = secKind === 'bell' ? 'bell' : 'plus';
 
+    const ctaW = D.portraitCtaWidth(key, false);
     return `
       <img class="app-ll-logo" src="${TV.root}${s.img.logo}" alt="${D.esc(s.title)}">
       ${D.metaRowHtml(m.parts, m.racing)}
       <p class="app-ll-callout">${D.esc(D.statusUpper(s))}</p>
       ${progress}
-      <div class="app-ll-ctas">
+      <div class="app-ll-ctas" style="--cp-cta-w:${ctaW}px">
         <button type="button" class="app-ll-cta-primary" data-act="${p.act}">${TV.icon(p.icon)}<span>${D.esc(label.toUpperCase())}</span></button>
         <button type="button" class="app-ll-cta-glass" data-act="secondary" aria-label="${secKind === 'bell' ? 'Remind me' : 'Add'}">${TV.icon(secIcon)}</button>
       </div>`;
   }
 
   function toneVars(key) {
-    const s = SHOWS[key];
-    const tone = D.matteFromShow(s);
-    const glowRgb = (s.cut && s.cut.glow) ? s.cut.glow : '255,200,100';
-    const skin = Object.entries(D.showSkinVars(s))
-      .map(([k, v]) => `${k}:${v}`)
-      .join(';');
+    const tone = D.portraitMatte(key);
+    const glowRgb = tone.glowRgb || '255, 209, 102';
     return {
-      style: `${skin};--app-matte:${tone.css};--app-matte2:${tone.css2};--app-bleed:${tone.bleed};--app-glow-color:rgba(${glowRgb},.65)`,
+      style: `--app-matte:${tone.css};--app-matte2:${tone.css2};--app-bleed:${tone.bleed};--app-glow-color:${tone.glow};--glow:${glowRgb};--card-fill:${tone.css};--cp-matte:${tone.css};--cp-matte2:${tone.css2};--cp-bleed:${tone.bleed};--cp-cta-w:${D.portraitCtaWidth(key, false)}px`,
       tone
     };
   }
@@ -106,10 +103,16 @@
           <div class="app-ll-v2">
             <div class="app-ll-v2-video-zone">
               <video class="app-ll-video" muted playsinline loop preload="auto"></video>
-              <div class="app-ll-video-fade" aria-hidden="true"></div>
               <button type="button" class="app-ll-mute" aria-label="Unmute">${MUTE_ICON}</button>
             </div>
             <div class="app-ll-v2-base" aria-hidden="true"></div>
+            <div class="app-ll-progressive-blur" aria-hidden="true">
+              <i class="app-ll-blur-layer app-ll-blur-layer--1"></i>
+              <i class="app-ll-blur-layer app-ll-blur-layer--2"></i>
+              <i class="app-ll-blur-layer app-ll-blur-layer--3"></i>
+              <i class="app-ll-blur-layer app-ll-blur-layer--4"></i>
+            </div>
+            <div class="app-ll-v2-scrim" aria-hidden="true"></div>
           </div>
           <div class="app-ll-meta">${metaHtml(key)}</div>
         </article>
@@ -261,6 +264,7 @@
     const qs = new URLSearchParams(location.search);
     if (qs.get('focus') === 'limelight') scrollToLimelight();
     if (qs.get('state') === 'v2') setLimelightState('v2');
+    else if (qs.get('state') === 'rest') setLimelightState('rest');
   }
 
   function setShow(n) {

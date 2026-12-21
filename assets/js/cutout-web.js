@@ -16,14 +16,14 @@
     { id: '960', label: '960', file: 'bp-960.png', w: 960, h: 2463, edge: false,
       slot: { top: 0.6358, height: 0.1855, left: 0.0833, right: 0.0833 }, mode: 'wide', liftExtra: 0,
       hub: { top: 0.6358, bot: 0.8213 } },
-    { id: '600', label: '600', file: 'bp-600.png', w: 600, h: 2532, edge: false,
-      slot: { top: 0.5502, height: 0.2713, left: 0.0533, right: 0.0533 }, mode: 'narrow',
-      narrow: { w: 370, h: 555, widthPct: 0.6167, leftPct: 0.1917, r: 16 }, liftExtra: 0,
-      hub: { top: 0.5502, bot: 0.8215 } },
+    { id: '600', label: '600', file: 'bp-600.png', w: 600, h: 2520, edge: false,
+      slot: { top: 0, height: 1, left: 0, right: 0 }, mode: 'narrow',
+      narrow: { w: 370, h: 555, leftPx: 115, railH: 688, padTop: 93, r: 16 }, liftExtra: 0,
+      hubSlices: { top: 'web-600-top.png', topH: 1393, bottom: 'web-600-bottom.png', bottomH: 439, railH: 688 } },
     { id: '360', label: '360', file: 'bp-360.png', w: 360, h: 2160, edge: false,
-      slot: { top: 0.6324, height: 0.1972, left: 0.0889, right: 0.0889 }, mode: 'narrow',
-      narrow: { w: 296, h: 444, widthPct: 0.8222, leftPct: 0.0889, r: 16 }, liftExtra: 0,
-      hub: { top: 0.6324, bot: 0.8296 } }
+      slot: { top: 0, height: 1, left: 0, right: 0 }, mode: 'narrow',
+      narrow: { w: 296, h: 444, leftPx: 32, railH: 518, padTop: 74, r: 16 }, liftExtra: 0,
+      hubSlices: { top: 'web-360-top.png', topH: 1364, bottom: 'web-360-bottom.png', bottomH: 352, railH: 444 } }
   ];
 
   let root, stageEl, sceneEl, slotEl, unitEl;
@@ -37,7 +37,10 @@
   let exitTimer = 0;
   let rollTimer = 0;
   let videoMuted = true;
+  let viewportIo;
+  let dwellTimer = 0;
   const HOVER_MS = 320;
+  const DWELL_MS = 1200;
   const EXIT_MS = 350;
   const ROLL_MS = 720;
 
@@ -115,10 +118,12 @@
     const bellOn = reminded.has(key);
     const m = D.MOBILE_META[key] || { parts: s.card.meta.slice(1), secondary: 'plus' };
     const sec = m.secondary === 'bell' ? 'bell' : 'plus';
+    const ctaW = D.portraitCtaWidth(key, activeBp.id === '360');
+    const glowRgb = tone.glowRgb || '255, 209, 102';
     return `
-      <article class="cp-w-narrow-card" data-show="${key}" style="${skin};--cp-matte:${tone.css};--cp-matte2:${tone.css2};--cp-bleed:${tone.bleed}">
-        <div class="cp-w-narrow-glow" aria-hidden="true"></div>
-        ${D.webPortraitMediaHtml(key)}
+      <article class="cp-w-narrow-card" data-show="${key}" style="${skin};--cp-matte:${tone.css};--cp-matte2:${tone.css2};--cp-bleed:${tone.bleed};--glow:${glowRgb};--cp-cta-w:${ctaW}px;--card-fill:${tone.css}">
+        <div class="cp-w-narrow-glow" aria-hidden="true"><i class="cp-w-narrow-glow-fill"></i><i class="cp-w-narrow-glow-rim"></i></div>
+        ${D.webPortraitPlateHtml(key, { bp360: activeBp.id === '360' })}
         ${muteBtn()}
         <div class="cp-w-portrait-body">
           <img class="cp-m-title-logo" src="${TV.root}${s.img.logo}" alt="${D.esc(s.title)}">
@@ -144,6 +149,7 @@
 
   function cardWinHeightForBp(bpId, viewportW) {
     const bp = bpById(bpId);
+    if (!bp.hub) return 0;
     const stageW = bp.edge ? viewportW : Math.min(viewportW, bp.w);
     const sh = stageW * (bp.h / bp.w) * (bp.hub.bot - bp.hub.top);
     const { top: topGap, bottom: bottomGap } = slotGutters(sh, bp.mode === 'narrow');
@@ -220,28 +226,28 @@
     const rail = hubRail();
     if (!card || !slotEl || !activeBp.narrow || !sceneEl) return;
     const spec = activeBp.narrow;
-    const sw = slotEl.clientWidth;
-    const sh = slotEl.clientHeight;
-    const { top: topGap, bottom: bottomGap } = slotGutters(sh, true);
-    const lift = Math.round(Math.max(18, sh * 0.04));
-    const cutoutOverhang = 0.17;
     const sceneW = sceneEl.getBoundingClientRect().width;
     const scale = sceneW > 0 ? sceneW / activeBp.w : 1;
-    const cardW = spec.w * scale;
-    const cardH = spec.h * scale;
-    const needSlotH = lift + topGap + bottomGap + cardH * (1 + cutoutOverhang);
-    const padTop = parseFloat(getComputedStyle(sceneEl).getPropertyValue('--cp-rail-pad-top')) || 32;
-    const padBot = parseFloat(getComputedStyle(sceneEl).getPropertyValue('--cp-rail-pad-bot')) || 40;
-    if (rail && sh < needSlotH - 4 && depth < 5) {
-      rail.style.minHeight = `${Math.ceil(needSlotH + padTop + padBot)}px`;
-      return applyNarrowScale(depth + 1);
+    const cardW = Math.round(spec.w * scale);
+    const cardH = Math.round(spec.h * scale);
+    const padTop = Math.round(spec.padTop * scale);
+    const left = Math.round(spec.leftPx * scale);
+    if (activeBp.hubSlices && rail) {
+      const railH = Math.round(activeBp.hubSlices.railH * scale);
+      rail.style.minHeight = `${railH}px`;
+      rail.style.height = `${railH}px`;
+      sceneEl.style.setProperty('--cp-rail-pad-top', `${padTop}px`);
+      sceneEl.style.setProperty('--cp-rail-pad-bot', '0px');
     }
-    slotEl.style.setProperty('--cp-slot-lift', `${lift}px`);
-    card.style.width = `${Math.round(cardW)}px`;
-    card.style.marginLeft = `${Math.round(spec.leftPct * sw)}px`;
+    slotEl.style.setProperty('--cp-slot-lift', '0px');
+    slotEl.style.top = `${padTop}px`;
+    slotEl.style.bottom = '0';
+    slotEl.style.alignItems = 'flex-start';
+    card.style.width = `${cardW}px`;
+    card.style.marginLeft = `${left}px`;
     card.style.marginRight = 'auto';
     card.style.aspectRatio = 'auto';
-    card.style.height = `${Math.round(cardH)}px`;
+    card.style.height = `${cardH}px`;
     card.style.maxHeight = 'none';
   }
 
@@ -273,20 +279,71 @@
     sceneEl.style.setProperty('--cp-slot-right', slotR);
     sceneEl.style.setProperty('--cp-img-w', bp.w);
     sceneEl.style.setProperty('--cp-img-h', bp.h);
-    sceneEl.style.setProperty('--cp-hub-top', bp.hub.top);
-    sceneEl.style.setProperty('--cp-hub-bot', bp.hub.bot);
-    sceneEl.style.setProperty('--cp-bg-url', `url("${TV.root}${BP_ROOT}${bp.file}")`);
+    if (bp.hub) {
+      sceneEl.style.setProperty('--cp-hub-top', bp.hub.top);
+      sceneEl.style.setProperty('--cp-hub-bot', bp.hub.bot);
+    }
+    if (bp.hubSlices) {
+      const S = bp.hubSlices;
+      sceneEl.style.setProperty('--cp-hub-top-url', `url("${TV.root}${BP_ROOT}${S.top}")`);
+      sceneEl.style.setProperty('--cp-hub-top-ar', `${S.topH} / ${bp.w}`);
+      sceneEl.style.setProperty('--cp-hub-bot-url', `url("${TV.root}${BP_ROOT}${S.bottom}")`);
+      sceneEl.style.setProperty('--cp-hub-bot-ar', `${S.bottomH} / ${bp.w}`);
+      sceneEl.style.setProperty('--cp-bg-url', 'none');
+      sceneEl.dataset.hubSlices = '1';
+    } else {
+      sceneEl.style.setProperty('--cp-bg-url', `url("${TV.root}${BP_ROOT}${bp.file}")`);
+      sceneEl.dataset.hubSlices = '';
+    }
     const rail = hubRail();
-    if (rail) {
+    if (rail && !bp.hubSlices) {
       const sliceH = railSliceHeight();
       const gutters = slotGutters(sliceH || 400, bp.mode === 'narrow');
       sceneEl.style.setProperty('--cp-rail-pad-top', `${gutters.top}px`);
       sceneEl.style.setProperty('--cp-rail-pad-bot', `${gutters.bottom}px`);
       rail.style.minHeight = `${Math.max(120, Math.round(sliceH + gutters.top + gutters.bottom))}px`;
+      rail.style.height = '';
+      if (slotEl) {
+        slotEl.style.top = '';
+        slotEl.style.bottom = '';
+      }
     }
     relayoutAfterBg();
     window.CP_SYNC_BP_SWITCHER && CP_SYNC_BP_SWITCHER(bp.id);
     relayoutAfterBg();
+    setupViewportAutoplay();
+  }
+
+  function clearDwell() {
+    clearTimeout(dwellTimer);
+    dwellTimer = 0;
+  }
+
+  function scheduleViewportPlay() {
+    clearDwell();
+    if (playing || hoverArmed) return;
+    const v = activeVideo();
+    if (!v || !TV.hasMedia(v)) return;
+    dwellTimer = setTimeout(() => {
+      dwellTimer = 0;
+      if (!playing) beginPlay();
+    }, DWELL_MS);
+  }
+
+  function setupViewportAutoplay() {
+    if (viewportIo) viewportIo.disconnect();
+    const anchor = slotEl || root?.querySelector('.cp-w-slot');
+    if (!anchor || typeof IntersectionObserver === 'undefined') return;
+    viewportIo = new IntersectionObserver(
+      entries => {
+        entries.forEach(en => {
+          if (en.isIntersecting && en.intersectionRatio >= 0.42) scheduleViewportPlay();
+          else clearDwell();
+        });
+      },
+      { threshold: [0, 0.42, 0.72, 1], rootMargin: '0px 0px -8% 0px' }
+    );
+    viewportIo.observe(anchor);
   }
 
   function paintUnit(crossfade) {
@@ -306,11 +363,13 @@
         unitEl.innerHTML = html;
         done();
         requestAnimationFrame(() => unitEl.classList.remove('is-crossfading'));
+        setupViewportAutoplay();
       });
       return;
     }
     unitEl.innerHTML = html;
     done();
+    setupViewportAutoplay();
   }
 
   function syncPick() {
@@ -493,6 +552,11 @@
     paintUnit();
 
     addEventListener('resize', () => relayoutAfterBg());
+    setupViewportAutoplay();
+
+    unitEl.addEventListener('click', () => {
+      if (!playing && activeVideo() && TV.hasMedia(activeVideo())) beginPlay();
+    });
 
     unitEl.addEventListener('mousemove', e => {
       const el = activeCard();
@@ -523,6 +587,7 @@
     resetPlay();
     hoverArmed = false;
     applyBreakpoint(bp);
+    paintUnit();
     return bp.id;
   }
 
