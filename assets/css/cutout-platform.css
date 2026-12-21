@@ -210,6 +210,7 @@ html.cv-mobile #cp-mobile-root { height: calc(100vh - var(--bar-h, 48px)); displ
   z-index: 3;
   pointer-events: none;
   overflow: visible;
+  clip-path: inset(-500px 0 0 0 round 0 0 var(--cp-card-r) var(--cp-card-r));
 }
 .cp-w-plate {
   position: absolute;

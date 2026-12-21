@@ -120,9 +120,9 @@ if (defaultBp !== '1920') throw new Error(`Expected default bp 1920+, got ${defa
 
 for (const id of ['1920', '1280', '960']) {
   if (id !== '1920') await setBp(id);
-  await shot(`verify-v4-${id}-rest.png`);
+  await shot(`verify-v5-${id}-rest.png`);
 }
 
 await browser.close();
 server.close();
-console.log('Saved 3 v4 verification screenshots to', out);
+console.log('Saved 3 v5 verification screenshots to', out);
