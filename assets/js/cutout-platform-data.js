@@ -30,23 +30,97 @@
     };
   };
 
-  /** Web portrait 600/360 — Figma-tinted bottom scrims. */
+  /** Web portrait 600/360 + App — Figma card matte and glow (1:1). */
   const PORTRAIT_MATTE = {
-    baywatch: { matte: '#0f2438', matte2: '#152e48', bleed: 'rgba(255, 180, 100, 0.5)' },
-    murder: { matte: '#0a1c16', matte2: '#0f2820', bleed: 'rgba(47, 211, 163, 0.4)' },
-    doc: { matte: '#2a1738', matte2: '#341f48', bleed: 'rgba(255, 120, 70, 0.44)' },
-    bear: { matte: '#121c14', matte2: '#1a2a1c', bleed: 'rgba(143, 203, 79, 0.38)' },
-    bestmed: { matte: '#0a1624', matte2: '#0e1e32', bleed: 'rgba(80, 190, 255, 0.4)' },
-    sports: { matte: '#1c140c', matte2: '#2a1e14', bleed: 'rgba(255, 185, 90, 0.42)' },
-    news: { matte: '#08121e', matte2: '#0c1a2c', bleed: 'rgba(70, 155, 255, 0.36)' }
+    baywatch: { matte: '#0e2537', matte2: '#0e2537', glow: '#ffd166', bleed: 'rgba(255, 209, 102, 0.42)' },
+    murder: { matte: '#0e221d', matte2: '#0e221d', glow: '#3cff8a', bleed: 'rgba(60, 255, 138, 0.36)' },
+    doc: { matte: '#281828', matte2: '#281828', glow: '#ff6a1f', bleed: 'rgba(255, 106, 31, 0.4)' },
+    bear: { matte: '#17251b', matte2: '#17251b', glow: '#8fcb4f', bleed: 'rgba(143, 203, 79, 0.34)' },
+    bestmed: { matte: '#13283c', matte2: '#13283c', glow: '#7fd8ff', bleed: 'rgba(127, 216, 255, 0.38)' },
+    sports: { matte: '#2f1616', matte2: '#2f1616', glow: '#ffd166', bleed: 'rgba(255, 209, 102, 0.4)' },
+    news: { matte: '#121d32', matte2: '#121d32', glow: '#7fd8ff', bleed: 'rgba(127, 216, 255, 0.34)' }
+  };
+
+  const glowRgb = hex => {
+    const h = hex.replace('#', '');
+    return `${parseInt(h.slice(0, 2), 16)}, ${parseInt(h.slice(2, 4), 16)}, ${parseInt(h.slice(4, 6), 16)}`;
   };
 
   const portraitMatte = key => {
     const P = PORTRAIT_MATTE[key];
     const s = SHOWS[key];
     if (!P) return matteFromShow(s);
-    return { css: P.matte, css2: P.matte2, bleed: P.bleed };
+    return { css: P.matte, css2: P.matte2, bleed: P.bleed, glow: P.glow, glowRgb: glowRgb(P.glow) };
   };
+
+  const PORTRAIT_CUTOUT_ROOT = 'assets/img/portrait-cutouts/';
+  const PORTRAIT_CUTOUTS = {
+    baywatch: { file: 'cutout-baywatch-portrait.png', m: { w: 370, h: 561, x: 1, y: -29 }, s: { w: 296, h: 449, x: 1, y: -23 } },
+    murder: { file: 'cutout-murder-portrait.png', m: { w: 309, h: 487, x: 31, y: -19 }, s: { w: 247, h: 390, x: 25, y: -15 } },
+    doc: { file: 'cutout-doc-portrait.png', m: { w: 341, h: 539, x: 15, y: -19 }, s: { w: 273, h: 431, x: 12, y: -15 } },
+    bear: { file: 'cutout-bear-portrait.png', m: { w: 433, h: 554, x: -31, y: -24 }, s: { w: 346, h: 443, x: -25, y: -19 } },
+    bestmed: { file: 'cutout-bestmed-portrait.png', m: { w: 1067, h: 600, x: -426, y: -79 }, s: { w: 853, h: 480, x: -341, y: -63 } },
+    sports: {
+      file: 'cutout-sports-portrait.png',
+      m: { w: 360, h: 436, x: 5, y: -62 },
+      mApp: { w: 360, h: 436, x: 0, y: -26 },
+      s: { w: 288, h: 349, x: 4, y: -50 }
+    },
+    news: { file: 'cutout-news-portrait.png', m: { w: 364, h: 540, x: 3, y: -19 }, s: { w: 291, h: 432, x: 2, y: -15 } }
+  };
+
+  const portraitCtaWidth = (key, bp360) => {
+    const w600 = { baywatch: 202, murder: 161, doc: 186, bear: 158, bestmed: 161, sports: 202, news: 202 };
+    const w360 = { baywatch: 162, murder: 130, doc: 149, bear: 127, bestmed: 130, sports: 162, news: 162 };
+    return bp360 ? (w360[key] || 162) : (w600[key] || 202);
+  };
+
+  function progressiveBlurHtml(prefix) {
+    return `<div class="${prefix}-progressive-blur" aria-hidden="true">
+      <i class="${prefix}-blur-layer ${prefix}-blur-layer--1"></i>
+      <i class="${prefix}-blur-layer ${prefix}-blur-layer--2"></i>
+      <i class="${prefix}-blur-layer ${prefix}-blur-layer--3"></i>
+      <i class="${prefix}-blur-layer ${prefix}-blur-layer--4"></i>
+    </div>`;
+  }
+
+  function portraitCutoutSpec(key, sizeKey) {
+    const C = PORTRAIT_CUTOUTS[key];
+    if (!C) return null;
+    return C[sizeKey] || C.m;
+  }
+
+  function portraitCutoutImgHtml(key, opts = {}) {
+    const C = PORTRAIT_CUTOUTS[key];
+    if (!C) return '';
+    const sizeKey = opts.app && C.mApp ? 'mApp' : opts.bp360 ? 's' : 'm';
+    const spec = portraitCutoutSpec(key, sizeKey);
+    const wrapCls = opts.wrapClass || 'cp-portrait-cutout-window';
+    const imgCls = opts.imgClass || 'cp-w-portrait-cut';
+    return `<div class="${wrapCls}" aria-hidden="true">
+      <img class="${imgCls}" src="${TV.root}${PORTRAIT_CUTOUT_ROOT}${C.file}" alt=""
+        width="${spec.w}" height="${spec.h}"
+        style="left:${spec.x}px;top:${spec.y}px;width:${spec.w}px;height:${spec.h}px">
+    </div>`;
+  }
+
+  function portraitHeroBg(key) {
+    if (key === 'sports') return { src: 'assets/img/sports-track-bg.png', pos: 'center 30%', soft: false };
+    const s = SHOWS[key];
+    if (key === 'doc') {
+      return { src: s.img.poster || s.img.hero, pos: 'center 24%', soft: true };
+    }
+    if (key === 'murder') {
+      return { src: s.img.poster || s.img.hero, pos: 'center 30%', soft: true };
+    }
+    const pos = {
+      baywatch: '22% 20%',
+      bear: 'center 20%',
+      bestmed: 'center 18%',
+      news: 'center 14%'
+    }[key] || 'center 20%';
+    return { src: s.img.hero, pos, soft: false };
+  }
 
   function frameVars(s) {
     const c = s.cut || {};
@@ -146,83 +220,69 @@
     return `<button type="button" class="cp-cta-glass" data-act="secondary" aria-label="${kind === 'bell' ? 'Remind me' : 'Add'}">${TV.icon(icon)}</button>`;
   };
 
-  /** Web 600/360 — bg clip + cutout + scrim over cutout (Figma). */
   function mapWebPortraitToApp(html) {
     return html
+      .replace(/cp-w-portrait-plate/g, 'app-ll-portrait-plate')
       .replace(/cp-w-portrait-media/g, 'app-ll-portrait-media')
       .replace(/cp-p-clip/g, 'app-ll-p-clip')
+      .replace(/cp-w-portrait-bg--soft/g, 'app-ll-hero app-ll-hero--soft')
       .replace(/cp-w-portrait-bg/g, 'app-ll-hero')
       .replace(/cp-w-portrait-scrim/g, 'app-ll-scrim')
-      .replace(/cp-p-cutout-wrap--sports/g, 'app-ll-cutout-wrap--sports')
-      .replace(/cp-p-cutout-wrap/g, 'app-ll-cutout-wrap')
+      .replace(/cp-w-portrait-v2-scrim/g, 'app-ll-v2-scrim')
+      .replace(/cp-w-progressive-blur/g, 'app-ll-progressive-blur')
+      .replace(/cp-w-blur-layer/g, 'app-ll-blur-layer')
+      .replace(/cp-portrait-cutout-window/g, 'app-ll-portrait-cutout-window')
       .replace(/cp-w-portrait-cut/g, 'app-ll-cutout')
       .replace(/cp-w-video/g, 'app-ll-rest-video');
   }
 
-  const APP_POSTER_SOLO = new Set(['doc', 'news']);
-
-  /** App 370×555 rest — Baywatch/sports: Web plate; doc/news: clipped 2:3 poster; others: poster + body overlay. */
-  function appPortraitRestHtml(key) {
-    if (key === 'sports') return mapWebPortraitToApp(webPortraitMediaHtml(key));
-    if (key === 'baywatch') return mapWebPortraitToApp(webPortraitMediaHtml(key));
-
-    const s = SHOWS[key];
-    const scrim = '<div class="app-ll-scrim" aria-hidden="true"></div>';
-    const poster = s.img.poster || s.img.hero;
-
-    if (APP_POSTER_SOLO.has(key)) {
-      const bgPos = key === 'doc' ? 'center 6%' : 'center 14%';
-      return `<div class="app-ll-portrait-media app-ll-portrait-media--poster-solo">
-        <div class="app-ll-p-clip">
-          <img class="app-ll-hero" src="${TV.root}${poster}" alt="" style="object-position:${bgPos}">
+  function portraitMediaHtml(key) {
+    const hero = portraitHeroBg(key);
+    const bgCls = hero.soft ? 'cp-w-portrait-bg cp-w-portrait-bg--soft' : 'cp-w-portrait-bg';
+    return `<div class="cp-w-portrait-media">
+        <div class="cp-p-clip">
+          <img class="${bgCls}" src="${TV.root}${hero.src}" alt="" style="object-position:${hero.pos}">
+          <video class="cp-w-video" muted playsinline loop preload="auto"></video>
         </div>
-        ${scrim}
       </div>`;
-    }
+  }
 
-    const cutSrc = s.img.overlay || (s.cut && s.cut.cut) || '';
-    const bgPos = {
-      murder: 'center 22%',
-      bear: 'center 20%',
-      bestmed: 'center 18%'
-    }[key] || 'center 20%';
+  function portraitDissolveHtml() {
+    const blur = progressiveBlurHtml('cp-w');
+    const scrim = '<div class="cp-w-portrait-scrim" aria-hidden="true"></div>';
+    const v2Scrim = '<div class="cp-w-portrait-v2-scrim" aria-hidden="true"></div>';
+    return `${blur}${scrim}${v2Scrim}`;
+  }
 
-    return `<div class="app-ll-portrait-media">
-      <div class="app-ll-p-clip">
-        <img class="app-ll-hero" src="${TV.root}${poster}" alt="" style="object-position:${bgPos}">
-      </div>
-      ${cutSrc ? `<div class="app-ll-cutout-wrap app-ll-cutout-wrap--overlay"><img class="app-ll-cutout" src="${TV.root}${cutSrc}" alt=""></div>` : ''}
-      ${scrim}
-    </div>`;
+  function portraitInteriorHtml(key) {
+    return `${portraitMediaHtml(key)}${portraitDissolveHtml()}`;
+  }
+
+  /** Portrait Limelight plate — cutout torso under frosted blur + scrim (Paramount+ dissolve). */
+  function webPortraitPlateHtml(key, opts = {}) {
+    const cutout = opts.omitCutout ? '' : portraitCutoutImgHtml(key, {
+      app: opts.app,
+      bp360: opts.bp360,
+      wrapClass: 'cp-portrait-cutout-window',
+      imgClass: 'cp-w-portrait-cut'
+    });
+    return `<div class="cp-w-portrait-plate">${portraitMediaHtml(key)}${cutout}${portraitDissolveHtml()}</div>`;
+  }
+
+  function appPortraitRestHtml(key) {
+    return mapWebPortraitToApp(`<div class="app-ll-portrait-plate">${portraitInteriorHtml(key)}</div>`);
+  }
+
+  function appPortraitCutoutHtml(key) {
+    return mapWebPortraitToApp(portraitCutoutImgHtml(key, {
+      app: true,
+      wrapClass: 'cp-portrait-cutout-window',
+      imgClass: 'cp-w-portrait-cut'
+    }));
   }
 
   function webPortraitMediaHtml(key) {
-    const scrim = '<div class="cp-w-portrait-scrim" aria-hidden="true"></div>';
-    if (key === 'sports') {
-      return `<div class="cp-w-portrait-media">
-        <div class="cp-p-clip">
-          <img class="cp-w-portrait-bg" src="${TV.root}assets/img/sports-track-bg.png" alt="">
-          <video class="cp-w-video" muted playsinline loop preload="auto"></video>
-        </div>
-        <div class="cp-p-cutout-wrap cp-p-cutout-wrap--sports">
-          <img class="cp-w-portrait-cut" src="${TV.root}assets/img/sports-red-racer.png" alt="">
-        </div>
-        ${scrim}
-      </div>`;
-    }
-    const s = SHOWS[key];
-    const c = s.cut || {};
-    const bg = s.img.hero;
-    const cut = c.cut ? c.cut : null;
-    const bgPos = key === 'baywatch' ? '22% 20%' : key === 'doc' ? 'center 14%' : 'center 22%';
-    return `<div class="cp-w-portrait-media">
-      <div class="cp-p-clip">
-        <img class="cp-w-portrait-bg" src="${TV.root}${bg}" alt="" style="object-position:${bgPos}">
-        <video class="cp-w-video" muted playsinline loop preload="auto"></video>
-      </div>
-      ${cut ? `<div class="cp-p-cutout-wrap"><img class="cp-w-portrait-cut" src="${TV.root}${cut}" alt=""></div>` : ''}
-      ${scrim}
-    </div>`;
+    return webPortraitPlateHtml(key);
   }
 
   function verticalMediaHtml(key, tone, opts = {}) {
@@ -261,8 +321,10 @@
   }
 
   window.CutoutPlatformData = {
-    esc, MOBILE_META, matteFromShow, portraitMatte, mobileAssets, statusUpper, metaRowHtml, ctaPrimary, ctaSecondary,
-    plateStyle, frameVars, webPlateVars, showSkinVars, skinStyle, webMetaRow, webCtaRow,
-    webPortraitMediaHtml, appPortraitRestHtml, verticalMediaHtml, verticalCardBodyHtml, CARD, ORDER: window.CUT_ORDER
+    esc, MOBILE_META, matteFromShow, portraitMatte, portraitCtaWidth, mobileAssets, statusUpper, metaRowHtml,
+    ctaPrimary, ctaSecondary, plateStyle, frameVars, webPlateVars, showSkinVars, skinStyle, webMetaRow, webCtaRow,
+    webPortraitMediaHtml, webPortraitPlateHtml, portraitInteriorHtml, appPortraitRestHtml, appPortraitCutoutHtml,
+    verticalMediaHtml, verticalCardBodyHtml,
+    CARD, ORDER: window.CUT_ORDER, PORTRAIT_MATTE
   };
 })();
