@@ -432,12 +432,29 @@ html.cv-mobile .device-stage {
   z-index: 6; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(10px, 1.35vw, 14px);
   max-width: min(54%, 520px); pointer-events: auto;
 }
+.cp-w-scene[data-bp="1920"] .cp-w-lock,
+.cp-w-scene[data-bp="1280"] .cp-w-lock { left: 32px; right: 44px; bottom: 24px; gap: 14px; }
 .cp-w-logo {
   max-width: min(72%, 380px); max-height: clamp(42px, 11vw, 72px);
   object-fit: contain; object-position: left bottom;
   transition: transform var(--cp-logo-mv, 600ms) var(--cp-e, cubic-bezier(.22, 1, .36, 1));
   will-change: transform;
 }
+.cp-w-scene[data-bp="1920"] .cp-w-logo,
+.cp-w-scene[data-bp="1280"] .cp-w-logo { max-width: 360px; max-height: 130px; }
+.cp-w-scene[data-bp="1920"] .cp-w-lock .cp-meta,
+.cp-w-scene[data-bp="1280"] .cp-w-lock .cp-meta { font-size: 16px; }
+.cp-w-scene[data-bp="1920"] .cp-w-callout,
+.cp-w-scene[data-bp="1280"] .cp-w-callout { font-size: 18px; line-height: 1.35; }
+.cp-w-narrow-card .cp-w-progress {
+  width: min(220px, 70%);
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255,255,255,.25);
+  overflow: hidden;
+  margin-top: 2px;
+}
+.cp-w-narrow-card .cp-w-progress i { display: block; height: 100%; background: #00FF0D; border-radius: 2px; }
 .cp-w-lock .cp-meta,
 .cp-w-lock .cp-w-callout,
 .cp-w-lock .cp-w-progress,

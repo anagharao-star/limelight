@@ -313,9 +313,19 @@
   transition: background var(--focus), color var(--focus); }
 .cu-btn.icon { width: 60px; padding: 0; gap: 0; }
 .cu-btn .ico { width: 32px; height: 32px; stroke-width: 2; }
-.cu-btn.focused { background: #fff; color: #242424;
-  box-shadow: 0 0 0 3px #f3f3f3; outline: 3px solid #f3f3f3; outline-offset: 2px; }
-.cu-btn:focus, .cu-btn:focus-visible { outline: none; }
+.cu-btn.focused {
+  background: #fff;
+  color: #242424;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, .52), 0 0 0 6px #f3f3f3;
+  outline: none; }
+.cu-btn.focused:focus,
+.cu-btn.focused:focus-visible {
+  background: #fff;
+  color: #242424;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, .52), 0 0 0 6px #f3f3f3;
+  outline: none; }
+.cu-btn:focus:not(.focused),
+.cu-btn:focus-visible:not(.focused) { outline: none; }
 
 /* ================= AUTOPLAY =================
    Three states, and the card never stops being the card. There is no jump

@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Limelight C · Cutout · FOX One prototype</title>
 <link rel="stylesheet" href="../assets/css/tv.css?v=specfix14">
-<link rel="stylesheet" href="../assets/css/player.css?v=specfix14">
-<link rel="stylesheet" href="../assets/css/cutout.css?v=cutoutfinal1">
-<link rel="stylesheet" href="../assets/css/cutout-platform.css?v=cutoutfinal1">
+<link rel="stylesheet" href="../assets/css/player.css?v=cutoutfinal2">
+<link rel="stylesheet" href="../assets/css/cutout.css?v=cutoutfinal2">
+<link rel="stylesheet" href="../assets/css/cutout-platform.css?v=cutoutfinal2">
 <link rel="stylesheet" href="../assets/css/phone-shell.css?v=appcut1">
-<link rel="stylesheet" href="../assets/css/app-cutout.css?v=cutoutfinal1">
+<link rel="stylesheet" href="../assets/css/app-cutout.css?v=cutoutfinal2">
 </head>
 <body>
 <div id="cp-web-root" class="cp-surface" hidden></div>
@@ -93,9 +93,9 @@
 </template>
 
 <script src="../assets/js/data.js?v=specfix14"></script>
-<script src="../assets/js/tv.js?v=specfix14"></script>
-<script src="../assets/js/player.js?v=specfix14"></script>
-<script src="../assets/js/cutout.js?v=cutoutfinal1"></script>
+<script src="../assets/js/tv.js?v=cutoutfinal2"></script>
+<script src="../assets/js/player.js?v=cutoutfinal2"></script>
+<script src="../assets/js/cutout.js?v=cutoutfinal2"></script>
 <script src="../assets/js/cutout-view-gate.js?v=cutoutwm5"></script>
 <script>
 (() => {
@@ -151,7 +151,7 @@
       const act = el.dataset.act, k = ORDER[idx], s = SHOWS[k];
       if (act === 'add') { added.has(k) ? added.delete(k) : added.add(k); paint();
         TV.toast(added.has(k) ? 'Added to My Stuff' : 'Removed from My Stuff', s.title); return true; }
-      if (act === 'watch' && TV.isWatchNow && TV.isWatchNow(el)) { TV.openPlayer(s); return true; }
+      if (act === 'watch' && TV.playShowFromCta(el, s)) return true;
       if (act === 'watch') { TV.toast(el.dataset.label, s.title); return true; }
       if (act === 'info')  { TV.toast('Series details', s.title + ' · ' + s.card.status); return true; }
       return false;
@@ -169,10 +169,10 @@
   paint();
 })();
 </script>
-<script src="../assets/js/cutout-platform-data.js?v=cutoutfinal1"></script>
+<script src="../assets/js/cutout-platform-data.js?v=cutoutfinal2"></script>
 <script src="../assets/js/phone-shell.js?v=appcut1"></script>
-<script src="../assets/js/app-cutout.js?v=cutoutfinal1"></script>
-<script src="../assets/js/cutout-web.js?v=cutoutfinal1"></script>
+<script src="../assets/js/app-cutout.js?v=cutoutfinal2"></script>
+<script src="../assets/js/cutout-web.js?v=cutoutfinal2"></script>
 <script src="../assets/js/cutout-platform.js?v=cutoutqa39"></script>
 </body>
 </html>

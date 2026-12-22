@@ -282,9 +282,13 @@
     return `<button type="button" class="cp-cta-primary" data-act="${p.act}" data-label="${esc(p.label)}">${TV.icon(icon)}<span>${esc(label.toUpperCase())}</span></button>`;
   };
 
-  const ctaSecondary = kind => {
-    const icon = kind === 'bell' ? 'bell' : 'plus';
-    return `<button type="button" class="cp-cta-glass" data-act="secondary" aria-label="${kind === 'bell' ? 'Remind me' : 'Add'}">${TV.icon(icon)}</button>`;
+  const portraitSecondaryBtn = (key, added) => {
+    const sec = SHOWS[key].card.cta.secondary;
+    if (sec.act === 'info') {
+      return `<button type="button" class="cp-cta-glass" data-act="info" aria-label="${esc(sec.label || 'More info')}">${TV.icon(sec.icon)}</button>`;
+    }
+    const on = added;
+    return `<button type="button" class="cp-cta-glass" data-act="add" aria-label="${esc(sec.label || 'Add to My Stuff')}">${TV.icon(on ? 'check' : 'plus')}</button>`;
   };
 
   function mapWebPortraitToApp(html) {
@@ -428,13 +432,13 @@
             ${progress}
             <div class="cp-m-actions">
               ${ctaPrimary(s.card, on)}
-              ${ctaSecondary(m.secondary)}
+              ${portraitSecondaryBtn(key, on)}
             </div>`;
   }
 
   window.CutoutPlatformData = {
     esc, MOBILE_META, matteFromShow, portraitMatte, portraitCtaWidth, mobileAssets, statusUpper, metaRowHtml,
-    ctaPrimary, ctaSecondary, plateStyle, frameVars, webPlateVars, showSkinVars, skinStyle, webMetaRow, webCtaRow,
+    ctaPrimary, portraitSecondaryBtn, plateStyle, frameVars, webPlateVars, showSkinVars, skinStyle, webMetaRow, webCtaRow,
     webPortraitMediaHtml, webPortraitPlateHtml, portraitInteriorHtml, appPortraitRestHtml, appPortraitCutoutHtml,
     webWideCardBlock, webWideCutoutBlock, webWideUnitHtml, verticalMediaHtml, verticalCardBodyHtml,
     CARD, ORDER: window.CUT_ORDER, PORTRAIT_MATTE, PORTRAIT_CUTOUT_RISE, PORTRAIT_CAROUSEL_CLEAR, PORTRAIT_SLOT_PAD_BOTTOM,
