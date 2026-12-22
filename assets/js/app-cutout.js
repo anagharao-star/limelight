@@ -96,7 +96,7 @@
 
     const ctaW = D.portraitCtaWidth(key, false);
     return `
-      <img class="app-ll-logo" src="${TV.root}${s.img.logo}" alt="${D.esc(s.title)}">
+      <img class="app-ll-logo" src="${TV.root}${D.portraitLogoSrc(key)}" alt="${D.esc(s.title)}">
       ${D.metaRowHtml(m.parts, m.racing)}
       <p class="app-ll-callout">${D.esc(D.statusUpper(s))}</p>
       ${progress}
@@ -537,6 +537,8 @@
     scrollEl.scrollTop = 0;
 
     const qs = new URLSearchParams(location.search);
+    const titleIdx = parseInt(qs.get('title') || '', 10);
+    if (!Number.isNaN(titleIdx)) setShow(titleIdx);
     if (qs.get('focus') === 'limelight') scrollToLimelight();
     if (qs.get('state') === 'v2') setLimelightState('v2');
     else if (qs.get('state') === 'rest') setLimelightState('rest');

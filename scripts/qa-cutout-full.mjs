@@ -9,7 +9,25 @@ import { fileURLToPath } from 'url';
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const ROOT = join(__dirname, '..');
 const ART = '/opt/cursor/artifacts';
-const V = 'cutoutqa37';
+const V = 'cutoutqa39';
+const FIGMA_KEYS = ['baywatch', 'bear', 'sports', 'news'];
+
+function safeClip(viewport, box, pad = 0) {
+  if (!box || box.width <= 0 || box.height <= 0) return null;
+  const x = Math.max(0, box.x - pad);
+  const y = Math.max(0, box.y - pad);
+  const right = Math.min(viewport.width, box.x + box.width + pad);
+  const bottom = Math.min(viewport.height, box.y + box.height + pad);
+  const w = right - x;
+  const h = bottom - y;
+  if (w < 2 || h < 2) return null;
+  return { x, y, width: w, height: h };
+}
+
+async function shotClip(page, path, clip) {
+  if (!clip) return;
+  await page.screenshot({ path, clip });
+}
 const ORDER = ['baywatch', 'murder', 'doc', 'bear', 'bestmed', 'sports', 'news'];
 
 const MIME = {
@@ -105,9 +123,11 @@ async function main() {
             : page.locator('.cp-w-wide');
         await card.scrollIntoViewIfNeeded();
         const box = await card.boundingBox();
-        if (box) {
-          await page.screenshot({ path: join(ART, `qa4-web-${bp}-${mode}.png`), clip: box });
-        }
+        const vp = page.viewportSize();
+        const fullClip = safeClip(vp, box);
+        const glowClip = safeClip(vp, box, 100);
+        await shotClip(page, join(ART, `qa5-web-${bp}-${mode}.png`), fullClip);
+        await shotClip(page, join(ART, `qa5-web-glow-${bp}-${mode}.png`), glowClip);
         if (bp === '960') {
           await cornerCrops(page, card, `qa4-web-960-${mode}`);
         }
@@ -129,7 +149,8 @@ async function main() {
       await mkdir(join(ART), { recursive: true });
       await readFile(join(ART, 'qa4-app-dwell-t0.png')); // ensure written
       const card = page.locator('.app-ll-card');
-      await page.screenshot({ path: join(ART, 'qa4-app-dwell-t3.png'), clip: (await card.boundingBox()) || undefined });
+      await card.scrollIntoViewIfNeeded();
+      await shotClip(page, join(ART, 'qa4-app-dwell-t3.png'), safeClip(page.viewportSize(), await card.boundingBox()));
       console.log('dwell', { restState, v2State });
       if (restState !== 'rest' || v2State !== 'v2') {
         console.warn('WARN: dwell transition unexpected');
@@ -178,14 +199,78 @@ async function main() {
       await page.evaluate(() => window.AppCutout?.setLimelightState('v2'));
       await page.waitForTimeout(900);
       const card = page.locator('.app-ll-card');
+      await card.scrollIntoViewIfNeeded();
       const box = await card.boundingBox();
-      if (box) await page.screenshot({ path: join(ART, 'qa3-app-portrait-autoplay.png'), clip: box });
+      await shotClip(page, join(ART, 'qa3-app-portrait-autoplay.png'), safeClip(page.viewportSize(), box));
       const h = 48;
-      await page.screenshot({
-        path: join(ART, 'qa3-app-bottom-corners-autoplay.png'),
-        clip: { x: box.x, y: box.y + box.height - h, width: box.width, height: h }
-      });
+      if (box) {
+        const bottomClip = safeClip(page.viewportSize(), { ...box, y: box.y + box.height - h, height: h });
+        await shotClip(page, join(ART, 'qa3-app-bottom-corners-autoplay.png'), bottomClip);
+      }
       await page.close();
+    }
+
+    // Web wide gradient vs LR reference (1920 rest, first title)
+    {
+      const page = await browser.newPage({ viewport: { width: 1920, height: 1400 }, deviceScaleFactor: 2 });
+      await page.goto(`${base}/prototypes/c-cutout.html?view=web&bp=1920&title=0&v=${V}`, {
+        waitUntil: 'networkidle',
+        timeout: 120000
+      });
+      await holdWebRest(page);
+      await page.waitForTimeout(400);
+      const webCard = page.locator('.cp-w-wide');
+      await webCard.scrollIntoViewIfNeeded();
+      await shotClip(page, join(ART, 'qa5-web-gradient-1920.png'), safeClip(page.viewportSize(), await webCard.boundingBox()));
+      await page.close();
+    }
+    {
+      const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
+      await page.goto(`${base}/prototypes/c-cutout.html?view=lr&title=0&v=${V}`, {
+        waitUntil: 'networkidle',
+        timeout: 120000
+      });
+      await page.waitForTimeout(400);
+      const lrCard = page.locator('.cu-win');
+      await shotClip(page, join(ART, 'qa5-lr-gradient-1920.png'), safeClip(page.viewportSize(), await lrCard.boundingBox()));
+      await page.close();
+    }
+
+    for (const key of FIGMA_KEYS) {
+      const idx = ORDER.indexOf(key);
+      for (const mode of ['rest', 'autoplay']) {
+        const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+        await page.goto(`${base}/prototypes/c-cutout.html?view=app&title=${idx}&v=${V}`, {
+          waitUntil: 'networkidle',
+          timeout: 120000
+        });
+        await page.evaluate(s => window.AppCutout?.setLimelightState(s), mode === 'autoplay' ? 'v2' : 'rest');
+        await page.waitForTimeout(mode === 'autoplay' ? 900 : 400);
+        const card = page.locator('.app-ll-card');
+        await card.scrollIntoViewIfNeeded();
+        const box = await card.boundingBox();
+        await shotClip(page, join(ART, `qa5-app-figma-${key}-${mode}.png`), safeClip(page.viewportSize(), box));
+        await page.close();
+      }
+    }
+
+    for (const key of ['bear', 'sports', 'news']) {
+      const idx = ORDER.indexOf(key);
+      for (const bp of ['600', '360']) {
+        const vw = bp === '600' ? 600 : 360;
+        const page = await browser.newPage({ viewport: { width: vw, height: 1200 }, deviceScaleFactor: 2 });
+        await page.goto(`${base}/prototypes/c-cutout.html?view=web&bp=${bp}&title=${idx}&v=${V}`, {
+          waitUntil: 'networkidle',
+          timeout: 120000
+        });
+        await holdWebRest(page);
+        if (bp !== '1920') await page.evaluate(id => window.CutoutWeb?.setBreakpoint(id), bp);
+        await page.waitForTimeout(400);
+        const card = page.locator('.cp-w-narrow-card');
+        await card.scrollIntoViewIfNeeded();
+        await shotClip(page, join(ART, `qa5-web-cta-${bp}-${key}-rest.png`), safeClip(page.viewportSize(), await card.boundingBox()));
+        await page.close();
+      }
     }
 
     console.log('qa-cutout-full done');
