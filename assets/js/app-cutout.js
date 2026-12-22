@@ -193,29 +193,56 @@
     return map[o] || map.portrait;
   }
 
+  const LS_TAB_CLEAR = 90;
+  const LS_MAX_CARD_H = 244;
+
+  function alignLandscapeCardAboveTabBar() {
+    const feed = scrollEl;
+    const wide = feed && feed.querySelector('.app-ls-wide-host .cp-w-wide');
+    const vp = phone && phone.viewportEl;
+    if (!feed || !wide || !vp) return;
+    const slot = feed.querySelector('.app-ll-slot--landscape');
+    if (slot) {
+      feed.scrollTop = Math.max(0, slot.offsetTop - 4);
+    }
+    const safeBottom = vp.getBoundingClientRect().bottom - LS_TAB_CLEAR;
+    const wideRect = wide.getBoundingClientRect();
+    if (wideRect.bottom > safeBottom) {
+      feed.scrollTop += wideRect.bottom - safeBottom;
+    }
+    const vpTop = vp.getBoundingClientRect().top + 6;
+    const top = wide.getBoundingClientRect().top;
+    if (top < vpTop) {
+      feed.scrollTop = Math.max(0, feed.scrollTop - (vpTop - top));
+    }
+    if (window.CutoutWeb && CutoutWeb.syncWideLogoTravel) {
+      const cardH = parseFloat(wide.style.getPropertyValue('--cp-card-win-h')) || LS_MAX_CARD_H;
+      CutoutWeb.syncWideLogoTravel(wide, cardH);
+    }
+  }
+
   function applyLandscapeLayout() {
     const hostW = scrollEl && scrollEl.querySelector('.app-ls-wide-host');
     const wide = hostW && hostW.querySelector('.cp-w-wide');
     if (!hostW || !wide) return;
     const scr = screenInner();
-    const padX = 14;
-    const padY = 10;
-    const tabReserve = 76;
+    const padX = 12;
+    const padY = 8;
     const availW = scr.w - padX * 2;
-    const availH = scr.h - padY * 2 - 8 - tabReserve;
+    const availH = scr.h - padY * 2 - LS_TAB_CLEAR - 12;
     const key = ORDER[showIdx];
     const outPx = (SHOWS[key]?.cut?.out) ?? 90;
     const outRatio = outPx / D.CARD.h;
-    let cardH = availH / (1 + outRatio);
+    let cardH = Math.min(availH / (1 + outRatio), LS_MAX_CARD_H);
     let cardW = cardH * (D.CARD.w / D.CARD.h);
     if (cardW > availW) {
       cardW = availW;
-      cardH = cardW * (D.CARD.h / D.CARD.w);
+      cardH = Math.min(cardW * (D.CARD.h / D.CARD.w), LS_MAX_CARD_H);
     }
     cardH = Math.round(cardH);
     cardW = Math.round(cardW);
     const cardR = Math.max(10, Math.round(D.CARD.r * (cardH / D.CARD.h)));
-    const breakout = Math.round(outPx * (cardH / D.CARD.h));
+    const breakout = Math.min(Math.round(outPx * (cardH / D.CARD.h)), Math.round(54 * (cardH / D.CARD.h)));
     wide.style.width = `${cardW}px`;
     wide.style.height = `${cardH + breakout}px`;
     wide.style.paddingTop = `${breakout}px`;
@@ -230,6 +257,7 @@
     if (window.CutoutWeb && CutoutWeb.syncWideLogoTravel) {
       CutoutWeb.syncWideLogoTravel(wide, cardH);
     }
+    requestAnimationFrame(() => alignLandscapeCardAboveTabBar());
   }
 
   function paintLandscape() {
@@ -262,6 +290,7 @@
         },
         onPlayingChange: playing => {
           window.CP_SYNC_APP_STATE && window.CP_SYNC_APP_STATE(playing ? 'v2' : 'rest');
+          requestAnimationFrame(() => alignLandscapeCardAboveTabBar());
         }
       })
       : null;
@@ -269,6 +298,7 @@
     else if (wideCtrl) wideCtrl.resetPlay();
     setupObserver();
     if (forceState !== 'v2' && forceState !== 'rest') scheduleDwell();
+    requestAnimationFrame(() => alignLandscapeCardAboveTabBar());
   }
 
   function paintCard() {
@@ -352,6 +382,7 @@
       if (forceState === 'v2' && wideCtrl) wideCtrl.beginPlay();
       else if (wideCtrl) wideCtrl.resetPlay();
       window.CP_SYNC_APP_STATE && window.CP_SYNC_APP_STATE(forceState || 'auto');
+      requestAnimationFrame(() => alignLandscapeCardAboveTabBar());
       return;
     }
     resetAutoplayState();
@@ -566,9 +597,11 @@
   }
 
   function scrollToLimelight() {
-    const slot = scrollEl && scrollEl.querySelector(
-      viewMode === 'landscape' ? '.app-ll-slot--landscape' : '.app-ll-slot:not(.app-ll-slot--landscape)'
-    );
+    if (viewMode === 'landscape') {
+      alignLandscapeCardAboveTabBar();
+      return;
+    }
+    const slot = scrollEl && scrollEl.querySelector('.app-ll-slot:not(.app-ll-slot--landscape)');
     if (scrollEl && slot) {
       const padTop = parseFloat(getComputedStyle(slot).paddingTop) || 0;
       const top = slot.offsetTop - padTop;
@@ -612,6 +645,7 @@
     setShow,
     getShowIdx: () => showIdx,
     scrollToLimelight,
+    alignLandscapeCardAboveTabBar,
     setLimelightState,
     setDevice,
     getPhone: () => phone,
