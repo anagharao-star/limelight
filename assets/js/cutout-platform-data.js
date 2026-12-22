@@ -8,9 +8,9 @@
   const COVER = CARD.w / W;
 
   const MOBILE_META = {
-    baywatch: { parts: ['2022', 'Drama', 'TV-14'], secondary: 'bell' },
-    murder: { parts: ['2022', 'Drama', 'TV-PG'], secondary: 'plus' },
-    doc: { parts: ['2022', 'Medical drama', 'TV-14'], secondary: 'plus' },
+    baywatch: { parts: ['2026', 'Drama', 'TV-14'], secondary: 'bell' },
+    murder: { parts: ['2022', 'Drama', 'TV-14'], secondary: 'plus' },
+    doc: { parts: ['2025', 'Medical drama', 'TV-14'], secondary: 'plus' },
     bear: { parts: ['2026', 'Adventure', 'TV-PG'], secondary: 'plus' },
     bestmed: { parts: ['2025', 'Comedy drama', 'TV-PG'], secondary: 'plus' },
     sports: { parts: ['FOX Racing', 'TV-G'], secondary: 'bell', racing: true },
@@ -82,8 +82,8 @@
     sports: { file: 'cutout-sports-portrait.png', pct: { left: '0%', top: '8.93%', width: '97.30%', height: '68.34%' } },
     news: {
       file: 'cutout-news-portrait.png',
-      pct: { left: '0.7%', top: '10.02%', width: '98.6%', height: '84.8%' },
-      pct360: { left: '0.7%', top: '10.02%', width: '98.6%', height: '84.8%' }
+      pct: { left: '0.7%', top: '5.1%', width: '98.6%', height: '84.8%' },
+      pct360: { left: '0.7%', top: '5.1%', width: '98.6%', height: '84.8%' }
     }
   };
 
@@ -276,15 +276,19 @@
     let label = p.label;
     let icon = p.icon;
     if (p.act === 'add') {
-      label = added ? 'IN MY STUFF' : 'ADD TO MY STUFF';
+      label = added ? 'In My Stuff' : 'Add to My Stuff';
       icon = added ? 'check' : p.icon;
     }
-    return `<button type="button" class="cp-cta-primary" data-act="${p.act}" data-label="${esc(p.label)}">${TV.icon(icon)}<span>${esc(label.toUpperCase())}</span></button>`;
+    return `<button type="button" class="cp-cta-primary" data-act="${p.act}" data-label="${esc(p.label)}">${TV.icon(icon)}<span>${esc(label)}</span></button>`;
   };
 
-  const ctaSecondary = kind => {
-    const icon = kind === 'bell' ? 'bell' : 'plus';
-    return `<button type="button" class="cp-cta-glass" data-act="secondary" aria-label="${kind === 'bell' ? 'Remind me' : 'Add'}">${TV.icon(icon)}</button>`;
+  const portraitSecondaryBtn = (key, added) => {
+    const sec = SHOWS[key].card.cta.secondary;
+    if (sec.act === 'info') {
+      return `<button type="button" class="cp-cta-glass" data-act="info" aria-label="${esc(sec.label || 'More info')}">${TV.icon(sec.icon)}</button>`;
+    }
+    const on = added;
+    return `<button type="button" class="cp-cta-glass" data-act="add" aria-label="${esc(sec.label || 'Add to My Stuff')}">${TV.icon(on ? 'check' : 'plus')}</button>`;
   };
 
   function mapWebPortraitToApp(html) {
@@ -322,8 +326,9 @@
             <img class="cp-w-art" src="${TV.root}${s.img.hero}" alt="">
             <video class="cp-w-video" muted playsinline loop preload="auto"></video>
           </div>
+          <div class="cp-w-cornerblur" aria-hidden="true"></div>
+          <div class="cp-w-corner" aria-hidden="true"></div>
         </div>
-        <div class="cp-w-corner" aria-hidden="true"></div>
       </div>`;
   }
 
@@ -427,13 +432,13 @@
             ${progress}
             <div class="cp-m-actions">
               ${ctaPrimary(s.card, on)}
-              ${ctaSecondary(m.secondary)}
+              ${portraitSecondaryBtn(key, on)}
             </div>`;
   }
 
   window.CutoutPlatformData = {
     esc, MOBILE_META, matteFromShow, portraitMatte, portraitCtaWidth, mobileAssets, statusUpper, metaRowHtml,
-    ctaPrimary, ctaSecondary, plateStyle, frameVars, webPlateVars, showSkinVars, skinStyle, webMetaRow, webCtaRow,
+    ctaPrimary, portraitSecondaryBtn, plateStyle, frameVars, webPlateVars, showSkinVars, skinStyle, webMetaRow, webCtaRow,
     webPortraitMediaHtml, webPortraitPlateHtml, portraitInteriorHtml, appPortraitRestHtml, appPortraitCutoutHtml,
     webWideCardBlock, webWideCutoutBlock, webWideUnitHtml, verticalMediaHtml, verticalCardBodyHtml,
     CARD, ORDER: window.CUT_ORDER, PORTRAIT_MATTE, PORTRAIT_CUTOUT_RISE, PORTRAIT_CAROUSEL_CLEAR, PORTRAIT_SLOT_PAD_BOTTOM,

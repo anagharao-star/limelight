@@ -85,10 +85,14 @@
         <div class="pv-explore" data-f="player-explore" data-group="player"
           data-label="Explore" role="button" tabindex="0">EXPLORE<span class="chev">⌄</span></div>
       </div>`;
-    const mountEl = document.getElementById('cp-web-root')
-      || document.getElementById('cp-mobile-root')
-      || document.querySelector('.stage')
-      || document.body;
+    const phoneScreen = document.querySelector('.phone-shell__viewport')
+      || document.querySelector('.phone-shell__screen');
+    const webRoot = document.getElementById('cp-web-root');
+    const mountEl = (document.documentElement.classList.contains('cv-mobile') && phoneScreen)
+      ? phoneScreen
+      : (webRoot && !webRoot.hidden ? webRoot : null)
+        || document.querySelector('.stage')
+        || document.body;
     mountEl.appendChild(layer);
     video = layer.querySelector('.pv-video');
     ui = {
@@ -155,7 +159,14 @@
   TV.isWatchNow = el => {
     if (!el || el.dataset.act !== 'watch') return false;
     const label = (el.dataset.label || el.textContent || '').toLowerCase();
-    return /watch|continue|s\d+\s*e\d+/i.test(label);
+    return /watch|continue|restart|play|s\d+\s*e\d+/i.test(label);
+  };
+
+  TV.playShowFromCta = function (el, show) {
+    if (!el || !show || el.dataset.act !== 'watch') return false;
+    if (!TV.openPlayer) return false;
+    TV.openPlayer(show);
+    return true;
   };
 
 })();

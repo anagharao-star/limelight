@@ -120,3 +120,16 @@
 .tv-player .pv-back.focused { left: 48px; top: 44px; width: auto; height: auto;
   z-index: 3; padding: 12px 20px; border-radius: 12px; font-size: 20px; font-weight: 600;
   color: #fff; background: rgba(24, 24, 28, .72); clip: auto; overflow: visible; }
+
+html.cv-web #cp-web-root > .tv-player {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+}
+html.cv-mobile .phone-shell__viewport > .tv-player,
+html.cv-mobile .phone-shell__screen > .tv-player {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  border-radius: inherit;
+}

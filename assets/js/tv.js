@@ -175,7 +175,19 @@
     fit();
     addEventListener('resize', fit);
     if (!EMBED) addEventListener('keydown', onKey);
-    stage.addEventListener('click', e => { const f = e.target.closest('[data-f]'); if (f) { setFocus(f, 'click'); select(f); } });
+    stage.addEventListener('click', e => {
+      const f = e.target.closest('[data-f]');
+      if (!f) return;
+      setFocus(f, 'click');
+      select(f);
+    });
+    stage.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+      const f = e.target.closest('[data-f]');
+      if (!f || f !== TV.current) return;
+      e.preventDefault();
+      select(f);
+    });
     applyFlags();
     setFocus(byId(cfg.start), 'init');
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); drawMap(); });

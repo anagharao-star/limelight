@@ -75,11 +75,11 @@
     const tone = D.portraitMatte(key);
     const spec = activeBp.narrow || BREAKPOINTS.find(b => b.id === '600').narrow;
     const on = added.has(key);
-    const bellOn = reminded.has(key);
     const m = D.MOBILE_META[key] || { parts: s.card.meta.slice(1), secondary: 'plus' };
-    const sec = m.secondary === 'bell' ? 'bell' : 'plus';
     const ctaW = D.portraitCtaWidth(key, activeBp.id === '360');
     const glowRgb = tone.glowRgb || '255, 209, 102';
+    const progress = s.card.progress
+      ? `<div class="cp-w-progress" aria-hidden="true"><i style="width:${Math.round(s.card.progress * 100)}%"></i></div>` : '';
     return `
       <article class="cp-w-narrow-card" data-show="${key}" style="${skin};--cp-matte:${tone.css};--cp-matte2:${tone.css2};--cp-bleed:${tone.bleed};--glow:${glowRgb};--cp-cta-w:${ctaW}px;--card-fill:${tone.css}">
         <div class="cp-w-narrow-glow" aria-hidden="true"><i class="cp-w-narrow-glow-fill"></i><i class="cp-w-narrow-glow-rim"></i></div>
@@ -88,9 +88,10 @@
           <img class="cp-m-title-logo" src="${TV.root}${D.portraitLogoSrc(key)}" alt="${D.esc(s.title)}">
           ${D.metaRowHtml(m.parts, m.racing)}
           <p class="cp-m-callout">${D.esc(D.statusUpper(s))}</p>
+          ${progress}
           <div class="cp-m-actions">
             ${D.ctaPrimary(s.card, on)}
-            <button type="button" class="cp-cta-glass${bellOn ? ' is-on' : ''}" data-act="secondary" aria-label="${sec === 'bell' ? 'Remind me' : 'Add'}">${TV.icon(sec)}</button>
+            ${D.portraitSecondaryBtn(key, on)}
           </div>
         </div>
       </article>`;
@@ -199,18 +200,16 @@
     if (!wide) return;
     const lock = wide.querySelector('.cp-w-lock');
     const logo = wide.querySelector('.cp-w-logo');
-    const meta = wide.querySelector('.cp-w-lock .cp-meta');
-    if (!lock || !logo || !meta) return;
+    const ctas = wide.querySelector('.cp-w-ctas');
+    if (!lock || !logo || !ctas) return;
     const winH = cardWinH || parseFloat(wide.style.getPropertyValue('--cp-card-win-h')) || CARD.h;
     const m = winH / CARD.h;
     const gap = parseFloat(getComputedStyle(lock).rowGap) || 14;
-    const lockPad = { x: CARD.x + 84, ctaBottom: CARD.y + CARD.h - 67, ctaH: 60 };
-    const park = { logoX: 243, logoTop: 638, logoH: 126 };
-    const metaTop = lockPad.ctaBottom - lockPad.ctaH - gap - meta.offsetHeight;
-    const logoBottom = metaTop - gap;
-    const parkBottom = park.logoTop + park.logoH;
-    const dx = (park.logoX - lockPad.x) * m;
-    const dy = (parkBottom - logoBottom) * m;
+    const park = { logoH: 98 };
+    const logoBottom = logo.offsetTop + logo.offsetHeight;
+    const targetBottom = ctas.offsetTop - gap;
+    const dy = targetBottom - logoBottom;
+    const dx = ctas.offsetLeft - logo.offsetLeft;
     const logoH = logo.offsetHeight || park.logoH * m;
     const scale = (park.logoH * m) / logoH;
     wide.style.setProperty('--logo-tf',
@@ -422,7 +421,9 @@
 
   function setPlaying(on) {
     playing = on;
-    activeCard()?.classList.toggle('is-playing', on);
+    const card = activeCard();
+    card?.classList.toggle('is-playing', on);
+    if (card && card.classList.contains('cp-w-wide')) syncWideLogoTravel(card);
   }
 
   function preroll() {
@@ -442,11 +443,12 @@
   function beginPlay() {
     hoverTimer = 0;
     const v = activeVideo();
-    if (!v || !TV.hasMedia(v)) return;
+    if (!v) return;
+    syncVideoShow(v);
+    if (!TV.hasMedia(v)) return;
     clearTimeout(rollTimer);
     rollTimer = 0;
     setPlaying(true);
-    syncVideoShow(v);
     const p = v.play();
     if (p && p.catch) p.catch(() => {});
   }
@@ -505,34 +507,28 @@
     setPlaying(false);
   }
 
+  function handleCtaClick(btn) {
+    const key = ORDER[showIdx];
+    const act = btn.dataset.act;
+    if (act === 'add') {
+      added.has(key) ? added.delete(key) : added.add(key);
+      paintUnit();
+      TV.toast && TV.toast(added.has(key) ? 'Added to My Stuff' : 'Removed from My Stuff', SHOWS[key].title);
+      return;
+    }
+    if (act === 'info') {
+      TV.toast && TV.toast('Series details', SHOWS[key].title + ' · ' + SHOWS[key].card.status);
+      return;
+    }
+    if (act === 'watch') {
+      if (TV.playShowFromCta) TV.playShowFromCta(btn, SHOWS[key]);
+      else if (TV.openPlayer) TV.openPlayer(SHOWS[key]);
+      return;
+    }
+  }
+
   function bindUnit() {
     if (!unitEl) return;
-    unitEl.querySelectorAll('.cp-w-btn, .cp-cta-primary, .cp-cta-glass').forEach(btn => {
-      btn.addEventListener('click', e => {
-        e.stopPropagation();
-        const key = ORDER[showIdx];
-        const act = btn.dataset.act;
-        if (act === 'add') {
-          added.has(key) ? added.delete(key) : added.add(key);
-          paintUnit();
-          return;
-        }
-        if (act === 'info') {
-          TV.toast && TV.toast('Series details', SHOWS[key].title);
-          return;
-        }
-        if (act === 'secondary') {
-          reminded.has(key) ? reminded.delete(key) : reminded.add(key);
-          paintUnit();
-          TV.toast && TV.toast(reminded.has(key) ? 'Reminder set' : 'Reminder cleared', SHOWS[key].title);
-          return;
-        }
-        if (act === 'watch') {
-          if (TV.openPlayer) TV.openPlayer(SHOWS[key]);
-          return;
-        }
-      });
-    });
     const wideRoot = unitEl.querySelector('.cp-w-wide');
     if (wideRoot) TV.paintAdd && TV.paintAdd(wideRoot, added.has(ORDER[showIdx]));
   }
@@ -563,7 +559,9 @@
 
     const setLp = on => {
       lp = on;
-      card()?.classList.toggle('is-playing', on);
+      const c = card();
+      c?.classList.toggle('is-playing', on);
+      if (c) syncWideLogoTravel(c);
       opts.onPlayingChange && opts.onPlayingChange(on);
     };
 
@@ -588,11 +586,12 @@
     const begin = () => {
       hT = 0;
       const v = vid();
-      if (!v || !TV.hasMedia(v)) return;
+      if (!v) return;
+      syncV(v);
+      if (!TV.hasMedia(v)) return;
       clearTimeout(rT);
       rT = 0;
       setLp(true);
-      syncV(v);
       v.play().catch(() => {});
     };
 
@@ -672,14 +671,17 @@
         if (act === 'add' && opts.toggleAdded) {
           opts.toggleAdded(key);
           TV.paintAdd && TV.paintAdd(hostEl, opts.isAdded && opts.isAdded(key));
+          TV.toast && TV.toast(opts.isAdded && opts.isAdded(key) ? 'Added to My Stuff' : 'Removed from My Stuff', SHOWS[key].title);
           return;
         }
         if (act === 'info') {
-          TV.toast && TV.toast('Series details', SHOWS[key].title);
+          TV.toast && TV.toast('Series details', SHOWS[key].title + ' · ' + SHOWS[key].card.status);
           return;
         }
-        if (act === 'watch' && opts.onWatch) {
-          opts.onWatch(SHOWS[key]);
+        if (act === 'watch') {
+          if (TV.playShowFromCta && TV.playShowFromCta(btn, SHOWS[key])) return;
+          if (opts.onWatch) opts.onWatch(SHOWS[key]);
+          else if (TV.openPlayer) TV.openPlayer(SHOWS[key]);
           return;
         }
       });
@@ -763,7 +765,13 @@
     addEventListener('resize', () => relayoutAfterBg());
     setupViewportAutoplay();
 
-    unitEl.addEventListener('click', () => {
+    unitEl.addEventListener('click', e => {
+      const btn = e.target.closest('.cp-w-btn, .cp-cta-primary, .cp-cta-glass');
+      if (btn && unitEl.contains(btn)) {
+        e.stopPropagation();
+        handleCtaClick(btn);
+        return;
+      }
       if (!playing && activeVideo() && TV.hasMedia(activeVideo())) beginPlay();
     });
 
@@ -818,7 +826,7 @@
     setBreakpoint, getBreakpoint: () => activeBp.id,
     setViewportAutoplayEnabled, clearDwell,
     scrollAnchor: () => slotEl || root?.querySelector('.cp-w-slot'),
-    bindWideLimelight,
+    bindWideLimelight, syncWideLogoTravel,
     BREAKPOINTS
   };
 })();

@@ -91,18 +91,16 @@
       ? `<div class="app-ll-progress" aria-hidden="true"><i style="width:${Math.round(s.card.progress * 100)}%"></i></div>`
       : '';
 
-    const secKind = m.secondary;
-    const secIcon = secKind === 'bell' ? 'bell' : 'plus';
-
     const ctaW = D.portraitCtaWidth(key, false);
+    const secBtn = D.portraitSecondaryBtn(key, on).replace(/cp-cta-glass/g, 'app-ll-cta-glass');
     return `
       <img class="app-ll-logo" src="${TV.root}${D.portraitLogoSrc(key)}" alt="${D.esc(s.title)}">
       ${D.metaRowHtml(m.parts, m.racing)}
       <p class="app-ll-callout">${D.esc(D.statusUpper(s))}</p>
       ${progress}
       <div class="app-ll-ctas" style="--cp-cta-w:${ctaW}px">
-        <button type="button" class="app-ll-cta-primary" data-act="${p.act}" data-label="${D.esc(p.label)}">${TV.icon(pIcon)}<span>${D.esc(label.toUpperCase())}</span></button>
-        <button type="button" class="app-ll-cta-glass" data-act="secondary" aria-label="${secKind === 'bell' ? 'Remind me' : 'Add'}">${TV.icon(secKind === 'bell' ? secIcon : (on ? 'check' : secIcon))}</button>
+        <button type="button" class="app-ll-cta-primary" data-act="${p.act}" data-label="${D.esc(p.label)}">${TV.icon(pIcon)}<span>${D.esc(label)}</span></button>
+        ${secBtn}
       </div>`;
   }
 
@@ -195,28 +193,56 @@
     return map[o] || map.portrait;
   }
 
+  const LS_TAB_CLEAR = 90;
+  const LS_MAX_CARD_H = 244;
+
+  function alignLandscapeCardAboveTabBar() {
+    const feed = scrollEl;
+    const wide = feed && feed.querySelector('.app-ls-wide-host .cp-w-wide');
+    const vp = phone && phone.viewportEl;
+    if (!feed || !wide || !vp) return;
+    const slot = feed.querySelector('.app-ll-slot--landscape');
+    if (slot) {
+      feed.scrollTop = Math.max(0, slot.offsetTop - 4);
+    }
+    const safeBottom = vp.getBoundingClientRect().bottom - LS_TAB_CLEAR;
+    const wideRect = wide.getBoundingClientRect();
+    if (wideRect.bottom > safeBottom) {
+      feed.scrollTop += wideRect.bottom - safeBottom;
+    }
+    const vpTop = vp.getBoundingClientRect().top + 6;
+    const top = wide.getBoundingClientRect().top;
+    if (top < vpTop) {
+      feed.scrollTop = Math.max(0, feed.scrollTop - (vpTop - top));
+    }
+    if (window.CutoutWeb && CutoutWeb.syncWideLogoTravel) {
+      const cardH = parseFloat(wide.style.getPropertyValue('--cp-card-win-h')) || LS_MAX_CARD_H;
+      CutoutWeb.syncWideLogoTravel(wide, cardH);
+    }
+  }
+
   function applyLandscapeLayout() {
     const hostW = scrollEl && scrollEl.querySelector('.app-ls-wide-host');
     const wide = hostW && hostW.querySelector('.cp-w-wide');
     if (!hostW || !wide) return;
     const scr = screenInner();
-    const padX = 14;
-    const padY = 10;
+    const padX = 12;
+    const padY = 8;
     const availW = scr.w - padX * 2;
-    const availH = scr.h - padY * 2 - 8;
+    const availH = scr.h - padY * 2 - LS_TAB_CLEAR - 12;
     const key = ORDER[showIdx];
     const outPx = (SHOWS[key]?.cut?.out) ?? 90;
     const outRatio = outPx / D.CARD.h;
-    let cardH = availH / (1 + outRatio);
+    let cardH = Math.min(availH / (1 + outRatio), LS_MAX_CARD_H);
     let cardW = cardH * (D.CARD.w / D.CARD.h);
     if (cardW > availW) {
       cardW = availW;
-      cardH = cardW * (D.CARD.h / D.CARD.w);
+      cardH = Math.min(cardW * (D.CARD.h / D.CARD.w), LS_MAX_CARD_H);
     }
     cardH = Math.round(cardH);
     cardW = Math.round(cardW);
     const cardR = Math.max(10, Math.round(D.CARD.r * (cardH / D.CARD.h)));
-    const breakout = Math.round(outPx * (cardH / D.CARD.h));
+    const breakout = Math.min(Math.round(outPx * (cardH / D.CARD.h)), Math.round(54 * (cardH / D.CARD.h)));
     wide.style.width = `${cardW}px`;
     wide.style.height = `${cardH + breakout}px`;
     wide.style.paddingTop = `${breakout}px`;
@@ -228,6 +254,10 @@
     Object.entries(plate).forEach(([k, v]) => wide.style.setProperty(k, v));
     hostW.style.setProperty('--cp-breakout', `${breakout}px`);
     hostW.style.minHeight = `${cardH + breakout + 8}px`;
+    if (window.CutoutWeb && CutoutWeb.syncWideLogoTravel) {
+      CutoutWeb.syncWideLogoTravel(wide, cardH);
+    }
+    requestAnimationFrame(() => alignLandscapeCardAboveTabBar());
   }
 
   function paintLandscape() {
@@ -254,9 +284,13 @@
           added.has(k) ? added.delete(k) : added.add(k);
           TV.paintAdd && TV.paintAdd(hostEl, added.has(k));
         },
-        onWatch: s => openAppPlayer(s),
+        onWatch: s => {
+          if (TV.openPlayer) TV.openPlayer(s);
+          else openAppPlayer(s);
+        },
         onPlayingChange: playing => {
           window.CP_SYNC_APP_STATE && window.CP_SYNC_APP_STATE(playing ? 'v2' : 'rest');
+          requestAnimationFrame(() => alignLandscapeCardAboveTabBar());
         }
       })
       : null;
@@ -264,6 +298,7 @@
     else if (wideCtrl) wideCtrl.resetPlay();
     setupObserver();
     if (forceState !== 'v2' && forceState !== 'rest') scheduleDwell();
+    requestAnimationFrame(() => alignLandscapeCardAboveTabBar());
   }
 
   function paintCard() {
@@ -347,6 +382,7 @@
       if (forceState === 'v2' && wideCtrl) wideCtrl.beginPlay();
       else if (wideCtrl) wideCtrl.resetPlay();
       window.CP_SYNC_APP_STATE && window.CP_SYNC_APP_STATE(forceState || 'auto');
+      requestAnimationFrame(() => alignLandscapeCardAboveTabBar());
       return;
     }
     resetAutoplayState();
@@ -374,8 +410,10 @@
           paintCard();
           return;
         }
-        if (act === 'watch' || (TV.isWatchNow && TV.isWatchNow(btn))) {
-          openAppPlayer(SHOWS[key]);
+        if (act === 'watch') {
+          if (TV.playShowFromCta) TV.playShowFromCta(btn, SHOWS[key]);
+          else if (TV.openPlayer) TV.openPlayer(SHOWS[key]);
+          else openAppPlayer(SHOWS[key]);
           return;
         }
         TV.toast && TV.toast(btn.textContent.trim(), SHOWS[key].title);
@@ -385,13 +423,16 @@
       btn.addEventListener('click', e => {
         e.stopPropagation();
         const key = ORDER[showIdx];
-        const m = D.MOBILE_META[key] || { secondary: 'plus' };
-        if (m.secondary === 'bell') {
-          TV.toast && TV.toast('Reminder set', SHOWS[key].title);
+        const act = btn.dataset.act;
+        if (act === 'info') {
+          TV.toast && TV.toast('Series details', SHOWS[key].title + ' · ' + SHOWS[key].card.status);
           return;
         }
-        added.has(key) ? added.delete(key) : added.add(key);
-        paintSecondaryBtn(btn, key);
+        if (act === 'add') {
+          added.has(key) ? added.delete(key) : added.add(key);
+          paintCard();
+          TV.toast && TV.toast(added.has(key) ? 'Added to My Stuff' : 'Removed from My Stuff', SHOWS[key].title);
+        }
       });
     });
     const playBtn = cardEl.querySelector('[data-act="play-toggle"]');
@@ -556,7 +597,11 @@
   }
 
   function scrollToLimelight() {
-    const slot = scrollEl && scrollEl.querySelector('.app-ll-slot');
+    if (viewMode === 'landscape') {
+      alignLandscapeCardAboveTabBar();
+      return;
+    }
+    const slot = scrollEl && scrollEl.querySelector('.app-ll-slot:not(.app-ll-slot--landscape)');
     if (scrollEl && slot) {
       const padTop = parseFloat(getComputedStyle(slot).paddingTop) || 0;
       const top = slot.offsetTop - padTop;
@@ -600,6 +645,7 @@
     setShow,
     getShowIdx: () => showIdx,
     scrollToLimelight,
+    alignLandscapeCardAboveTabBar,
     setLimelightState,
     setDevice,
     getPhone: () => phone,
