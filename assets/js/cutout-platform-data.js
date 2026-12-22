@@ -14,8 +14,26 @@
     bear: { parts: ['2026', 'Adventure', 'TV-PG'], secondary: 'plus' },
     bestmed: { parts: ['2025', 'Comedy drama', 'TV-PG'], secondary: 'plus' },
     sports: { parts: ['FOX Racing', 'TV-G'], secondary: 'bell', racing: true },
-    news: { parts: ['2026', 'News', 'TV-PG'], secondary: 'bell' }
+    news: { parts: ['News', 'TV-PG'], secondary: 'bell' }
   };
+
+  const PORTRAIT_LOGO_ROOT = 'assets/img/portrait-logos/';
+  const PORTRAIT_LOGOS = {
+    bear: `${PORTRAIT_LOGO_ROOT}logo-bear-portrait.png`,
+    sports: `${PORTRAIT_LOGO_ROOT}logo-sports-portrait.png`,
+    news: `${PORTRAIT_LOGO_ROOT}logo-news-portrait.png`
+  };
+
+  /** Figma Block 03 plate framing inside 370×555 card. */
+  const PORTRAIT_PLATE = {
+    bear: { pos: '50% 42%' },
+    sports: { pos: '50% 12%' },
+    news: { pos: '52% 36%' }
+  };
+
+  function portraitLogoSrc(key) {
+    return PORTRAIT_LOGOS[key] || SHOWS[key].img.logo;
+  }
 
   const matteFromShow = s => {
     const b = s.cut && s.cut.base ? s.cut.base.split(',').map(n => +n.trim()) : [18, 18, 22];
@@ -64,8 +82,8 @@
     sports: { file: 'cutout-sports-portrait.png', pct: { left: '0%', top: '8.93%', width: '97.30%', height: '68.34%' } },
     news: {
       file: 'cutout-news-portrait.png',
-      pct: { left: '1.1%', top: '0%', width: '97%', height: '88.5%' },
-      pct360: { left: '1.2%', top: '0%', width: '97.5%', height: '88.5%' }
+      pct: { left: '0.7%', top: '10.02%', width: '98.6%', height: '84.8%' },
+      pct360: { left: '0.7%', top: '10.02%', width: '98.6%', height: '84.8%' }
     }
   };
 
@@ -148,9 +166,10 @@
   }
 
   function portraitHeroBg(key) {
+    const plate = PORTRAIT_PLATE[key];
     return {
       src: `${PORTRAIT_PLATE_ROOT}plate-${key}-portrait.png`,
-      pos: 'center center',
+      pos: plate ? plate.pos : 'center center',
       soft: false
     };
   }
@@ -187,10 +206,16 @@
     if (tx > cardL) tx = cardL;
     if (tx + W * sc < cardR) tx = cardR - W * sc;
     const m = Math.max(cardW / CARD.w, cardH / CARD.h);
+    const wpTx = (tx - CARD.x) * m;
+    const wpTy = (ty - CARD.y) * m;
+    const wpS = sc * m;
     return {
-      '--wp-tx': `${((tx - CARD.x) * m).toFixed(3)}px`,
-      '--wp-ty': `${((ty - CARD.y) * m).toFixed(3)}px`,
-      '--wp-s': (sc * m).toFixed(6)
+      '--wp-tx': `${wpTx.toFixed(3)}px`,
+      '--wp-ty': `${wpTy.toFixed(3)}px`,
+      '--wp-s': wpS.toFixed(6),
+      '--cut-mask': c.cut ? `url('${TV.root}${c.cut}')` : 'none',
+      '--cut-size': `${(W * wpS).toFixed(2)}px ${(H * wpS).toFixed(2)}px`,
+      '--cut-pos': `${wpTx.toFixed(2)}px ${wpTy.toFixed(2)}px`
     };
   }
 
@@ -396,7 +421,7 @@
     const progress = s.card.progress
       ? `<div class="cp-m-progress" aria-hidden="true"><i style="width:${Math.round(s.card.progress * 100)}%"></i></div>` : '';
     return `
-            <img class="cp-m-title-logo" src="${TV.root}${s.img.logo}" alt="${esc(s.title)}">
+            <img class="cp-m-title-logo" src="${TV.root}${portraitLogoSrc(key)}" alt="${esc(s.title)}">
             ${metaRowHtml(m.parts, m.racing)}
             <p class="cp-m-callout">${esc(statusUpper(s))}</p>
             ${progress}
@@ -413,6 +438,6 @@
     webWideCardBlock, webWideCutoutBlock, webWideUnitHtml, verticalMediaHtml, verticalCardBodyHtml,
     CARD, ORDER: window.CUT_ORDER, PORTRAIT_MATTE, PORTRAIT_CUTOUT_RISE, PORTRAIT_CAROUSEL_CLEAR, PORTRAIT_SLOT_PAD_BOTTOM,
     portraitCutoutRise, portraitCutoutHeadAbovePx, portraitMaxCutoutHeadAbove, appPortraitSlotPads, portraitCardHeight,
-    portraitHeroBg, PORTRAIT_PLATE_ROOT
+    portraitHeroBg, portraitLogoSrc, PORTRAIT_PLATE_ROOT, PORTRAIT_LOGOS
   };
 })();

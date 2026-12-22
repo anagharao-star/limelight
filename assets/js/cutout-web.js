@@ -85,7 +85,7 @@
         <div class="cp-w-narrow-glow" aria-hidden="true"><i class="cp-w-narrow-glow-fill"></i><i class="cp-w-narrow-glow-rim"></i></div>
         ${D.webPortraitPlateHtml(key, { bp360: activeBp.id === '360' })}
         <div class="cp-w-portrait-body">
-          <img class="cp-m-title-logo" src="${TV.root}${s.img.logo}" alt="${D.esc(s.title)}">
+          <img class="cp-m-title-logo" src="${TV.root}${D.portraitLogoSrc(key)}" alt="${D.esc(s.title)}">
           ${D.metaRowHtml(m.parts, m.racing)}
           <p class="cp-m-callout">${D.esc(D.statusUpper(s))}</p>
           <div class="cp-m-actions">
@@ -191,6 +191,30 @@
     }
     const plate = D.webPlateVars(SHOWS[key], sw, cardWinHpx, { biasDelta });
     Object.entries(plate).forEach(([k, v]) => wide.style.setProperty(k, v));
+    syncWideLogoTravel(wide, cardWinHpx);
+  }
+
+  /** LR-equivalent wordmark travel while wide Web card is in autoplay. */
+  function syncWideLogoTravel(wide, cardWinH = 0) {
+    if (!wide) return;
+    const lock = wide.querySelector('.cp-w-lock');
+    const logo = wide.querySelector('.cp-w-logo');
+    const meta = wide.querySelector('.cp-w-lock .cp-meta');
+    if (!lock || !logo || !meta) return;
+    const winH = cardWinH || parseFloat(wide.style.getPropertyValue('--cp-card-win-h')) || CARD.h;
+    const m = winH / CARD.h;
+    const gap = parseFloat(getComputedStyle(lock).rowGap) || 14;
+    const lockPad = { x: CARD.x + 84, ctaBottom: CARD.y + CARD.h - 67, ctaH: 60 };
+    const park = { logoX: 243, logoTop: 638, logoH: 126 };
+    const metaTop = lockPad.ctaBottom - lockPad.ctaH - gap - meta.offsetHeight;
+    const logoBottom = metaTop - gap;
+    const parkBottom = park.logoTop + park.logoH;
+    const dx = (park.logoX - lockPad.x) * m;
+    const dy = (parkBottom - logoBottom) * m;
+    const logoH = logo.offsetHeight || park.logoH * m;
+    const scale = (park.logoH * m) / logoH;
+    wide.style.setProperty('--logo-tf',
+      `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${scale.toFixed(6)})`);
   }
 
   function applyNarrowScale(depth = 0) {
@@ -732,6 +756,8 @@
     unitEl = root.querySelector('.cp-w-unit-host');
 
     applyBreakpoint(bpFromUrl());
+    const titleIdx = parseInt(new URLSearchParams(location.search).get('title') || '', 10);
+    if (!Number.isNaN(titleIdx)) showIdx = Math.max(0, Math.min(ORDER.length - 1, titleIdx));
     paintUnit();
 
     addEventListener('resize', () => relayoutAfterBg());

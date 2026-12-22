@@ -59,7 +59,7 @@ html.cv-mobile #cp-mobile-root {
 .app-ll-wrap .app-ll-glow-outer,
 .app-ll-wrap .app-ll-glow-rim {
   border-radius: 16px;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .app-ll-glow-outer {
@@ -307,11 +307,16 @@ html.cv-mobile #cp-mobile-root {
       transparent 70%),
     linear-gradient(to bottom,
       transparent 0%,
-      transparent 36%,
-      color-mix(in srgb, var(--app-matte) 18%, transparent) 46%,
+      transparent 34%,
+      color-mix(in srgb, var(--app-matte) 65%, transparent) 52%,
+      var(--app-matte) 68%,
+      var(--app-matte) 100%),
+    linear-gradient(to bottom,
+      transparent 0%,
+      transparent 42%,
       color-mix(in srgb, var(--app-matte) 52%, transparent) 56%,
-      color-mix(in srgb, var(--app-matte) 88%, transparent) 68%,
-      var(--app-matte) 74%,
+      color-mix(in srgb, var(--app-matte) 92%, transparent) 68%,
+      var(--app-matte) 72%,
       var(--app-matte) 100%);
 }
 
@@ -324,7 +329,14 @@ html.cv-mobile #cp-mobile-root {
     linear-gradient(to bottom,
       transparent 0%,
       transparent 34%,
+      color-mix(in srgb, var(--app-matte) 65%, transparent) 52%,
+      var(--app-matte) 68%,
+      var(--app-matte) 100%),
+    linear-gradient(to bottom,
+      transparent 0%,
+      transparent 34%,
       color-mix(in srgb, var(--app-matte) 52%, transparent) 48%,
+      color-mix(in srgb, var(--app-matte) 92%, transparent) 60%,
       var(--app-matte) 64%,
       var(--app-matte) 100%);
 }
@@ -418,7 +430,7 @@ html.cv-mobile #cp-mobile-root {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 20px;
+  bottom: 24px;
   z-index: 10;
   width: 330px;
   max-width: calc(100% - 32px);
@@ -426,7 +438,7 @@ html.cv-mobile #cp-mobile-root {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 8px;
+  gap: 10px;
   pointer-events: auto;
   box-sizing: border-box;
 }
@@ -443,7 +455,17 @@ html.cv-mobile #cp-mobile-root {
   max-width: 225px;
 }
 
-.app-ll-wrap:not([data-show-wrap="baywatch"]):not([data-show-wrap="bear"]) .app-ll-logo {
+.app-ll-wrap[data-show-wrap="sports"] .app-ll-logo {
+  max-width: 275px;
+  max-height: 64px;
+}
+
+.app-ll-wrap[data-show-wrap="news"] .app-ll-logo {
+  max-width: 180px;
+  max-height: 64px;
+}
+
+.app-ll-wrap:not([data-show-wrap="baywatch"]):not([data-show-wrap="bear"]):not([data-show-wrap="sports"]):not([data-show-wrap="news"]) .app-ll-logo {
   max-width: 180px;
 }
 
@@ -497,6 +519,7 @@ html.cv-mobile #cp-mobile-root {
   justify-content: center;
   gap: 12px;
   width: 100%;
+  margin-top: 14px;
 }
 
 .app-ll-cta-primary {
@@ -506,27 +529,28 @@ html.cv-mobile #cp-mobile-root {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 4px;
   width: var(--cp-cta-w, 202px);
   height: 48px;
+  padding: 5px 16px;
   border-radius: 8px;
   background: #fff;
-  color: #111;
+  color: #1a1a1a;
   font: 700 16px/1 var(--font, system-ui, sans-serif);
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
 
 .app-ll-cta-primary .ico {
-  width: 16px;
-  height: 16px;
-  stroke: #111;
+  width: 24px;
+  height: 24px;
+  stroke: #000;
   fill: none;
   stroke-width: 2;
 }
 
 .app-ll-cta-primary .ico.fill {
-  fill: #111;
+  fill: #000;
   stroke: none;
 }
 
@@ -539,10 +563,12 @@ html.cv-mobile #cp-mobile-root {
   justify-content: center;
   width: 48px;
   height: 48px;
+  padding: 12px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .app-ll-cta-glass .ico {
@@ -768,12 +794,8 @@ html.cv-web .cp-app-grp {
 }
 
 .app-ls-wide-host .cp-w-lr-root {
-  overflow: hidden;
-  border-radius: var(--cp-card-r, 16px);
-  clip-path: inset(0 round var(--cp-card-r, 16px));
-  isolation: isolate;
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
+  overflow: visible;
+  border-radius: 0;
 }
 
 .app-ls-wide-host .cp-w-wide .cp-w-card-win,

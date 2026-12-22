@@ -62,10 +62,10 @@ html.cv-mobile #cp-mobile-root {
 .cp-m-progress { width: 100%; max-width: 220px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.18); overflow: hidden; }
 .cp-m-progress i { display: block; height: 100%; background: #00FF0D; border-radius: 2px; }
 .cp-m-actions { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 4px; }
-.cp-cta-primary { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1; max-width: 260px; height: 44px; padding: 0 16px; border-radius: 999px; background: #fff; color: #111; font: 700 11px/1 var(--font); letter-spacing: .03em; text-transform: uppercase; }
-.cp-cta-primary .ico { width: 16px; height: 16px; stroke: #111; fill: none; stroke-width: 2; }
-.cp-cta-primary .ico.fill { fill: #111; stroke: none; }
-.cp-cta-glass { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); backdrop-filter: blur(12px); }
+.cp-cta-primary { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: 1; max-width: 260px; height: 48px; padding: 5px 16px; border-radius: 8px; background: #fff; color: #1a1a1a; font: 700 16px/1 var(--font); letter-spacing: .03em; text-transform: uppercase; }
+.cp-cta-primary .ico { width: 24px; height: 24px; stroke: #000; fill: none; stroke-width: 2; }
+.cp-cta-primary .ico.fill { fill: #000; stroke: none; }
+.cp-cta-glass { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 12px; border-radius: 50%; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 .cp-cta-glass .ico { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2; }
 .cp-m-card.is-loading .cp-cta-primary { opacity: .72; animation: cp-pulse 1s ease-in-out infinite; }
 @keyframes cp-pulse { 50% { opacity: .45; } }
@@ -290,18 +290,12 @@ html.cv-mobile #cp-mobile-root {
 }
 .cp-w-wide .cp-w-glow {
   z-index: 0;
-  overflow: hidden;
-  border-radius: var(--cp-card-r, 35px);
-  clip-path: inset(0 round var(--cp-card-r, 35px));
+  overflow: visible;
 }
 .cp-w-lr-root {
-  overflow: hidden;
-  border-radius: var(--cp-card-r, 35px);
-  clip-path: inset(0 round var(--cp-card-r, 35px));
+  overflow: visible;
+  border-radius: 0;
   z-index: 1;
-  isolation: isolate;
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
 }
 .cp-w-wide .cp-w-cutout-wrap {
   z-index: 3;
@@ -336,9 +330,7 @@ html.cv-mobile #cp-mobile-root {
   inset: 0;
   pointer-events: none;
   z-index: 4;
-  border-radius: var(--cp-card-r, 35px);
-  overflow: hidden;
-  clip-path: inset(0 round var(--cp-card-r, 35px));
+  border-radius: inherit;
   background: linear-gradient(72deg,
     rgba(0, 0, 0, .91) 0%, rgba(0, 0, 0, .74) 8%, rgba(var(--base), .86) 15%, rgba(var(--base), .77) 22%,
     rgba(var(--base2), .55) 28%, rgba(var(--base2), .27) 35%, transparent 47%);
@@ -347,23 +339,24 @@ html.cv-mobile #cp-mobile-root {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  border-radius: var(--cp-card-r, 35px);
-  overflow: hidden;
-  clip-path: inset(0 round var(--cp-card-r, 35px));
   background: linear-gradient(72deg,
     rgba(0, 0, 0, .91) 0%, rgba(0, 0, 0, .74) 8%, rgba(var(--base), .86) 15%, rgba(var(--base), .77) 22%,
     rgba(var(--base2), .55) 28%, rgba(var(--base2), .27) 35%, transparent 47%);
+  -webkit-mask-image: var(--cut-mask, none);
+          mask-image: var(--cut-mask, none);
+  -webkit-mask-size: var(--cut-size, auto);
+          mask-size: var(--cut-size, auto);
+  -webkit-mask-position: var(--cut-pos, 0 0);
+          mask-position: var(--cut-pos, 0 0);
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
 }
 .cp-w-cutout-wrap {
   pointer-events: none;
   overflow: visible;
-  /* No bottom-only clip — that leaves a straight left edge through top-left/top-right (1280/960). */
+  clip-path: inset(-500px 0 0 0 round 0 0 var(--cp-card-r, 35px) var(--cp-card-r, 35px));
   transition: opacity var(--cp-cut-out, 550ms) var(--cp-e, cubic-bezier(.22, 1, .36, 1)),
     transform var(--cp-cut-out, 550ms) var(--cp-e, cubic-bezier(.22, 1, .36, 1));
-}
-.cp-w-cutout-wrap > .cp-w-plate {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.92) 68%, transparent 82%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.92) 68%, transparent 82%);
 }
 .cp-w-plate {
   position: absolute;
@@ -454,15 +447,16 @@ html.cv-mobile #cp-mobile-root {
   transition: background var(--cp-cross, 600ms) var(--cp-e, cubic-bezier(.22, 1, .36, 1));
 }
 .cp-w-wide.is-playing .cp-w-logo {
-  transform: translateY(4%) scale(0.97);
+  transform: var(--logo-tf, none);
+  transform-origin: left bottom;
 }
 .cp-w-wide.is-playing .cp-w-lock .cp-meta,
 .cp-w-wide.is-playing .cp-w-lock .cp-w-callout,
 .cp-w-wide.is-playing .cp-w-lock .cp-w-progress,
 .cp-w-wide.is-playing .cp-w-lock .cp-w-ctas {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(var(--cp-ui-drop, 6px));
+  pointer-events: none;
 }
 
 .cp-w-scene[data-bp-mode="wide"] .cp-w-wide { display: block !important; }
@@ -501,8 +495,7 @@ html.cv-mobile #cp-mobile-root {
   position: absolute;
   inset: 0;
   border-radius: 16px;
-  overflow: hidden;
-  clip-path: inset(0 round 16px);
+  overflow: visible;
   pointer-events: none;
   z-index: 0;
 }
@@ -622,11 +615,16 @@ html.cv-mobile #cp-mobile-root {
       transparent 70%),
     linear-gradient(to bottom,
       transparent 0%,
-      transparent 36%,
-      color-mix(in srgb, var(--cp-matte) 18%, transparent) 46%,
+      transparent 34%,
+      color-mix(in srgb, var(--cp-matte) 65%, transparent) 52%,
+      var(--cp-matte) 68%,
+      var(--cp-matte) 100%),
+    linear-gradient(to bottom,
+      transparent 0%,
+      transparent 42%,
       color-mix(in srgb, var(--cp-matte) 52%, transparent) 56%,
-      color-mix(in srgb, var(--cp-matte) 88%, transparent) 68%,
-      var(--cp-matte) 74%,
+      color-mix(in srgb, var(--cp-matte) 92%, transparent) 68%,
+      var(--cp-matte) 72%,
       var(--cp-matte) 100%);
 }
 .cp-w-narrow-card[data-show="sports"] .cp-w-portrait-scrim {
@@ -638,7 +636,14 @@ html.cv-mobile #cp-mobile-root {
     linear-gradient(to bottom,
       transparent 0%,
       transparent 34%,
+      color-mix(in srgb, var(--cp-matte) 65%, transparent) 52%,
+      var(--cp-matte) 68%,
+      var(--cp-matte) 100%),
+    linear-gradient(to bottom,
+      transparent 0%,
+      transparent 34%,
       color-mix(in srgb, var(--cp-matte) 52%, transparent) 48%,
+      color-mix(in srgb, var(--cp-matte) 92%, transparent) 60%,
       var(--cp-matte) 64%,
       var(--cp-matte) 100%);
 }
@@ -769,16 +774,16 @@ html.cv-mobile #cp-mobile-root {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 0;
+  bottom: 24px;
   z-index: 10;
   width: 330px;
   max-width: calc(100% - 32px);
-  padding: 0 0 20px;
+  padding: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 8px;
+  gap: 10px;
   box-sizing: border-box;
 }
 .cp-w-narrow-card .cp-m-title-logo {
@@ -789,8 +794,10 @@ html.cv-mobile #cp-mobile-root {
 }
 .cp-w-narrow-card[data-show="baywatch"] .cp-m-title-logo,
 .cp-w-narrow-card[data-show="bear"] .cp-m-title-logo { max-width: 225px; }
-.cp-w-narrow-card:not([data-show="baywatch"]):not([data-show="bear"]) .cp-m-title-logo { max-width: 180px; }
-.cp-w-narrow-card .cp-meta { font-size: 10.8px; }
+.cp-w-narrow-card[data-show="sports"] .cp-m-title-logo { max-width: 275px; max-height: 64px; }
+.cp-w-narrow-card[data-show="news"] .cp-m-title-logo { max-width: 180px; max-height: 64px; }
+.cp-w-narrow-card:not([data-show="baywatch"]):not([data-show="bear"]):not([data-show="sports"]):not([data-show="news"]) .cp-m-title-logo { max-width: 180px; }
+.cp-w-narrow-card .cp-meta { font-size: 10.8px; gap: 8px; }
 .cp-w-narrow-card .cp-m-callout {
   font-size: 14px;
   font-weight: 700;
@@ -804,33 +811,45 @@ html.cv-mobile #cp-mobile-root {
   justify-content: center;
   align-items: center;
   gap: 12px;
-  margin-top: 0;
+  margin-top: 14px;
 }
 .cp-w-narrow-card .cp-cta-primary {
   flex: none;
   width: var(--cp-cta-w, 202px);
   height: 48px;
   max-width: none;
-  padding: 0 12px;
+  padding: 5px 16px;
+  gap: 4px;
   border-radius: 8px;
   font-size: 16px;
   font-weight: 700;
   letter-spacing: .03em;
+  color: #1a1a1a;
 }
+.cp-w-narrow-card .cp-cta-primary .ico { width: 24px; height: 24px; }
 .cp-w-narrow-card .cp-cta-glass {
   flex: none;
   width: 48px;
   height: 48px;
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  padding: 12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.cp-w-narrow-card .cp-cta-glass .ico {
+  width: 18px;
+  height: 18px;
+  stroke: #fff;
+  fill: none;
+  stroke-width: 2;
 }
 .cp-w-scene[data-bp="360"] .cp-w-portrait-body {
   width: calc(100% - 32px);
   max-width: 264px;
-  gap: 8px;
-  padding-bottom: 20px;
+  gap: 10px;
+  bottom: 20px;
 }
 .cp-w-scene[data-bp="360"] .cp-w-portrait-body .cp-m-actions { gap: 12px; }
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="baywatch"] .cp-m-title-logo,
