@@ -738,7 +738,7 @@ html.cv-web .cp-app-grp {
 }
 
 .app-ll-slot--landscape {
-  padding: calc(var(--cp-breakout, 48px) + 16px) 16px calc(var(--cp-breakout, 48px) * 0.35 + 24px);
+  padding: calc(var(--cp-breakout, 48px) + 12px) 16px calc(var(--cp-breakout, 48px) * 0.35 + 80px);
   box-sizing: border-box;
 }
 
@@ -781,16 +781,30 @@ html.cv-web .cp-app-grp {
   z-index: 3;
 }
 
-.app-ls-wide-host .cp-w-wide[data-show="baywatch"] .cp-w-glow {
-  opacity: calc(var(--glow-op, .76) * 0.82);
+/* Softer in-phone landscape glow (LR/Web parity — avoid thick bezel bleed). */
+.app-ls-wide-host .cp-w-wide .cp-w-glow {
+  opacity: calc(var(--glow-op, .76) * 0.56);
+}
+.app-ls-wide-host .cp-w-wide .cp-w-halo {
+  box-shadow:
+    0 0 34px 4px rgba(var(--glow), .3),
+    0 0 58px 8px rgba(var(--glow), .17),
+    0 0 78px 2px rgba(var(--glow), .09);
+  filter: blur(2px) saturate(1.06) brightness(1.03);
+}
+.app-ls-wide-host .cp-w-wide .cp-w-crown {
+  box-shadow: 0 0 30px 4px rgba(var(--glow), .24);
+  filter: blur(2px) saturate(1.05);
+}
+.app-ls-wide-host .cp-w-wide.is-playing .cp-w-glow {
+  opacity: calc(var(--glow-op, .72) * 0.62);
 }
 
-.app-ls-wide-host .cp-w-wide[data-show="baywatch"] .cp-w-halo {
-  box-shadow:
-    0 0 52px 8px rgba(var(--glow), .46),
-    0 0 92px 16px rgba(var(--glow), .28),
-    0 0 132px 4px rgba(var(--glow), .16);
-  filter: blur(3px) saturate(1.12) brightness(1.04);
+.app-ls-wide-host .cp-w-lock {
+  bottom: 14px;
+  left: 14px;
+  right: 14px;
+  max-width: min(58%, 420px);
 }
 
 .app-ls-wide-host .cp-w-lock .cp-meta {
@@ -833,12 +847,29 @@ html.cv-web .cp-app-grp {
   opacity: 1;
 }
 
+.app-ls-wide-host .cp-w-wide.is-playing .cp-w-cutout-wrap,
+.app-ls-wide-host .cp-w-wide.is-playing .cp-w-corner,
+.app-ls-wide-host .cp-w-wide.is-playing .cp-w-cornerblur {
+  opacity: 0;
+}
+
 .app-ls-wide-host .cp-w-wide.is-playing .cp-w-lock .cp-meta,
 .app-ls-wide-host .cp-w-wide.is-playing .cp-w-lock .cp-w-callout,
-.app-ls-wide-host .cp-w-wide.is-playing .cp-w-lock .cp-w-progress,
+.app-ls-wide-host .cp-w-wide.is-playing .cp-w-lock .cp-w-progress {
+  opacity: 0;
+  transform: translateY(var(--cp-ui-drop, 6px));
+  pointer-events: none;
+}
+
 .app-ls-wide-host .cp-w-wide.is-playing .cp-w-lock .cp-w-ctas {
   opacity: 1;
+  transform: none;
   pointer-events: auto;
+}
+
+.app-ls-wide-host .cp-w-wide.is-playing .cp-w-logo {
+  transform: var(--logo-tf, none);
+  transform-origin: left bottom;
 }
 
 /* Mobile landscape full-bleed in-phone player (Watch Now) */

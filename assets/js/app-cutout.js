@@ -200,8 +200,9 @@
     const scr = screenInner();
     const padX = 14;
     const padY = 10;
+    const tabReserve = 76;
     const availW = scr.w - padX * 2;
-    const availH = scr.h - padY * 2 - 8;
+    const availH = scr.h - padY * 2 - 8 - tabReserve;
     const key = ORDER[showIdx];
     const outPx = (SHOWS[key]?.cut?.out) ?? 90;
     const outRatio = outPx / D.CARD.h;
@@ -226,6 +227,9 @@
     Object.entries(plate).forEach(([k, v]) => wide.style.setProperty(k, v));
     hostW.style.setProperty('--cp-breakout', `${breakout}px`);
     hostW.style.minHeight = `${cardH + breakout + 8}px`;
+    if (window.CutoutWeb && CutoutWeb.syncWideLogoTravel) {
+      CutoutWeb.syncWideLogoTravel(wide, cardH);
+    }
   }
 
   function paintLandscape() {
@@ -562,7 +566,9 @@
   }
 
   function scrollToLimelight() {
-    const slot = scrollEl && scrollEl.querySelector('.app-ll-slot');
+    const slot = scrollEl && scrollEl.querySelector(
+      viewMode === 'landscape' ? '.app-ll-slot--landscape' : '.app-ll-slot:not(.app-ll-slot--landscape)'
+    );
     if (scrollEl && slot) {
       const padTop = parseFloat(getComputedStyle(slot).paddingTop) || 0;
       const top = slot.offsetTop - padTop;

@@ -826,7 +826,7 @@
     setBreakpoint, getBreakpoint: () => activeBp.id,
     setViewportAutoplayEnabled, clearDwell,
     scrollAnchor: () => slotEl || root?.querySelector('.cp-w-slot'),
-    bindWideLimelight,
+    bindWideLimelight, syncWideLogoTravel,
     BREAKPOINTS
   };
 })();
