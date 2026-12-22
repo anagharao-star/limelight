@@ -102,15 +102,20 @@
 
 .cu-halo {
   box-shadow:
-    0 0 52px 8px rgba(var(--glow), .58),
-    0 0 92px 16px rgba(var(--glow), .36),
-    0 0 132px 4px rgba(var(--glow), .2);
-  filter: blur(3px) saturate(1.22) brightness(1.1); }
+    0 0 40px 3px rgba(var(--glow), .44),
+    0 0 72px 8px rgba(var(--glow), .26),
+    0 0 108px 2px rgba(var(--glow), .14);
+  filter: blur(2px) saturate(1.14) brightness(1.06); }
+.cu[data-show="baywatch"] .cu-halo {
+  box-shadow:
+    0 0 36px 2px rgba(var(--glow), .38),
+    0 0 64px 6px rgba(var(--glow), .22),
+    0 0 96px 1px rgba(var(--glow), .1); }
 .cu-crown {
   left: calc(var(--gx) - 300px); top: calc(var(--card-y) - 8px);
   width: 600px; height: 56px; border-radius: 28px;
-  box-shadow: 0 0 46px 6px rgba(var(--glow), .46);
-  filter: blur(2px) saturate(1.18) brightness(1.08); }
+  box-shadow: 0 0 36px 4px rgba(var(--glow), .34);
+  filter: blur(2px) saturate(1.12) brightness(1.05); }
 
 /* A whisper of noise over the field. A wide gradient on a flat dark page
    is exactly where 8-bit banding shows, and a couple of per cent of
@@ -224,11 +229,12 @@
 .cu-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0; }
 
 .cu-corner { position: absolute; inset: 0; pointer-events: none; z-index: 2;
-  will-change: opacity; background:
+  will-change: opacity;
+  transition: opacity var(--cross) var(--e) 0ms;
+  background:
   linear-gradient(72deg,
     rgba(0, 0, 0, .91) 0%, rgba(0, 0, 0, .74) 8%, rgba(var(--base), .86) 15%, rgba(var(--base), .77) 22%,
-    rgba(var(--base2), .55) 28%, rgba(var(--base2), .27) 35%, transparent 47%);
-  /* Matches Web widescreen .cp-w-corner — single smooth fall, no vertical mask banding. */ }
+    rgba(var(--base2), .55) 28%, rgba(var(--base2), .27) 35%, transparent 47%); }
 
 /* The same fall again, over the cutout and masked to it.
 
@@ -308,7 +314,7 @@
 .cu-btn.icon { width: 60px; padding: 0; gap: 0; }
 .cu-btn .ico { width: 32px; height: 32px; stroke-width: 2; }
 .cu-btn.focused { background: #fff; color: #242424;
-  box-shadow: 0 0 0 3px rgba(255,255,255,.38); }
+  box-shadow: 0 0 0 3px #f3f3f3; outline: 3px solid #f3f3f3; outline-offset: 2px; }
 .cu-btn:focus, .cu-btn:focus-visible { outline: none; }
 
 /* ================= AUTOPLAY =================
@@ -342,18 +348,16 @@
 
 .cu.play .cu-logobox { transform: var(--logo-tf);
   transition: transform var(--logo-mv) var(--e) 0ms; }
-.cu.play .cu-meta { opacity: 0; transform: translateY(var(--play-drop)); pointer-events: none;
+.cu.play .cu-metarow,
+.cu.play .cu-tagline { opacity: 0; transform: translateY(var(--play-drop)); pointer-events: none;
   transition: opacity var(--ui) var(--e) 0ms, transform var(--ui) var(--e) 0ms; }
 
 .cu.play .cu-cutwin  { opacity: 0; transform: translateY(var(--play-drop));
   transition: opacity var(--ui) var(--e) 0ms, transform var(--ui) var(--e) 0ms; }
 .cu.play .cu-video   { opacity: 1; transition: opacity var(--cross) var(--e) 0ms; }
 
-/* Autoplay: darker tinted scrim only — no blur or glass. */
-.cu.play .cu-corner { background:
-  linear-gradient(72deg,
-    rgba(0, 0, 0, .93) 0%, rgba(0, 0, 0, .78) 8%, rgba(var(--base), .88) 15%, rgba(var(--base), .80) 22%,
-    rgba(var(--base2), .58) 28%, rgba(var(--base2), .30) 35%, transparent 47%); }
+.cu.play .cu-corner,
+.cu.play .cu-cutwin .cu-cutcorner { opacity: 0; }
 
 /* Reduced motion: the changes stay and the movement does not. */
 @media (prefers-reduced-motion: reduce) {
@@ -376,6 +380,10 @@
   border: 0; outline: none; box-shadow: none; }
 .cu-anim .shelf { position: relative; z-index: 1; }
 .cu-anim .rail { gap: 42px; }
+
+.cu-anim .nav.cu-nav-static { pointer-events: none; }
+.cu-anim .nav.cu-nav-static .tab { cursor: default; }
+.cu-anim .nav.cu-nav-static .tab.focused { box-shadow: none; outline: none; }
 
 /* The nav and the page stay exactly where they are while the clip runs.
    The card never becomes the screen, so nothing outside it moves, fades

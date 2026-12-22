@@ -8,9 +8,9 @@
   const COVER = CARD.w / W;
 
   const MOBILE_META = {
-    baywatch: { parts: ['2022', 'Drama', 'TV-14'], secondary: 'bell' },
-    murder: { parts: ['2022', 'Drama', 'TV-PG'], secondary: 'plus' },
-    doc: { parts: ['2022', 'Medical drama', 'TV-14'], secondary: 'plus' },
+    baywatch: { parts: ['2026', 'Drama', 'TV-14'], secondary: 'bell' },
+    murder: { parts: ['2022', 'Drama', 'TV-14'], secondary: 'plus' },
+    doc: { parts: ['2025', 'Medical drama', 'TV-14'], secondary: 'plus' },
     bear: { parts: ['2026', 'Adventure', 'TV-PG'], secondary: 'plus' },
     bestmed: { parts: ['2025', 'Comedy drama', 'TV-PG'], secondary: 'plus' },
     sports: { parts: ['FOX Racing', 'TV-G'], secondary: 'bell', racing: true },
@@ -82,8 +82,8 @@
     sports: { file: 'cutout-sports-portrait.png', pct: { left: '0%', top: '8.93%', width: '97.30%', height: '68.34%' } },
     news: {
       file: 'cutout-news-portrait.png',
-      pct: { left: '0.7%', top: '10.02%', width: '98.6%', height: '84.8%' },
-      pct360: { left: '0.7%', top: '10.02%', width: '98.6%', height: '84.8%' }
+      pct: { left: '0.7%', top: '5.1%', width: '98.6%', height: '84.8%' },
+      pct360: { left: '0.7%', top: '5.1%', width: '98.6%', height: '84.8%' }
     }
   };
 
@@ -322,8 +322,9 @@
             <img class="cp-w-art" src="${TV.root}${s.img.hero}" alt="">
             <video class="cp-w-video" muted playsinline loop preload="auto"></video>
           </div>
+          <div class="cp-w-cornerblur" aria-hidden="true"></div>
+          <div class="cp-w-corner" aria-hidden="true"></div>
         </div>
-        <div class="cp-w-corner" aria-hidden="true"></div>
       </div>`;
   }
 

@@ -199,18 +199,17 @@
     if (!wide) return;
     const lock = wide.querySelector('.cp-w-lock');
     const logo = wide.querySelector('.cp-w-logo');
-    const meta = wide.querySelector('.cp-w-lock .cp-meta');
-    if (!lock || !logo || !meta) return;
+    const ctas = wide.querySelector('.cp-w-ctas');
+    if (!lock || !logo || !ctas) return;
     const winH = cardWinH || parseFloat(wide.style.getPropertyValue('--cp-card-win-h')) || CARD.h;
     const m = winH / CARD.h;
     const gap = parseFloat(getComputedStyle(lock).rowGap) || 14;
     const lockPad = { x: CARD.x + 84, ctaBottom: CARD.y + CARD.h - 67, ctaH: 60 };
-    const park = { logoX: 243, logoTop: 638, logoH: 126 };
-    const metaTop = lockPad.ctaBottom - lockPad.ctaH - gap - meta.offsetHeight;
-    const logoBottom = metaTop - gap;
+    const park = { logoX: 243, logoTop: 662, logoH: 98 };
+    const logoBottom = ctas.offsetTop - gap;
     const parkBottom = park.logoTop + park.logoH;
     const dx = (park.logoX - lockPad.x) * m;
-    const dy = (parkBottom - logoBottom) * m;
+    const dy = ((parkBottom * m) - logoBottom);
     const logoH = logo.offsetHeight || park.logoH * m;
     const scale = (park.logoH * m) / logoH;
     wide.style.setProperty('--logo-tf',
@@ -422,7 +421,9 @@
 
   function setPlaying(on) {
     playing = on;
-    activeCard()?.classList.toggle('is-playing', on);
+    const card = activeCard();
+    card?.classList.toggle('is-playing', on);
+    if (card && card.classList.contains('cp-w-wide')) syncWideLogoTravel(card);
   }
 
   function preroll() {
@@ -563,7 +564,9 @@
 
     const setLp = on => {
       lp = on;
-      card()?.classList.toggle('is-playing', on);
+      const c = card();
+      c?.classList.toggle('is-playing', on);
+      if (c) syncWideLogoTravel(c);
       opts.onPlayingChange && opts.onPlayingChange(on);
     };
 

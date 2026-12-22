@@ -6,10 +6,10 @@
 <title>Limelight C · Cutout · FOX One prototype</title>
 <link rel="stylesheet" href="../assets/css/tv.css?v=specfix14">
 <link rel="stylesheet" href="../assets/css/player.css?v=specfix14">
-<link rel="stylesheet" href="../assets/css/cutout.css?v=specfix15">
-<link rel="stylesheet" href="../assets/css/cutout-platform.css?v=cutoutqa39">
+<link rel="stylesheet" href="../assets/css/cutout.css?v=cutoutfinal1">
+<link rel="stylesheet" href="../assets/css/cutout-platform.css?v=cutoutfinal1">
 <link rel="stylesheet" href="../assets/css/phone-shell.css?v=appcut1">
-<link rel="stylesheet" href="../assets/css/app-cutout.css?v=cutoutqa39">
+<link rel="stylesheet" href="../assets/css/app-cutout.css?v=cutoutfinal1">
 </head>
 <body>
 <div id="cp-web-root" class="cp-surface" hidden></div>
@@ -95,7 +95,7 @@
 <script src="../assets/js/data.js?v=specfix14"></script>
 <script src="../assets/js/tv.js?v=specfix14"></script>
 <script src="../assets/js/player.js?v=specfix14"></script>
-<script src="../assets/js/cutout.js?v=specfix14"></script>
+<script src="../assets/js/cutout.js?v=cutoutfinal1"></script>
 <script src="../assets/js/cutout-view-gate.js?v=cutoutwm5"></script>
 <script>
 (() => {
@@ -123,18 +123,17 @@
     Cutout.set(SHOWS[ORDER[idx]]);
     paint();
     TV.current = null;
-    TV.focusById(was && was.startsWith('cta-') ? was : 'nav-home', 'script');
+    TV.focusById('cta-1', 'script');
   }
 
   const inUnit = el => el && el.dataset.group === 'cta';
 
   TV.init({
-    /* Starts off the unit, so the resting card is what you see first and
-       the white button is what says focus has arrived. */
-    start: 'nav-home',
+    start: 'cta-1',
     primary: 'cta-1',
     routes: {
-      '@cta': { up: 'nav-home', down: 's0-0' }
+      '@cta': { up: null, down: 's0-0' },
+      '@nav': { up: null, down: null, left: null, right: null }
     },
     pick: {
       label: 'Title', title: 'Show this card with another title',
@@ -158,13 +157,22 @@
       return false;
     }
   });
+
+  (function lockLrNav() {
+    const nav = document.querySelector('.nav');
+    if (!nav) return;
+    nav.classList.add('cu-nav-static');
+    nav.querySelectorAll('[data-f]').forEach(el => el.setAttribute('tabindex', '-1'));
+    TV.focusById('cta-1', 'init');
+  })();
+
   paint();
 })();
 </script>
-<script src="../assets/js/cutout-platform-data.js?v=cutoutqa39"></script>
+<script src="../assets/js/cutout-platform-data.js?v=cutoutfinal1"></script>
 <script src="../assets/js/phone-shell.js?v=appcut1"></script>
-<script src="../assets/js/app-cutout.js?v=cutoutqa39"></script>
-<script src="../assets/js/cutout-web.js?v=cutoutqa39"></script>
+<script src="../assets/js/app-cutout.js?v=cutoutfinal1"></script>
+<script src="../assets/js/cutout-web.js?v=cutoutfinal1"></script>
 <script src="../assets/js/cutout-platform.js?v=cutoutqa39"></script>
 </body>
 </html>

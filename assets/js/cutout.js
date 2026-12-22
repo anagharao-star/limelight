@@ -47,7 +47,7 @@
      lands at 833. The left edge is a pixel off the lockup's own, which is
      what makes the travel read as a drop rather than a drift. */
   /* Parked logo: generous gap above the CTA row (CTA top ≈ 797 at 1080 canvas). */
-  const PARK = { logoX: 243, logoTop: 638, logoH: 126 };
+  const PARK = { logoX: 243, logoTop: 662, logoH: 98 };
 
   let host = null, show = null, root = null, stage = null;
   let video = null, meta = null, lock = null;
@@ -191,13 +191,16 @@
      right. The meta no longer travels at all — it fades where it stands,
      along with the status line and the buttons. */
   function travel() {
-    if (!meta || !lock) return;
+    if (!lock) return;
+    const ctas = root.querySelector('.cu-ctas');
+    const logobox = root.querySelector('.cu-logobox');
+    if (!ctas || !logobox) return;
     const gap = parseFloat(getComputedStyle(lock).rowGap) || LOCK.gap;
-    const metaTop = LOCK.ctaBottom - LOCK.ctaH - gap - meta.offsetHeight;
-    const logoBottom = metaTop - gap;
+    const logoBottom = ctas.offsetTop - gap;
     const parkBottom = PARK.logoTop + PARK.logoH;
+    const logoH = logobox.offsetHeight || LOCK.logoH;
     root.style.setProperty('--logo-tf',
-      `translate(${(PARK.logoX - LOCK.x).toFixed(2)}px, ${(parkBottom - logoBottom).toFixed(2)}px) scale(${(PARK.logoH / LOCK.logoH).toFixed(6)})`);
+      `translate(${(PARK.logoX - LOCK.x).toFixed(2)}px, ${(parkBottom - logoBottom).toFixed(2)}px) scale(${(PARK.logoH / logoH).toFixed(6)})`);
   }
 
   const vars = s => Object.assign({
@@ -390,6 +393,8 @@
 
     set(s) {
       show = s;
+      const sk = Object.keys(window.SHOWS || {}).find(k => SHOWS[k] === s);
+      if (sk) root.dataset.show = sk;
       clearTimers();
       playing = false;
       root.classList.remove('play');
