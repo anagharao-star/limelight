@@ -68,7 +68,7 @@ html.cv-mobile .device-stage {
 .cp-m-progress { width: 100%; max-width: 220px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.18); overflow: hidden; }
 .cp-m-progress i { display: block; height: 100%; background: #00FF0D; border-radius: 2px; }
 .cp-m-actions { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 4px; }
-.cp-cta-primary { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: 1; max-width: 260px; height: 48px; padding: 5px 16px; border-radius: 8px; background: #fff; color: #1a1a1a; font: 700 16px/1 var(--font); letter-spacing: .03em; text-transform: uppercase; }
+.cp-cta-primary { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: 0 1 auto; max-width: none; height: 48px; padding: 0 20px; border-radius: 8px; background: #fff; color: #1a1a1a; font: 600 16px/1 var(--font); letter-spacing: .01em; text-transform: none; white-space: nowrap; }
 .cp-cta-primary .ico { width: 24px; height: 24px; stroke: #000; fill: none; stroke-width: 2; }
 .cp-cta-primary .ico.fill { fill: #000; stroke: none; }
 .cp-cta-glass { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 12px; border-radius: 50%; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
@@ -709,6 +709,12 @@ html.cv-mobile .device-stage {
       var(--cp-matte) 80%,
       var(--cp-matte) 100%);
 }
+.cp-w-narrow-card .cp-p-clip {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 100%);
+  border-radius: 16px 16px 0 0;
+  overflow: hidden;
+}
 .cp-w-narrow-card .cp-w-video {
   position: absolute;
   left: 0;
@@ -720,7 +726,7 @@ html.cv-mobile .device-stage {
   object-position: center 22%;
   z-index: 2;
   opacity: 0;
-  border-radius: 16px;
+  border-radius: 16px 16px 0 0;
   transition: opacity .55s cubic-bezier(.22, 1, .36, 1), height .55s cubic-bezier(.22, 1, .36, 1);
   filter: saturate(1.12) contrast(1.04) brightness(1.02);
   transform: translateZ(0);
@@ -864,17 +870,24 @@ html.cv-mobile .device-stage {
   margin-top: 14px;
 }
 .cp-w-narrow-card .cp-cta-primary {
-  flex: none;
-  width: var(--cp-cta-w, 202px);
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
   height: 48px;
   max-width: none;
-  padding: 5px 16px;
+  padding: 0 20px;
   gap: 4px;
   border-radius: 8px;
   font-size: 16px;
-  font-weight: 700;
-  letter-spacing: .03em;
+  font-weight: 600;
+  letter-spacing: .01em;
+  text-transform: none;
+  white-space: nowrap;
   color: #1a1a1a;
+}
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card .cp-cta-primary {
+  font-size: 14px;
+  padding: 0 16px;
 }
 .cp-w-narrow-card .cp-cta-primary .ico { width: 24px; height: 24px; }
 .cp-w-narrow-card .cp-cta-glass {

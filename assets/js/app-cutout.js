@@ -99,7 +99,7 @@
       <p class="app-ll-callout">${D.esc(D.statusUpper(s))}</p>
       ${progress}
       <div class="app-ll-ctas" style="--cp-cta-w:${ctaW}px">
-        <button type="button" class="app-ll-cta-primary" data-act="${p.act}" data-label="${D.esc(p.label)}">${TV.icon(pIcon)}<span>${D.esc(label.toUpperCase())}</span></button>
+        <button type="button" class="app-ll-cta-primary" data-act="${p.act}" data-label="${D.esc(p.label)}">${TV.icon(pIcon)}<span>${D.esc(label)}</span></button>
         ${secBtn}
       </div>`;
   }

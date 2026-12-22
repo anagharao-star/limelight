@@ -196,11 +196,13 @@
     const logobox = root.querySelector('.cu-logobox');
     if (!ctas || !logobox) return;
     const gap = parseFloat(getComputedStyle(lock).rowGap) || LOCK.gap;
-    const logoBottom = ctas.offsetTop - gap;
-    const parkBottom = PARK.logoTop + PARK.logoH;
+    const logoBottom = logobox.offsetTop + logobox.offsetHeight;
+    const targetBottom = ctas.offsetTop - gap;
+    const dy = targetBottom - logoBottom;
+    const dx = ctas.offsetLeft - logobox.offsetLeft;
     const logoH = logobox.offsetHeight || LOCK.logoH;
     root.style.setProperty('--logo-tf',
-      `translate(${(PARK.logoX - LOCK.x).toFixed(2)}px, ${(parkBottom - logoBottom).toFixed(2)}px) scale(${(PARK.logoH / logoH).toFixed(6)})`);
+      `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${(PARK.logoH / logoH).toFixed(6)})`);
   }
 
   const vars = s => Object.assign({

@@ -205,12 +205,11 @@
     const winH = cardWinH || parseFloat(wide.style.getPropertyValue('--cp-card-win-h')) || CARD.h;
     const m = winH / CARD.h;
     const gap = parseFloat(getComputedStyle(lock).rowGap) || 14;
-    const lockPad = { x: CARD.x + 84, ctaBottom: CARD.y + CARD.h - 67, ctaH: 60 };
-    const park = { logoX: 243, logoTop: 662, logoH: 98 };
-    const logoBottom = ctas.offsetTop - gap;
-    const parkBottom = park.logoTop + park.logoH;
-    const dx = (park.logoX - lockPad.x) * m;
-    const dy = ((parkBottom * m) - logoBottom);
+    const park = { logoH: 98 };
+    const logoBottom = logo.offsetTop + logo.offsetHeight;
+    const targetBottom = ctas.offsetTop - gap;
+    const dy = targetBottom - logoBottom;
+    const dx = ctas.offsetLeft - logo.offsetLeft;
     const logoH = logo.offsetHeight || park.logoH * m;
     const scale = (park.logoH * m) / logoH;
     wide.style.setProperty('--logo-tf',

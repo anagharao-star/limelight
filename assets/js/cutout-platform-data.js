@@ -276,10 +276,10 @@
     let label = p.label;
     let icon = p.icon;
     if (p.act === 'add') {
-      label = added ? 'IN MY STUFF' : 'ADD TO MY STUFF';
+      label = added ? 'In My Stuff' : 'Add to My Stuff';
       icon = added ? 'check' : p.icon;
     }
-    return `<button type="button" class="cp-cta-primary" data-act="${p.act}" data-label="${esc(p.label)}">${TV.icon(icon)}<span>${esc(label.toUpperCase())}</span></button>`;
+    return `<button type="button" class="cp-cta-primary" data-act="${p.act}" data-label="${esc(p.label)}">${TV.icon(icon)}<span>${esc(label)}</span></button>`;
   };
 
   const portraitSecondaryBtn = (key, added) => {

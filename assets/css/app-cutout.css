@@ -377,8 +377,9 @@ html.cv-mobile #cp-mobile-root {
   height: 66.67%;
   overflow: hidden;
   z-index: 1;
-  border-radius: 16px;
-  clip-path: inset(0 round 16px);
+  border-radius: 16px 16px 0 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 100%);
   isolation: isolate;
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
@@ -392,7 +393,7 @@ html.cv-mobile #cp-mobile-root {
   object-fit: cover;
   object-position: center 22%;
   filter: saturate(1.12) contrast(1.04) brightness(1.02);
-  border-radius: 16px;
+  border-radius: 16px 16px 0 0;
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
 }
@@ -541,15 +542,18 @@ html.cv-mobile #cp-mobile-root {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  width: var(--cp-cta-w, 202px);
+  flex: 0 1 auto;
+  width: auto;
+  max-width: none;
   height: 48px;
-  padding: 5px 16px;
+  padding: 0 20px;
   border-radius: 8px;
   background: #fff;
   color: #1a1a1a;
-  font: 700 16px/1 var(--font, system-ui, sans-serif);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font: 600 16px/1 var(--font, system-ui, sans-serif);
+  letter-spacing: 0.01em;
+  text-transform: none;
+  white-space: nowrap;
 }
 
 .app-ll-cta-primary .ico {
