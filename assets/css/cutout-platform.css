@@ -765,11 +765,45 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
       var(--cp-matte) 72%,
       var(--cp-matte) 100%);
 }
+.cp-w-narrow-card[data-show="sports"] .cp-w-portrait-scrim {
+  background:
+    linear-gradient(72deg,
+      color-mix(in srgb, var(--cp-matte) 18%, transparent) 0%,
+      color-mix(in srgb, var(--cp-matte) 8%, transparent) 35%,
+      transparent 70%),
+    linear-gradient(to bottom,
+      transparent 0%,
+      transparent 34%,
+      color-mix(in srgb, var(--cp-matte) 65%, transparent) 52%,
+      var(--cp-matte) 68%,
+      var(--cp-matte) 100%),
+    linear-gradient(to bottom,
+      transparent 0%,
+      transparent 34%,
+      color-mix(in srgb, var(--cp-matte) 52%, transparent) 48%,
+      color-mix(in srgb, var(--cp-matte) 92%, transparent) 60%,
+      var(--cp-matte) 64%,
+      var(--cp-matte) 100%);
+}
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="sports"] .cp-w-portrait-scrim {
+  background:
+    linear-gradient(72deg,
+      color-mix(in srgb, var(--cp-matte) 18%, transparent) 0%,
+      color-mix(in srgb, var(--cp-matte) 8%, transparent) 35%,
+      transparent 70%),
+    linear-gradient(to bottom,
+      transparent 0%,
+      transparent 42%,
+      color-mix(in srgb, var(--cp-matte) 52%, transparent) 56%,
+      color-mix(in srgb, var(--cp-matte) 92%, transparent) 68%,
+      var(--cp-matte) 72%,
+      var(--cp-matte) 100%);
+}
 .cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="sports"] .cp-w-portrait-cut {
-  object-fit: cover;
-  object-position: center 17%;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 54%, rgba(0, 0, 0, 0.78) 62%, transparent 78%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 54%, rgba(0, 0, 0, 0.78) 62%, transparent 78%);
+  object-fit: contain;
+  object-position: center top;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, rgba(0, 0, 0, 0.82) 66%, transparent 84%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 58%, rgba(0, 0, 0, 0.82) 66%, transparent 84%);
 }
 .cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="sports"] .cp-w-portrait-bg {
   object-position: 50% 38%;

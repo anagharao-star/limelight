@@ -91,7 +91,7 @@
     sports: {
       file: 'cutout-sports-portrait.png',
       pct: { left: '0%', top: '8.93%', width: '97.30%', height: '68.34%' },
-      pct600: { left: '0%', top: '-2.35%', width: '100%', height: '96.86%' }
+      pct600: { left: '1.35%', top: '3.45%', width: '97.30%', height: '81.35%' }
     },
     news: {
       file: 'cutout-news-portrait.png',

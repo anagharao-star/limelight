@@ -905,8 +905,12 @@
       const railR = rail.getBoundingClientRect();
       const belowR = below.getBoundingClientRect();
       const cardR = card?.getBoundingClientRect();
+      let cutRise = 0;
+      if (card && scene?.dataset.bpMode === 'narrow') {
+        cutRise = parseFloat(getComputedStyle(card).getPropertyValue('--cp-cut-rise')) || 0;
+      }
       const cutTop = cardR
-        ? cardR.top - (parseFloat(getComputedStyle(card).paddingTop) || 0)
+        ? cardR.top - cutRise - (parseFloat(getComputedStyle(card).paddingTop) || 0)
         : railR.top;
       let top = window.scrollY + cutTop - Math.round(vh * 0.1);
       const belowPeek = belowR.top - (window.scrollY + top);
