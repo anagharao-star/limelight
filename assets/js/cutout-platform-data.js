@@ -561,16 +561,13 @@
   }
 
   function appPortraitRestHtml(key) {
-    if (key === 'news') {
-      return mapWebPortraitToApp(`<div class="app-ll-portrait-plate">${portraitInteriorHtml(key)}</div>`);
-    }
-    const opts = { bp600: true };
-    return mapWebPortraitToApp(webPortraitPlateHtml(key, opts));
+    return mapWebPortraitToApp(webPortraitPlateHtml(key, { omitCutout: true, bp600: true }));
   }
 
   function appPortraitCutoutHtml(key) {
     return mapWebPortraitToApp(portraitCutoutImgHtml(key, {
       app: true,
+      bp600: true,
       wrapClass: 'cp-portrait-cutout-window',
       imgClass: 'cp-w-portrait-cut'
     }));

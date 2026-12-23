@@ -321,8 +321,9 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
   box-shadow: 0 0 36px 4px rgba(var(--glow), .34);
   filter: blur(2px) saturate(1.12) brightness(1.05);
 }
-.cp-w-wide.is-playing .cp-w-glow,
-.cp-w-narrow-card.is-playing .cp-w-narrow-glow { opacity: calc(var(--glow-op, .72) * 1.18); }
+/* Autoplay — backlight stays lit at rest strength (never fades with cutout) */
+.cp-w-wide.is-playing .cp-w-glow { opacity: var(--glow-op, .76); }
+.cp-w-narrow-card.is-playing .cp-w-narrow-glow { opacity: 1; }
 .cp-w-wide .cp-w-glow,
 .cp-w-wide .cp-w-lr-root,
 .cp-w-wide .cp-w-cutout-wrap {
@@ -1102,11 +1103,6 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
 .cp-w-narrow-card.is-playing[data-show="news"] .cp-w-portrait-bg {
   opacity: 0;
 }
-.cp-w-narrow-card.is-playing[data-show="news"] .cp-w-narrow-glow,
-.cp-w-narrow-card.is-playing[data-show="news"] .cp-w-narrow-glow-fill,
-.cp-w-narrow-card.is-playing[data-show="news"] .cp-w-narrow-glow-rim {
-  opacity: 0;
-}
 .cp-w-narrow-card .cp-p-clip {
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 100%);
@@ -1476,4 +1472,47 @@ html.cv-lr .cp-bp-grp, html.cv-mobile .cp-bp-grp { display: none !important; }
   .review-bar .tools-wrap, .review-bar .cp-platform-grp { flex-shrink: 0; }
   .review-bar a[href*="index"] .label { display: none; }
   .review-bar .spacer { flex: 1 1 4px; min-width: 2px; }
+}
+
+/* Web 600 only — nudge card cluster slightly lower below top carousel */
+.cp-w-scene[data-bp="600"] .cp-w-unit-host {
+  transform: translateY(14px);
+}
+
+/* Web 600 / 360 — unified refined narrow-card glow (rest + autoplay) */
+.cp-w-scene[data-bp="600"] .cp-w-narrow-glow-fill,
+.cp-w-scene[data-bp="360"] .cp-w-narrow-glow-fill {
+  filter: blur(22px) saturate(1.04) brightness(1.03);
+  opacity: .28;
+}
+.cp-w-scene[data-bp="600"] .cp-w-narrow-glow-rim,
+.cp-w-scene[data-bp="360"] .cp-w-narrow-glow-rim {
+  box-shadow:
+    0 0 22px 2px rgba(var(--glow), .22),
+    0 0 38px 4px rgba(var(--glow), .1);
+  filter: blur(1.5px) saturate(1.05);
+  opacity: .4;
+}
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card.is-playing .cp-w-narrow-glow,
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card.is-playing .cp-w-narrow-glow {
+  opacity: 1;
+}
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card.is-playing .cp-w-narrow-glow-fill,
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card.is-playing .cp-w-narrow-glow-fill {
+  opacity: .28;
+}
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card.is-playing .cp-w-narrow-glow-rim,
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card.is-playing .cp-w-narrow-glow-rim {
+  opacity: .4;
+}
+
+/* Web 360 only — lift cluster for Game Recaps clearance */
+.cp-w-scene[data-bp="360"] .cp-w-unit-host {
+  transform: translateY(-12px);
+}
+.cp-w-scene[data-bp="360"] .cp-w-limelight-rail {
+  margin-bottom: 18px;
+}
+.cp-w-scene[data-bp="360"] .cp-w-slice--bottom {
+  margin-top: 16px;
 }
