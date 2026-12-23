@@ -793,15 +793,15 @@ html.cv-mobile .device-stage {
   mask-image: none;
 }
 .cp-w-narrow-card.is-playing[data-show="news"] .cp-w-video {
-  top: -44px;
+  top: -48px;
   left: 0;
   right: 0;
   width: 100%;
-  height: calc(100% + 44px);
+  height: calc(100% + 48px);
   object-fit: cover;
-  object-position: 50% 0%;
+  object-position: 50% 16%;
   border-radius: 0;
-  transform: scale(1.06);
+  transform: scale(1.18);
   transform-origin: center top;
 }
 .cp-w-narrow-card.is-playing[data-show="news"] .cp-w-portrait-bg {
