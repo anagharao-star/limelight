@@ -909,6 +909,28 @@
       if (card && scene?.dataset.bpMode === 'narrow') {
         cutRise = parseFloat(getComputedStyle(card).getPropertyValue('--cp-cut-rise')) || 0;
       }
+
+      /** Web 600 portrait — match Figma: Top 10 peek, full cutout breakout, Game Recaps below. */
+      if (scene?.dataset.bp === '600' && scene?.dataset.bpMode === 'narrow' && cardR) {
+        const minCardTop = 120;
+        const maxCardTop = 180;
+        const targetCardTop = 150;
+        const minBelowVisible = 56;
+        let top = window.scrollY + cardR.top - targetCardTop;
+        const belowTopAfter = belowR.top - (top - window.scrollY);
+        if (belowTopAfter > vh - minBelowVisible) {
+          top += belowTopAfter - (vh - minBelowVisible);
+        }
+        let cardTopAfter = cardR.top - (top - window.scrollY);
+        if (cardTopAfter < minCardTop) {
+          top = window.scrollY + cardR.top - minCardTop;
+        } else if (cardTopAfter > maxCardTop) {
+          top = window.scrollY + cardR.top - maxCardTop;
+        }
+        window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+        return;
+      }
+
       const cutTop = cardR
         ? cardR.top - cutRise - (parseFloat(getComputedStyle(card).paddingTop) || 0)
         : railR.top;
