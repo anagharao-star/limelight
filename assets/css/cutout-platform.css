@@ -873,15 +873,6 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
   border-radius: 16px;
   clip-path: inset(0 round 16px);
 }
-.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="bear"] .cp-w-portrait-scrim {
-  background: linear-gradient(180deg,
-    rgba(23, 37, 27, 0) 0%,
-    rgba(23, 37, 27, 0) 42%,
-    rgba(23, 37, 27, 0.52) 56%,
-    rgba(23, 37, 27, 0.92) 68%,
-    rgb(23, 37, 27) 72%,
-    rgb(23, 37, 27) 100%);
-}
 .cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="bear"].is-playing .cp-w-portrait-bg {
   opacity: 0;
 }
@@ -915,6 +906,10 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
 }
 .cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="news"] .cp-w-portrait-v2-scrim {
   background:
+    linear-gradient(72deg,
+      color-mix(in srgb, var(--cp-matte) 14%, transparent) 0%,
+      color-mix(in srgb, var(--cp-matte) 6%, transparent) 32%,
+      transparent 68%),
     linear-gradient(to bottom,
       transparent 0%,
       transparent 42%,
@@ -995,11 +990,14 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
   border-radius: 16px;
   clip-path: inset(0 round 16px);
 }
-/* Bear Grylls Web 360 — no progressive backdrop blur (milky sky wash); silky multi-stop scrim */
+/* Bear Grylls Web 600/360 — no progressive backdrop blur; matched rest/autoplay multi-stop scrim */
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="bear"] .cp-w-progressive-blur,
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="bear"] .cp-w-progressive-blur {
   display: none;
 }
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="bear"] .cp-w-portrait-scrim,
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="bear"] .cp-w-portrait-scrim,
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="bear"] .cp-w-portrait-v2-scrim,
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="bear"] .cp-w-portrait-v2-scrim {
   background: linear-gradient(180deg,
     rgba(17, 31, 23, 0) 0%,
@@ -1014,6 +1012,43 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
     rgba(17, 31, 23, 0.97) 76%,
     #111f17 78%,
     #111f17 100%);
+}
+/* Web 600/360 — autoplay: hide progressive blur so rest/autoplay scrim height matches (no milky wash) */
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card.is-playing .cp-w-progressive-blur,
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card.is-playing .cp-w-progressive-blur {
+  opacity: 0;
+  transition: opacity .55s cubic-bezier(.22, 1, .36, 1);
+}
+/* Web 600/360 — v2 autoplay scrim mirrors rest vertical fall for all matte-based shows */
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card:not([data-show="bear"]):not([data-show="news"]):not([data-show="sports"]) .cp-w-portrait-v2-scrim,
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card:not([data-show="bear"]):not([data-show="news"]):not([data-show="sports"]) .cp-w-portrait-v2-scrim {
+  background:
+    linear-gradient(72deg,
+      color-mix(in srgb, var(--cp-matte) 18%, transparent) 0%,
+      color-mix(in srgb, var(--cp-matte) 8%, transparent) 35%,
+      transparent 70%),
+    linear-gradient(to bottom,
+      transparent 0%,
+      transparent 42%,
+      color-mix(in srgb, var(--cp-matte) 52%, transparent) 56%,
+      color-mix(in srgb, var(--cp-matte) 92%, transparent) 68%,
+      var(--cp-matte) 72%,
+      var(--cp-matte) 100%);
+}
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="sports"] .cp-w-portrait-v2-scrim,
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="sports"] .cp-w-portrait-v2-scrim {
+  background:
+    linear-gradient(72deg,
+      color-mix(in srgb, var(--cp-matte) 18%, transparent) 0%,
+      color-mix(in srgb, var(--cp-matte) 8%, transparent) 35%,
+      transparent 70%),
+    linear-gradient(to bottom,
+      transparent 0%,
+      transparent 42%,
+      color-mix(in srgb, var(--cp-matte) 52%, transparent) 56%,
+      color-mix(in srgb, var(--cp-matte) 92%, transparent) 68%,
+      var(--cp-matte) 72%,
+      var(--cp-matte) 100%);
 }
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="bear"].is-playing .cp-w-portrait-bg {
   opacity: 0;
@@ -1048,6 +1083,10 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
 }
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="news"] .cp-w-portrait-v2-scrim {
   background:
+    linear-gradient(72deg,
+      color-mix(in srgb, var(--cp-matte) 14%, transparent) 0%,
+      color-mix(in srgb, var(--cp-matte) 6%, transparent) 32%,
+      transparent 68%),
     linear-gradient(to bottom,
       transparent 0%,
       transparent 42%,
@@ -1216,6 +1255,10 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
   gap: 10px;
   box-sizing: border-box;
 }
+.cp-w-scene[data-bp="600"] .cp-w-portrait-body .cp-meta {
+  margin-top: 3px;
+  margin-bottom: 3px;
+}
 .cp-w-narrow-card .cp-m-title-logo {
   max-width: 225px;
   max-height: 80px;
@@ -1302,6 +1345,10 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
   max-width: 264px;
   gap: 9px;
   bottom: 20px;
+}
+.cp-w-scene[data-bp="360"] .cp-w-portrait-body .cp-meta {
+  margin-top: 2px;
+  margin-bottom: 2px;
 }
 .cp-w-scene[data-bp="360"] .cp-w-portrait-body .cp-m-actions {
   gap: 10px;

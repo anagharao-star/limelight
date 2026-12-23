@@ -243,12 +243,18 @@
     const actions = card.querySelector('.cp-m-actions');
     if (!body || !logo || !actions) return;
     const gap = parseFloat(getComputedStyle(body).rowGap) || 10;
-    const logoBottom = logo.offsetTop + logo.offsetHeight;
-    const targetBottom = actions.offsetTop - gap;
-    let dy = targetBottom - logoBottom;
     const bp = sceneEl?.dataset.bp;
-    if (card.dataset.show === 'sports' && (bp === '600' || bp === '360')) {
-      dy += bp === '360' ? 39 : 49;
+    const inkExtra = bp === '600' ? 6 : bp === '360' ? 4 : 0;
+    const logoInkGap =
+      bp === '600' || bp === '360' ? gap + inkExtra : gap;
+    const logoBottom = logo.offsetTop + logo.offsetHeight;
+    const targetBottom = actions.offsetTop - logoInkGap;
+    let dy = targetBottom - logoBottom;
+    if (card.dataset.show === 'sports' && bp === '600') {
+      dy += 49 - inkExtra;
+    } else if (card.dataset.show === 'sports' && bp === '360') {
+      /* Tall 128px logo box — optical travel is baked into layout; ink gap only */
+      dy += 0;
     }
     let tf = `translateY(${dy.toFixed(2)}px)`;
     if (card.dataset.show === 'news' && bp === '600') {
