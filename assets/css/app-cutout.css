@@ -123,12 +123,20 @@ html.cv-mobile #cp-mobile-root {
   position: absolute;
   inset: 0;
   border-radius: 16px;
-  overflow: hidden;
-  clip-path: inset(0 round 16px);
   isolation: isolate;
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
   transition: opacity 600ms ease;
+}
+
+.app-ll-rest {
+  overflow: visible;
+  clip-path: none;
+}
+
+.app-ll-v2 {
+  overflow: hidden;
+  clip-path: inset(0 round 16px);
 }
 
 .app-ll-rest {
@@ -158,8 +166,8 @@ html.cv-mobile #cp-mobile-root {
   inset: 0;
   z-index: 1;
   border-radius: 16px;
-  overflow: hidden;
-  clip-path: inset(0 round 16px);
+  overflow: visible;
+  clip-path: inset(-200px 0 0 0 round 16px);
   isolation: isolate;
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
@@ -208,7 +216,7 @@ html.cv-mobile #cp-mobile-root {
   display: none;
 }
 
-.app-ll-card > .app-ll-portrait-cutout-window {
+.app-ll-portrait-plate .app-ll-portrait-cutout-window {
   position: absolute;
   left: 0;
   right: 0;
@@ -223,7 +231,7 @@ html.cv-mobile #cp-mobile-root {
   transition: opacity 600ms ease;
 }
 
-.app-ll-card[data-state="v2"] > .app-ll-portrait-cutout-window {
+.app-ll-card[data-state="v2"] .app-ll-portrait-cutout-window {
   opacity: 0;
 }
 
@@ -250,7 +258,7 @@ html.cv-mobile #cp-mobile-root {
   margin-inline: auto;
   display: block;
   object-position: center bottom;
-  transform: none;
+  transform: translateX(19px);
 }
 
 .app-ll-wrap[data-show-wrap="news"] .app-ll-cutout {

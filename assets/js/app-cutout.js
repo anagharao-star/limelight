@@ -92,7 +92,8 @@
 
   function metaHtml(key) {
     const s = SHOWS[key];
-    const m = D.MOBILE_META[key] || { parts: s.card.meta.slice(1), secondary: 'plus' };
+    let m = D.MOBILE_META[key] || { parts: s.card.meta.slice(1), secondary: 'plus' };
+    if (key === 'sports') m = { parts: ['Racing', 'TV-G'], racing: false };
     const on = added.has(key);
     const p = s.card.cta.primary;
     let label = p.label;
@@ -155,7 +156,6 @@
             <div class="app-ll-v2-scrim" aria-hidden="true"></div>
             </div>
           </div>
-          ${D.appPortraitCutoutHtml(key)}
           <div class="app-ll-meta">${metaHtml(key)}</div>
         </article>
       </div>`;

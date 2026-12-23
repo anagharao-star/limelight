@@ -513,6 +513,7 @@
   }
 
   const NEWS_600_LOGO_TX = 17.3;
+  const NEWS_APP_LOGO_TX = 19;
   const NEWS_360_LOGO_TX = 13.8;
 
   function portraitAutoplayInkGap(bpId, rowGap) {
@@ -537,9 +538,12 @@
         const ty = new DOMMatrixReadOnly(getComputedStyle(logo).transform).m42 || 0;
         dy = actVis - logoInkGap - logoVis - inkInset * scale + ty;
       }
+      if (showKey === 'sports') dy -= 2;
     }
     let tf = `translateY(${dy.toFixed(2)}px)`;
-    if (showKey === 'news' && bpId === '600') {
+    if (showKey === 'news' && bpId === 'app') {
+      tf = `translate(${NEWS_APP_LOGO_TX}px, ${dy.toFixed(2)}px)`;
+    } else if (showKey === 'news' && bpId === '600') {
       tf = `translate(${NEWS_600_LOGO_TX}px, ${dy.toFixed(2)}px)`;
     } else if (showKey === 'news' && bpId === '360') {
       tf = `translate(${NEWS_360_LOGO_TX}px, ${dy.toFixed(2)}px)`;
@@ -561,7 +565,7 @@
 
   function appPortraitRestHtml(key) {
     const opts = { bp600: true };
-    return mapWebPortraitToApp(`<div class="app-ll-portrait-plate">${portraitInteriorHtml(key, opts)}</div>`);
+    return mapWebPortraitToApp(webPortraitPlateHtml(key, opts));
   }
 
   function appPortraitCutoutHtml(key) {
