@@ -83,7 +83,10 @@
     return `
       <article class="cp-w-narrow-card" data-show="${key}" style="${skin};--cp-matte:${tone.css};--cp-matte2:${tone.css2};--cp-bleed:${tone.bleed};--glow:${glowRgb};--cp-cta-w:${ctaW}px;--card-fill:${tone.css}">
         <div class="cp-w-narrow-glow" aria-hidden="true"><i class="cp-w-narrow-glow-fill"></i><i class="cp-w-narrow-glow-rim"></i></div>
-        ${D.webPortraitPlateHtml(key, { bp360: activeBp.id === '360' })}
+        ${D.webPortraitPlateHtml(key, {
+          bp360: activeBp.id === '360',
+          bp600: activeBp.id === '600'
+        })}
         <div class="cp-w-portrait-body">
           <img class="cp-m-title-logo" src="${TV.root}${D.portraitLogoSrc(key)}" alt="${D.esc(s.title)}">
           ${D.metaRowHtml(m.parts, m.racing)}
@@ -232,7 +235,14 @@
     const slotPads = D.appPortraitSlotPads
       ? D.appPortraitSlotPads(activeBp.id === '360', scale)
       : null;
-    const padTop = slotPads ? slotPads.padTop : Math.round(spec.padTop * scale);
+    let padTop = slotPads ? slotPads.padTop : Math.round(spec.padTop * scale);
+    /* Web 600: center the portrait card in the hub rail between Top 10 and Game Recaps. */
+    if (activeBp.id === '600' && activeBp.hubSlices) {
+      const railHPx = Math.round(activeBp.hubSlices.railH * scale);
+      const centered = Math.round(Math.max(0, railHPx - cardH) / 2);
+      /* Nudge up so cutout head ↔ Game Recaps breathing matches Top 10 ↔ head in comp. */
+      padTop = Math.max(24, centered - Math.round(36 * scale));
+    }
     const left = Math.max(0, Math.round((sceneW - cardW) / 2));
     if (activeBp.hubSlices && rail) {
       const railH = Math.round(activeBp.hubSlices.railH * scale);

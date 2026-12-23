@@ -77,7 +77,11 @@
     baywatch: { file: 'cutout-baywatch-portrait.png', pct: { left: '0.27%', top: '8.31%', width: '100%', height: '88.09%' } },
     murder: { file: 'cutout-murder-portrait.png', pct: { left: '8.38%', top: '10.03%', width: '83.51%', height: '76.49%' } },
     doc: { file: 'cutout-doc-portrait.png', pct: { left: '4.05%', top: '10.03%', width: '92.43%', height: '84.48%' } },
-    bear: { file: 'cutout-bear-portrait.png', pct: { left: '-8.65%', top: '9.09%', width: '117.30%', height: '86.99%' } },
+    bear: {
+      file: 'cutout-bear-portrait.png',
+      pct: { left: '-8.65%', top: '9.09%', width: '117.30%', height: '86.99%' },
+      pct600: { left: '6.49%', top: '8.62%', width: '87.03%', height: '87.46%' }
+    },
     bestmed: { file: 'cutout-bestmed-portrait.png', pct: { left: '-115.41%', top: '0.63%', width: '288.65%', height: '94.20%' } },
     sports: { file: 'cutout-sports-portrait.png', pct: { left: '0%', top: '8.93%', width: '97.30%', height: '68.34%' } },
     news: {
@@ -146,16 +150,17 @@
     return bp360 ? PORTRAIT_CUTOUT_RISE.s : PORTRAIT_CUTOUT_RISE.m;
   }
 
-  function portraitCutoutPct(key, bp360 = false) {
+  function portraitCutoutPct(key, bp360 = false, bp600 = false) {
     const C = PORTRAIT_CUTOUTS[key];
     if (!C) return null;
     if (bp360 && C.pct360) return C.pct360;
+    if (bp600 && C.pct600) return C.pct600;
     return C.pct;
   }
 
   function portraitCutoutImgHtml(key, opts = {}) {
     const spec = PORTRAIT_CUTOUTS[key];
-    const p = portraitCutoutPct(key, !!opts.bp360);
+    const p = portraitCutoutPct(key, !!opts.bp360, !!opts.bp600);
     if (!spec || !p) return '';
     const wrapCls = opts.wrapClass || 'cp-portrait-cutout-window';
     const imgCls = opts.imgClass || 'cp-w-portrait-cut';
@@ -382,6 +387,7 @@
     const cutout = opts.omitCutout ? '' : portraitCutoutImgHtml(key, {
       app: opts.app,
       bp360: opts.bp360,
+      bp600: opts.bp600,
       wrapClass: 'cp-portrait-cutout-window',
       imgClass: 'cp-w-portrait-cut'
     });
