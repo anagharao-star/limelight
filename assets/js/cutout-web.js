@@ -81,7 +81,7 @@
     const on = added.has(key);
     let m = D.MOBILE_META[key] || { parts: s.card.meta.slice(1), secondary: 'plus' };
     if (key === 'sports' && (activeBp.id === '600' || activeBp.id === '360')) {
-      m = { parts: ['Racing', 'TV-G'], racing: false };
+      m = { parts: ['Sports', 'TV-G'], racing: false };
     }
     const portraitOpts = { bp360: activeBp.id === '360', bp600: activeBp.id === '600' };
     const ctaW = D.portraitCtaWidth(key, activeBp.id === '360');

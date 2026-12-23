@@ -93,7 +93,7 @@
   function metaHtml(key) {
     const s = SHOWS[key];
     let m = D.MOBILE_META[key] || { parts: s.card.meta.slice(1), secondary: 'plus' };
-    if (key === 'sports') m = { parts: ['Racing', 'TV-G'], racing: false };
+    if (key === 'sports') m = { parts: ['Sports', 'TV-G'], racing: false };
     const on = added.has(key);
     const p = s.card.cta.primary;
     let label = p.label;

@@ -54,8 +54,14 @@
 
   const apply = (el, v) => { for (const k in v) el.style.setProperty(k, v[k]); };
 
-  const metaRow = c => `<div class="cu-metarow"><img class="cu-net" src="${TV.root}${NET_LOGO}" alt="FOX">${
-    c.meta.map(m => `<b>${esc(m)}</b>`).join('<s>•</s>')}</div>`;
+  const showKey = s => Object.keys(window.SHOWS || {}).find(k => SHOWS[k] === s) || '';
+  const lrMetaParts = (key, c) => (
+    window.CutoutPlatformData && CutoutPlatformData.cCardMeta
+      ? CutoutPlatformData.cCardMeta(key, c)
+      : c.meta
+  );
+  const metaRow = (key, c) => `<div class="cu-metarow"><img class="cu-net" src="${TV.root}${NET_LOGO}" alt="FOX">${
+    lrMetaParts(key, c).map(m => `<b>${esc(m)}</b>`).join('<s>•</s>')}</div>`;
 
   const aboveRow = () => ((window.SHELVES && SHELVES[1] && SHELVES[1].items) || [])
     .slice(0, 7).map(([, bg]) => `<i style="${TV.cardBg(bg)}"></i>`).join('');
@@ -90,7 +96,7 @@
       <div class="cu-lock">
         <div class="cu-logobox"><img class="cu-logo" src="${TV.root}${s.img.logo}" alt="${esc(s.title)}"></div>
         <div class="cu-meta">
-          ${metaRow(s.card)}
+          ${metaRow(showKey(s), s.card)}
           ${TV.statusRow(s.card, 'cu-tagline')}
         </div>
         <div class="cu-ctas">${TV.ctaRow(s.card, 'cu-btn')}</div>

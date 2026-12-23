@@ -10,7 +10,7 @@
   const MOBILE_META = {
     baywatch: { parts: ['2026', 'Drama', 'TV-14'], secondary: 'bell' },
     murder: { parts: ['2022', 'Drama', 'TV-14'], secondary: 'plus' },
-    doc: { parts: ['2025', 'Medical drama', 'TV-14'], secondary: 'plus' },
+    doc: { parts: ['2025', 'Drama', 'TV-14'], secondary: 'plus' },
     bear: { parts: ['2026', 'Adventure', 'TV-PG'], secondary: 'plus' },
     bestmed: { parts: ['2025', 'Comedy drama', 'TV-PG'], secondary: 'plus' },
     sports: { parts: ['FOX Racing', 'TV-G'], secondary: 'bell', racing: true },
@@ -274,7 +274,20 @@
 
   const skinStyle = s => Object.entries(showSkinVars(s)).map(([k, v]) => `${k}:${v}`).join(';');
 
-  const webMetaRow = c => metaRowHtml(c.meta, false);
+  /** C prototype only — LR/Web wide read SHOWS.card.meta unchanged in data.js. */
+  function cMetaParts(key, parts) {
+    return parts.map(p => {
+      if (key === 'doc' && /^Medical [Dd]rama$/i.test(p)) return 'Drama';
+      if (key === 'sports' && p === 'Racing') return 'Sports';
+      return p;
+    });
+  }
+
+  function cCardMeta(key, card) {
+    return cMetaParts(key, card.meta);
+  }
+
+  const webMetaRow = (key, c) => metaRowHtml(cCardMeta(key, c), false);
 
   const webCtaRow = (c, added) => {
     const primary = c.cta.primary;
@@ -390,7 +403,7 @@
         </div>
         <div class="cp-w-lock">
           <img class="cp-w-logo" src="${TV.root}${s.img.logo}" alt="${esc(s.title)}">
-          ${webMetaRow(s.card)}
+          ${webMetaRow(key, s.card)}
           <p class="cp-w-callout">${esc(statusUpper(s))}</p>
           ${s.card.progress ? `<div class="cp-w-progress"><i style="width:${Math.round(s.card.progress * 100)}%"></i></div>` : ''}
           ${webCtaRow(s.card, on)}
@@ -613,7 +626,7 @@
   }
 
   window.CutoutPlatformData = {
-    esc, MOBILE_META, matteFromShow, portraitMatte, portraitCtaWidth, mobileAssets, statusUpper, metaRowHtml,
+    esc, MOBILE_META, cMetaParts, cCardMeta, matteFromShow, portraitMatte, portraitCtaWidth, mobileAssets, statusUpper, metaRowHtml,
     ctaPrimary, portraitSecondaryBtn, plateStyle, frameVars, webPlateVars, showSkinVars, skinStyle, webMetaRow, webCtaRow,
     webPortraitMediaHtml, webPortraitPlateHtml, portraitInteriorHtml, appPortraitRestHtml, appPortraitCutoutHtml,
     webWideCardBlock, webWideCutoutBlock, webWideUnitHtml, verticalMediaHtml, verticalCardBodyHtml,
