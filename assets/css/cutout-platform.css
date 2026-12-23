@@ -995,14 +995,25 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
   border-radius: 16px;
   clip-path: inset(0 round 16px);
 }
-.cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="bear"] .cp-w-portrait-scrim {
+/* Bear Grylls Web 360 — no progressive backdrop blur (milky sky wash); silky multi-stop scrim */
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="bear"] .cp-w-progressive-blur {
+  display: none;
+}
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="bear"] .cp-w-portrait-scrim,
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="bear"] .cp-w-portrait-v2-scrim {
   background: linear-gradient(180deg,
-    rgba(23, 37, 27, 0) 0%,
-    rgba(23, 37, 27, 0) 42%,
-    rgba(23, 37, 27, 0.52) 56%,
-    rgba(23, 37, 27, 0.92) 68%,
-    rgb(23, 37, 27) 72%,
-    rgb(23, 37, 27) 100%);
+    rgba(17, 31, 23, 0) 0%,
+    rgba(17, 31, 23, 0) 38%,
+    rgba(17, 31, 23, 0.04) 44%,
+    rgba(17, 31, 23, 0.06) 48%,
+    rgba(17, 31, 23, 0.14) 52%,
+    rgba(17, 31, 23, 0.28) 58%,
+    rgba(17, 31, 23, 0.48) 64%,
+    rgba(17, 31, 23, 0.70) 70%,
+    rgba(17, 31, 23, 0.88) 74%,
+    rgba(17, 31, 23, 0.97) 76%,
+    #111f17 78%,
+    #111f17 100%);
 }
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="bear"].is-playing .cp-w-portrait-bg {
   opacity: 0;
@@ -1290,7 +1301,7 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
   width: calc(100% - 32px);
   max-width: 264px;
   gap: 9px;
-  bottom: 14px;
+  bottom: 20px;
 }
 .cp-w-scene[data-bp="360"] .cp-w-portrait-body .cp-m-actions {
   gap: 10px;

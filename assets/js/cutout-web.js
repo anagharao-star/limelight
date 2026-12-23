@@ -23,8 +23,8 @@
       hubSlices: { top: 'web-600-top.png', topH: 1393, bottom: 'web-600-bottom.png', bottomH: 439, railH: 702 } },
     { id: '360', label: '360', file: 'bp-360.png', w: 360, h: 2160, edge: false,
       slot: { top: 0, height: 1, left: 0, right: 0 }, mode: 'narrow',
-      narrow: { w: 296, h: 444, leftPx: 32, railH: 512, padTop: 72, r: 16 }, liftExtra: 0,
-      hubSlices: { top: 'web-360-top.png', topH: 1364, bottom: 'web-360-bottom.png', bottomH: 352, railH: 534 } }
+      narrow: { w: 296, h: 444, leftPx: 32, railH: 560, padTop: 72, r: 16 }, liftExtra: 0,
+      hubSlices: { top: 'web-360-top.png', topH: 1364, bottom: 'web-360-bottom.png', bottomH: 352, railH: 560 } }
   ];
 
   let root, stageEl, sceneEl, slotEl, unitEl;
@@ -280,10 +280,15 @@
       if (activeBp.id === '600') {
         padTop = Math.max(24, centeredPad - Math.round(10 * scale));
       } else if (activeBp.id === '360') {
-        padTop = Math.max(20, centeredPad - Math.round(8 * scale));
+        /* Tallest cutout heads must sit below the hub carousel — not vertically centered. */
+        const clearanceTop = slotPads ? slotPads.padTop : padTop;
+        const hubExtra = Math.round(22 * scale);
+        padTop = Math.max(clearanceTop + hubExtra, Math.round(24 * scale));
       }
-      rail.style.minHeight = `${railH}px`;
-      rail.style.height = `${railH}px`;
+      const railNeed = padTop + cardH + Math.round(12 * scale);
+      const railUse = Math.max(railH, railNeed);
+      rail.style.minHeight = `${railUse}px`;
+      rail.style.height = `${railUse}px`;
       sceneEl.style.setProperty('--cp-rail-pad-top', `${padTop}px`);
       sceneEl.style.setProperty('--cp-rail-pad-bot', '0px');
     }
@@ -930,9 +935,9 @@
       if ((scene?.dataset.bp === '600' || scene?.dataset.bp === '360')
         && scene?.dataset.bpMode === 'narrow' && cardR) {
         const k = scene.dataset.bp === '360' ? 0.8 : 1;
-        const minCardTop = Math.round(120 * k);
-        const maxCardTop = Math.round(180 * k);
-        const targetCardTop = Math.round(150 * k);
+        const minCardTop = Math.round((scene?.dataset.bp === '360' ? 132 : 120) * k);
+        const maxCardTop = Math.round((scene?.dataset.bp === '360' ? 196 : 180) * k);
+        const targetCardTop = Math.round((scene?.dataset.bp === '360' ? 164 : 150) * k);
         const minBelowVisible = Math.round(56 * k);
         let top = window.scrollY + cardR.top - targetCardTop;
         const belowTopAfter = belowR.top - (top - window.scrollY);
