@@ -9,7 +9,7 @@ import { fileURLToPath } from 'url';
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const out = '/opt/cursor/artifacts';
 mkdirSync(out, { recursive: true });
-const V = 'anaghapolish10';
+const V = 'anaghapolish12';
 
 const mime = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
@@ -212,13 +212,26 @@ const { server, base } = await startServer();
 const browser = await chromium.launch();
 const page = await browser.newPage();
 
+const web600 = await webNarrowShot(page, '600', 'sports', base, 'qa-web-600-context-sports-rest.png');
+const web360 = await webNarrowShot(page, '360', 'sports', base, 'qa-web-360-context-sports-rest.png');
+const sportsRest = await appShot(page, 'sports', base, 'qa-app-cutout-context-sports-rest.png');
+const sportsAutoplay = await appShot(page, 'sports', base, 'qa-app-cutout-context-sports-autoplay.png', { v2: true });
+const newsRest = await appShot(page, 'news', base, 'qa-app-cutout-context-news-rest.png');
+
 const report = {
-  web600: await webNarrowShot(page, '600', 'sports', base, 'qa-web-600-context-sports-rest.png'),
-  web360: await webNarrowShot(page, '360', 'sports', base, 'qa-web-360-context-sports-rest.png'),
+  web600,
+  web360,
   app: {
-    sportsRest: await appShot(page, 'sports', base, 'qa-app-cutout-context-sports-rest.png'),
-    newsRest: await appShot(page, 'news', base, 'qa-app-cutout-context-news-rest.png'),
+    sportsRest,
+    sportsAutoplay,
+    newsRest,
     newsAutoplay: await appShot(page, 'news', base, 'qa-app-cutout-context-news-autoplay.png', { v2: true })
+  },
+  glowUnified: {
+    web600Fill: web600.glowOpacity,
+    web360Fill: web360.glowOpacity,
+    appSportsRestGlow: sportsRest.glowOpacity,
+    appSportsV2Glow: sportsAutoplay.glowOpacity
   },
   glow: {
     lr: await lrAutoplayGlow(page, base),

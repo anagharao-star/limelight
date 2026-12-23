@@ -121,12 +121,12 @@
   transform: translateX(17.3px);
 }
 
-/* Autoplay / v2 — outer glow stays lit on Mobile App */
+/* Autoplay / v2 — outer glow stays lit on Mobile App (same refined levels as rest) */
 .app-ll-wrap:has(.app-ll-card[data-state="v2"]) .app-ll-glow-outer {
-  opacity: 0.44;
+  opacity: 0.28;
 }
 .app-ll-wrap:has(.app-ll-card[data-state="v2"]) .app-ll-glow-rim {
-  opacity: 0.76;
+  opacity: 0.4;
 }
 .app-ll-card[data-state="v2"][data-show="news"] .app-ll-v2-video-zone {
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 100%);

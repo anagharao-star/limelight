@@ -66,9 +66,9 @@ html.cv-mobile #cp-mobile-root {
   position: absolute;
   inset: 0;
   border-radius: 16px;
-  background: var(--app-glow-color, #ffd166);
-  filter: blur(40px) saturate(1.14) brightness(1.06);
-  opacity: 0.44;
+  background: rgb(var(--glow));
+  filter: blur(22px) saturate(1.04) brightness(1.03);
+  opacity: 0.28;
   mix-blend-mode: screen;
   pointer-events: none;
   z-index: 0;
@@ -79,10 +79,10 @@ html.cv-mobile #cp-mobile-root {
   inset: -1px;
   border-radius: 17px;
   box-shadow:
-    0 0 40px 3px color-mix(in srgb, var(--app-glow-color, #ffd166) 44%, transparent),
-    0 0 72px 8px color-mix(in srgb, var(--app-glow-color, #ffd166) 26%, transparent);
-  filter: blur(2px) saturate(1.14) brightness(1.06);
-  opacity: 0.76;
+    0 0 22px 2px rgba(var(--glow), .22),
+    0 0 38px 4px rgba(var(--glow), .1);
+  filter: blur(1.5px) saturate(1.05);
+  opacity: 0.4;
   mix-blend-mode: screen;
   pointer-events: none;
   z-index: 1;
@@ -253,8 +253,8 @@ html.cv-mobile #cp-mobile-root {
 }
 
 .app-ll-wrap[data-show-wrap="baywatch"] .app-ll-glow-outer {
-  opacity: 0.36;
-  filter: blur(28px) saturate(1.05);
+  opacity: 0.23;
+  filter: blur(22px) saturate(1.05);
 }
 
 .app-ll-wrap[data-show-wrap="news"] .app-ll-logo {

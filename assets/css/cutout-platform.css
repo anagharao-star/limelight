@@ -1479,11 +1479,13 @@ html.cv-lr .cp-bp-grp, html.cv-mobile .cp-bp-grp { display: none !important; }
   transform: translateY(14px);
 }
 
-/* Web 360 only — subtler narrow-card glow + lift cluster for Game Recaps clearance */
+/* Web 600 / 360 — unified refined narrow-card glow (rest + autoplay) */
+.cp-w-scene[data-bp="600"] .cp-w-narrow-glow-fill,
 .cp-w-scene[data-bp="360"] .cp-w-narrow-glow-fill {
   filter: blur(22px) saturate(1.04) brightness(1.03);
   opacity: .28;
 }
+.cp-w-scene[data-bp="600"] .cp-w-narrow-glow-rim,
 .cp-w-scene[data-bp="360"] .cp-w-narrow-glow-rim {
   box-shadow:
     0 0 22px 2px rgba(var(--glow), .22),
@@ -1491,6 +1493,20 @@ html.cv-lr .cp-bp-grp, html.cv-mobile .cp-bp-grp { display: none !important; }
   filter: blur(1.5px) saturate(1.05);
   opacity: .4;
 }
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card.is-playing .cp-w-narrow-glow,
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card.is-playing .cp-w-narrow-glow {
+  opacity: 1;
+}
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card.is-playing .cp-w-narrow-glow-fill,
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card.is-playing .cp-w-narrow-glow-fill {
+  opacity: .28;
+}
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card.is-playing .cp-w-narrow-glow-rim,
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card.is-playing .cp-w-narrow-glow-rim {
+  opacity: .4;
+}
+
+/* Web 360 only — lift cluster for Game Recaps clearance */
 .cp-w-scene[data-bp="360"] .cp-w-unit-host {
   transform: translateY(-12px);
 }
@@ -1499,13 +1515,4 @@ html.cv-lr .cp-bp-grp, html.cv-mobile .cp-bp-grp { display: none !important; }
 }
 .cp-w-scene[data-bp="360"] .cp-w-slice--bottom {
   margin-top: 16px;
-}
-.cp-w-scene[data-bp="360"] .cp-w-narrow-card.is-playing .cp-w-narrow-glow {
-  opacity: 1;
-}
-.cp-w-scene[data-bp="360"] .cp-w-narrow-card.is-playing .cp-w-narrow-glow-fill {
-  opacity: .28;
-}
-.cp-w-scene[data-bp="360"] .cp-w-narrow-card.is-playing .cp-w-narrow-glow-rim {
-  opacity: .4;
 }
