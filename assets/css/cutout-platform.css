@@ -64,6 +64,7 @@ html.cv-mobile .device-stage {
 .cp-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; font: 500 11px/1.3 var(--font); color: rgba(255,255,255,.82); }
 .cp-meta .cp-fox { height: 12px; width: auto; opacity: .9; }
 .cp-meta i { font-style: normal; opacity: .55; }
+html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
 .cp-m-callout { margin: 0; font: 700 11px/1.35 var(--font); letter-spacing: .04em; color: #00FF0D; text-transform: uppercase; }
 .cp-m-progress { width: 100%; max-width: 220px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.18); overflow: hidden; }
 .cp-m-progress i { display: block; height: 100%; background: #00FF0D; border-radius: 2px; }
@@ -947,7 +948,7 @@ html.cv-mobile .device-stage {
 }
 .cp-w-narrow-card[data-show="news"] .cp-m-title-logo { max-width: 180px; max-height: 64px; }
 .cp-w-narrow-card:not([data-show="baywatch"]):not([data-show="bear"]):not([data-show="sports"]):not([data-show="news"]) .cp-m-title-logo { max-width: 180px; }
-.cp-w-narrow-card .cp-meta { font-size: 10.8px; gap: 8px; }
+.cp-w-narrow-card .cp-meta { font-size: 12.5px; gap: 8px; }
 .cp-w-narrow-card .cp-m-callout {
   font-size: 14px;
   font-weight: 700;
