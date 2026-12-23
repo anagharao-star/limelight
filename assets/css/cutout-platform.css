@@ -497,7 +497,8 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
   max-width: min(54%, 520px); pointer-events: auto;
 }
 .cp-w-scene[data-bp="1920"] .cp-w-lock { left: 68px; right: 44px; bottom: 50px; gap: 14px; }
-.cp-w-scene[data-bp="1280"] .cp-w-lock { left: 66px; right: 44px; bottom: 48px; gap: 14px; }
+/* 1280 — ~0.64× 1920+ lockup (1120px card vs ~1760px @ 1920+) */
+.cp-w-scene[data-bp="1280"] .cp-w-lock { left: 44px; right: 32px; bottom: 32px; gap: 11px; }
 .cp-w-scene[data-bp="960"] .cp-w-lock { left: 48px; right: 40px; bottom: 38px; gap: 12px; }
 .cp-w-logo {
   max-width: min(72%, 380px); max-height: clamp(42px, 11vw, 72px);
@@ -505,12 +506,12 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
   transition: transform var(--cp-logo-mv, 600ms) var(--cp-e, cubic-bezier(.22, 1, .36, 1));
   will-change: transform;
 }
-.cp-w-scene[data-bp="1920"] .cp-w-logo,
-.cp-w-scene[data-bp="1280"] .cp-w-logo { max-width: 360px; max-height: 130px; }
-.cp-w-scene[data-bp="1920"] .cp-w-lock .cp-meta,
-.cp-w-scene[data-bp="1280"] .cp-w-lock .cp-meta { font-size: 16px; }
-.cp-w-scene[data-bp="1920"] .cp-w-callout,
-.cp-w-scene[data-bp="1280"] .cp-w-callout { font-size: 18px; line-height: 1.35; }
+.cp-w-scene[data-bp="1920"] .cp-w-logo { max-width: 360px; max-height: 130px; }
+.cp-w-scene[data-bp="1280"] .cp-w-logo { max-width: 240px; max-height: 86px; }
+.cp-w-scene[data-bp="1920"] .cp-w-lock .cp-meta { font-size: 16px; }
+.cp-w-scene[data-bp="1280"] .cp-w-lock .cp-meta { font-size: 14px; }
+.cp-w-scene[data-bp="1920"] .cp-w-callout { font-size: 18px; line-height: 1.35; }
+.cp-w-scene[data-bp="1280"] .cp-w-callout { font-size: 15px; line-height: 1.35; }
 .cp-w-narrow-card .cp-w-progress {
   width: min(220px, 70%);
   height: 3px;
@@ -581,7 +582,7 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
     rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.42) 48%, transparent 80%);
 }
 .cp-w-wide.is-playing .cp-w-autoplay-scrim { opacity: 1; }
-.cp-w-scene[data-bp="1280"] .cp-w-wide { --cp-card-r: 24px; }
+.cp-w-scene[data-bp="1280"] .cp-w-wide { --cp-card-r: 20px; }
 .cp-w-wide.is-playing .cp-w-logo {
   transform: var(--logo-tf, none);
   transform-origin: left bottom;
