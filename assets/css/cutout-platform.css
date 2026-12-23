@@ -213,17 +213,17 @@ html.cv-mobile .device-stage {
   min-height: 120px;
   padding-top: var(--cp-rail-pad-top, 32px);
   padding-bottom: var(--cp-rail-pad-bot, 40px);
-  margin-bottom: 56px;
+  margin-bottom: 14px;
   box-sizing: border-box;
 }
 .cp-w-scene[data-hub-slices="1"] .cp-w-limelight-rail {
-  margin-bottom: 52px;
+  margin-bottom: 10px;
 }
 .cp-w-scene[data-hub-slices="bottom"] .cp-w-slice--bottom {
-  margin-top: 60px;
+  margin-top: 10px;
 }
 .cp-w-scene:not([data-hub-slices="1"]):not([data-hub-slices="bottom"]) .cp-w-hub-bottom {
-  margin-top: 56px;
+  margin-top: 12px;
 }
 .cp-w-slot {
   position: absolute;
@@ -389,6 +389,14 @@ html.cv-mobile .device-stage {
   -webkit-mask-image: radial-gradient(ellipse 90% 85% at 0% 100%, #000 0%, rgba(0, 0, 0, .7) 48%, transparent 84%);
   mask-image: radial-gradient(ellipse 90% 85% at 0% 100%, #000 0%, rgba(0, 0, 0, .7) 48%, transparent 84%);
 }
+/* Wide Web 1920 / 1280 / 960 — LR-default corner (60deg, same stops as cutout.css). */
+.cp-w-scene[data-bp="1920"] .cp-w-corner,
+.cp-w-scene[data-bp="1280"] .cp-w-corner,
+.cp-w-scene[data-bp="960"] .cp-w-corner {
+  background: linear-gradient(60deg,
+    rgba(0, 0, 0, .91) 0%, rgba(0, 0, 0, .74) 8%, rgba(var(--base), .86) 15%, rgba(var(--base), .77) 22%,
+    rgba(var(--base2), .55) 28%, rgba(var(--base2), .27) 35%, transparent 47%);
+}
 .cp-w-cutcorner {
   position: absolute;
   inset: 0;
@@ -404,6 +412,13 @@ html.cv-mobile .device-stage {
           mask-position: var(--cut-pos, 0 0);
   -webkit-mask-repeat: no-repeat;
           mask-repeat: no-repeat;
+}
+.cp-w-scene[data-bp="1920"] .cp-w-cutcorner,
+.cp-w-scene[data-bp="1280"] .cp-w-cutcorner,
+.cp-w-scene[data-bp="960"] .cp-w-cutcorner {
+  background: linear-gradient(60deg,
+    rgba(0, 0, 0, .91) 0%, rgba(0, 0, 0, .74) 8%, rgba(var(--base), .86) 15%, rgba(var(--base), .77) 22%,
+    rgba(var(--base2), .55) 28%, rgba(var(--base2), .27) 35%, transparent 47%);
 }
 .cp-w-cutout-wrap {
   pointer-events: none;
@@ -536,6 +551,12 @@ html.cv-mobile .device-stage {
   transition: opacity var(--cp-cross, 600ms) var(--cp-e, cubic-bezier(.22, 1, .36, 1));
   background: radial-gradient(ellipse 58% 58% at 0% 100%,
     rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.32) 48%, transparent 80%);
+}
+.cp-w-scene[data-bp="1920"] .cp-w-autoplay-scrim,
+.cp-w-scene[data-bp="1280"] .cp-w-autoplay-scrim,
+.cp-w-scene[data-bp="960"] .cp-w-autoplay-scrim {
+  background: radial-gradient(ellipse 58% 58% at 0% 100%,
+    rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.42) 48%, transparent 80%);
 }
 .cp-w-wide.is-playing .cp-w-autoplay-scrim { opacity: 1; }
 .cp-w-scene[data-bp="1280"] .cp-w-wide { --cp-card-r: 24px; }
