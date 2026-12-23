@@ -813,42 +813,24 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
   letter-spacing: 0.04em;
   font-size: 15px;
 }
-/* Figma Web 600 Sports lockup — node 12762:70531 (370×555), logo 12762:70544 */
 .cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="sports"] .cp-w-portrait-body {
-  bottom: 29px;
-  gap: 10px;
-  overflow: visible;
+  bottom: 22px;
 }
 .cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="sports"] .cp-m-title-logo {
-  width: 275px;
-  max-width: 100%;
-  height: 64px;
+  width: 100%;
+  max-width: 330px;
   max-height: none;
+  height: 142px;
   object-fit: contain;
   object-position: center bottom;
-  overflow: visible;
-  margin: 0 auto;
-  flex: none;
+  margin: 0 auto -30px;
 }
-.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="sports"] .cp-meta {
-  line-height: 14px;
-  min-height: 14px;
-}
-.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="sports"] .cp-m-callout {
-  line-height: 15px;
-  min-height: 15px;
-  margin: 0;
-}
-.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="sports"] .cp-m-actions {
-  margin-top: 9px;
-  height: 48px;
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="sports"] .cp-m-title-logo + .cp-meta {
+  margin-top: 0;
 }
 .cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="sports"].is-playing .cp-m-title-logo {
-  width: 275px;
-  max-width: 100%;
-  height: 64px;
-  margin: 0 auto;
-  overflow: visible;
+  margin-bottom: 0;
+  height: 128px;
 }
 .cp-w-portrait-v2-scrim {
   opacity: 0;
