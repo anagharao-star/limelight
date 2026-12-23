@@ -26,7 +26,12 @@
 
   /** Figma Block 03 plate framing inside 370×555 card. */
   const PORTRAIT_PLATE = {
-    bear: { pos: '50% 22%', src: 'assets/content/bear/hero.jpg' },
+    bear: {
+      pos: '50% 22%',
+      src: 'assets/content/bear/hero.jpg',
+      plate600: 'assets/content/bear/sky-plate-600.jpg',
+      pos600: '50% 42%'
+    },
     sports: { pos: '50% 12%' },
     news: { pos: '52% 36%' }
   };
@@ -80,7 +85,7 @@
     bear: {
       file: 'cutout-bear-portrait.png',
       pct: { left: '-8.65%', top: '9.09%', width: '117.30%', height: '86.99%' },
-      pct600: { left: '6.49%', top: '8.62%', width: '87.03%', height: '87.46%' }
+      pct600: { left: '0.27%', top: '4.8%', width: '100%', height: '89.2%' }
     },
     bestmed: { file: 'cutout-bestmed-portrait.png', pct: { left: '-115.41%', top: '0.63%', width: '288.65%', height: '94.20%' } },
     sports: { file: 'cutout-sports-portrait.png', pct: { left: '0%', top: '8.93%', width: '97.30%', height: '68.34%' } },
@@ -170,8 +175,11 @@
     </div>`;
   }
 
-  function portraitHeroBg(key) {
+  function portraitHeroBg(key, opts = {}) {
     const plate = PORTRAIT_PLATE[key];
+    if (opts.bp600 && plate?.plate600) {
+      return { src: plate.plate600, pos: plate.pos600 || 'center center', soft: false };
+    }
     return {
       src: plate && plate.src
         ? plate.src
@@ -314,8 +322,8 @@
       .replace(/cp-w-video/g, 'app-ll-rest-video');
   }
 
-  function portraitMediaHtml(key) {
-    const hero = portraitHeroBg(key);
+  function portraitMediaHtml(key, opts = {}) {
+    const hero = portraitHeroBg(key, opts);
     return `<div class="cp-w-portrait-media">
         <div class="cp-p-clip">
           <img class="cp-w-portrait-bg" src="${TV.root}${hero.src}" alt="" style="object-position:${hero.pos}">
@@ -391,7 +399,7 @@
       wrapClass: 'cp-portrait-cutout-window',
       imgClass: 'cp-w-portrait-cut'
     });
-    return `<div class="cp-w-portrait-plate">${portraitMediaHtml(key)}${cutout}${portraitDissolveHtml()}</div>`;
+    return `<div class="cp-w-portrait-plate">${portraitMediaHtml(key, opts)}${cutout}${portraitDissolveHtml()}</div>`;
   }
 
   function appPortraitRestHtml(key) {

@@ -808,7 +808,8 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
 .cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="bear"] .cp-w-portrait-bg {
   opacity: 1;
   pointer-events: auto;
-  object-position: 50% 22%;
+  object-fit: cover;
+  transform: none;
 }
 .cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="bear"] .cp-p-clip {
   background: transparent;
@@ -818,7 +819,7 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
   clip-path: inset(-200px 0 0 0 round 16px);
 }
 .cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="bear"] .cp-portrait-cutout-window {
-  overflow: hidden;
+  overflow: visible;
 }
 .cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="bear"] .cp-w-portrait-media {
   overflow: hidden;
