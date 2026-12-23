@@ -847,11 +847,28 @@
     if (on) setupViewportAutoplay();
   }
 
+  function scrollLimelightIntoView(offsetPx = 44) {
+    const scene = sceneEl;
+    const card = (scene?.dataset.bpMode === 'narrow'
+      ? unitEl?.querySelector('.cp-w-narrow-card')
+      : unitEl?.querySelector('.cp-w-wide'))
+      || unitEl?.querySelector('.cp-w-narrow-card, .cp-w-wide');
+    const rail = hubRail();
+    const anchor = card || rail;
+    if (!anchor) return;
+    const r = anchor.getBoundingClientRect();
+    window.scrollTo({
+      top: Math.max(0, window.scrollY + r.top - offsetPx),
+      behavior: 'instant'
+    });
+  }
+
   window.CutoutWeb = {
     mount, resetPlay, beginPlay, setShow, getShowIdx: () => showIdx,
     setBreakpoint, getBreakpoint: () => activeBp.id,
     setViewportAutoplayEnabled, clearDwell,
     scrollAnchor: () => slotEl || root?.querySelector('.cp-w-slot'),
+    scrollLimelightIntoView,
     bindWideLimelight, syncWideLogoTravel,
     BREAKPOINTS
   };

@@ -466,10 +466,16 @@ html.cv-mobile #cp-mobile-root {
 .app-ll-wrap[data-show-wrap="bear"] .app-ll-logo {
   max-width: 225px;
 }
+.app-ll-wrap[data-show-wrap="bear"] .app-ll-hero {
+  opacity: 0;
+}
+.app-ll-wrap[data-show-wrap="bear"] .app-ll-p-clip {
+  background: linear-gradient(180deg, #243528 0%, #17251b 42%, #17251b 100%);
+}
 
 .app-ll-wrap[data-show-wrap="sports"] .app-ll-logo {
-  max-width: 275px;
-  max-height: 64px;
+  max-width: 344px;
+  max-height: 80px;
 }
 
 .app-ll-wrap[data-show-wrap="news"] .app-ll-logo {

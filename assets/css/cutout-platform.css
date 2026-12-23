@@ -751,9 +751,21 @@ html.cv-mobile .device-stage {
       var(--cp-matte) 100%);
 }
 .cp-w-narrow-card[data-show="bear"] .cp-w-portrait-bg {
-  object-position: 50% 20%;
-  transform: scale(1.06);
-  transform-origin: center 22%;
+  opacity: 0;
+  pointer-events: none;
+}
+.cp-w-narrow-card[data-show="bear"] .cp-p-clip {
+  background: linear-gradient(180deg, #243528 0%, #17251b 42%, #17251b 100%);
+}
+.cp-w-narrow-card[data-show="bear"].is-playing .cp-w-portrait-bg {
+  opacity: 0;
+}
+.cp-w-narrow-card[data-show="news"] .cp-p-clip {
+  background: var(--cp-matte, #121d32);
+}
+.cp-w-narrow-card[data-show="news"] .cp-w-video,
+.cp-w-narrow-card.is-playing[data-show="news"] .cp-w-video {
+  object-position: 50% 18%;
 }
 .cp-w-narrow-card .cp-p-clip {
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 100%);
@@ -897,8 +909,8 @@ html.cv-mobile .device-stage {
 .cp-w-narrow-card[data-show="baywatch"] .cp-m-title-logo,
 .cp-w-narrow-card[data-show="bear"] .cp-m-title-logo { max-width: 225px; }
 .cp-w-narrow-card[data-show="sports"] .cp-m-title-logo {
-  max-width: 320px;
-  max-height: 78px;
+  max-width: 400px;
+  max-height: 98px;
   margin-left: auto;
   margin-right: auto;
   display: block;
@@ -954,8 +966,8 @@ html.cv-mobile .device-stage {
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="bear"] .cp-m-title-logo { max-width: 225px; }
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card:not([data-show="baywatch"]):not([data-show="bear"]) .cp-m-title-logo { max-width: 180px; }
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="sports"] .cp-m-title-logo {
-  max-width: 280px;
-  max-height: 70px;
+  max-width: 350px;
+  max-height: 88px;
 }
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card .cp-m-callout {
   font-size: 11.5px;

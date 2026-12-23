@@ -339,8 +339,10 @@
     if (!phone) return;
     phone.viewportEl.innerHTML = feedHtml();
     scrollEl = phone.viewportEl.querySelector('.app-feed');
-    if (viewMode === 'landscape') paintLandscape();
-    else paintCard();
+    if (viewMode === 'landscape') {
+      paintLandscape();
+      requestAnimationFrame(() => requestAnimationFrame(() => scrollToLimelight()));
+    } else paintCard();
   }
 
   function clearAppDwell() {
@@ -634,7 +636,12 @@
 
   function scrollToLimelight() {
     if (viewMode === 'landscape') {
-      alignLandscapeCardAboveTabBar();
+      const feed = scrollEl;
+      const slot = feed && feed.querySelector('.app-ll-slot--landscape');
+      if (feed && slot) {
+        feed.scrollTop = Math.max(0, slot.offsetTop - 10);
+      }
+      requestAnimationFrame(() => alignLandscapeCardAboveTabBar());
       return;
     }
     const slot = scrollEl && scrollEl.querySelector('.app-ll-slot:not(.app-ll-slot--landscape)');

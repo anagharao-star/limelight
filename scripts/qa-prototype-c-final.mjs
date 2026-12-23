@@ -69,6 +69,37 @@ async function beginWebAutoplay(page) {
   await page.waitForTimeout(850);
 }
 
+async function scrollWebLimelight(page) {
+  await page.evaluate(() => {
+    if (window.CutoutWeb?.scrollLimelightIntoView) {
+      window.CutoutWeb.scrollLimelightIntoView(36);
+      return;
+    }
+    const card = document.querySelector('.cp-w-scene[data-bp-mode="narrow"] .cp-w-narrow-card')
+      || document.querySelector('.cp-w-scene[data-bp-mode="wide"] .cp-w-wide');
+    const rail = document.querySelector('.cp-w-limelight-rail');
+    const el = card || rail;
+    if (el) {
+      const r = el.getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + r.top - 36, behavior: 'instant' });
+    }
+  });
+  await page.waitForTimeout(400);
+}
+
+async function shotLimelightCard(page, name, pad = 14) {
+  await scrollWebLimelight(page);
+  const clip = await page.evaluate(p => {
+    const card = document.querySelector('.cp-w-scene[data-bp-mode="narrow"] .cp-w-narrow-card')
+      || document.querySelector('.cp-w-scene[data-bp-mode="wide"] .cp-w-wide');
+    if (!card) return null;
+    const r = card.getBoundingClientRect();
+    if (r.width < 40 || r.height < 40) return null;
+    return { x: Math.max(0, r.x - p), y: Math.max(0, r.y - p), width: r.width + p * 2, height: r.height + p * 2 };
+  }, pad);
+  await shot(page, name, clip ? { clip } : {});
+}
+
 const results = [];
 
 function assert(name, ok, detail = '') {
@@ -159,7 +190,7 @@ async function main() {
     await page.goto(`${base}/prototypes/c-cutout.html?view=web&bp=600&title=3`, { waitUntil: 'domcontentloaded' });
     await page.setViewportSize({ width: 600, height: 900 });
     await page.waitForTimeout(500);
-    await shot(page, 'qa-web-600-bear.png', { fullPage: false });
+    await shotLimelightCard(page, 'qa-web-600-bear.png');
     const glass600 = page.locator('.cp-cta-glass').first();
     const br600 = await glass600.evaluate(el => getComputedStyle(el).borderRadius);
     const before = await glass600.innerHTML();
@@ -172,19 +203,21 @@ async function main() {
 
     await pickShow(page, 5);
     await page.waitForTimeout(400);
-    await shot(page, 'qa-web-600-sports.png', { fullPage: false });
+    await shotLimelightCard(page, 'qa-web-600-sports-v2.png');
 
     // Web 360 news + bear autoplay
     await page.goto(`${base}/prototypes/c-cutout.html?view=web&bp=360&title=6`, { waitUntil: 'domcontentloaded' });
     await page.setViewportSize({ width: 360, height: 800 });
+    await page.waitForTimeout(400);
     await beginWebAutoplay(page);
-    await shot(page, 'qa-web-360-news-autoplay.png', { fullPage: false });
+    await shotLimelightCard(page, 'qa-web-360-news-autoplay.png');
 
     await page.goto(`${base}/prototypes/c-cutout.html?view=web&bp=360&title=3`, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(400);
     await beginWebAutoplay(page);
     const calloutFs = await page.locator('.cp-m-callout').first().evaluate(el => getComputedStyle(el).fontSize);
     assert('Web 360 callout font size', ['11.5px', '12px'].includes(calloutFs), calloutFs);
-    await shot(page, 'qa-web-360-bear-autoplay.png', { fullPage: false });
+    await shotLimelightCard(page, 'qa-web-360-bear-autoplay.png');
 
     // Web VP back + no explore
     await page.goto(`${base}/prototypes/c-cutout.html?view=web&bp=1920&title=1`, { waitUntil: 'domcontentloaded' });
@@ -202,9 +235,14 @@ async function main() {
 
     // App landscape doc
     await page.goto(`${base}/prototypes/c-cutout.html?view=app&title=2`, { waitUntil: 'domcontentloaded' });
+    await page.setViewportSize({ width: 1100, height: 720 });
     await page.evaluate(() => window.AppCutout?.setDevice({ orientation: 'landscape' }));
-    await page.waitForTimeout(700);
-    await shot(page, 'qa-app-landscape-doc-default.png', { fullPage: false });
+    await page.waitForTimeout(800);
+    await page.evaluate(() => window.AppCutout?.scrollToLimelight());
+    await page.waitForTimeout(450);
+    const ph = await page.locator('.phone-shell').boundingBox();
+    if (ph) await shot(page, 'qa-app-landscape-doc-default.png', { clip: ph });
+    else await shot(page, 'qa-app-landscape-doc-default.png', { fullPage: false });
 
     // App portrait VP rotation
     await page.evaluate(() => window.AppCutout?.setDevice({ orientation: 'portrait' }));
