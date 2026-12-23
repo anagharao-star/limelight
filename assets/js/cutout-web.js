@@ -261,7 +261,7 @@
       const railH = Math.round(activeBp.hubSlices.railH * scale);
       const centeredPad = Math.max(8, Math.round((railH - cardH) / 2));
       if (activeBp.id === '600') {
-        padTop = Math.max(24, centeredPad - Math.round(36 * scale));
+        padTop = Math.max(24, centeredPad - Math.round(10 * scale));
       }
       rail.style.minHeight = `${railH}px`;
       rail.style.height = `${railH}px`;
