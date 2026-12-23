@@ -46,6 +46,21 @@
   let playerEl = null;
   let playerVideo = null;
   let autoplaySuppressed = false;
+  let lastWatchBtn = null;
+
+  function openWatchFromCta(btn, show) {
+    lastWatchBtn = btn;
+    if (phone && phone.getOrientation() === 'portrait') {
+      openAppPlayer(show);
+      return;
+    }
+    if (TV.playShowFromCta && btn) {
+      TV.playShowFromCta(btn, show);
+      return;
+    }
+    if (TV.openPlayer) TV.openPlayer(show, btn);
+    else openAppPlayer(show);
+  }
 
   function cardWidthForSize(size) {
     const sw = size === 'max' ? MAX_W : PRO_W;
@@ -193,9 +208,7 @@
     return map[o] || map.portrait;
   }
 
-  const LS_TAB_CLEAR = 90;
-  const LS_MAX_CARD_H = 244;
-
+  const LS_TAB_CLEAR = 82;
   function alignLandscapeCardAboveTabBar() {
     const feed = scrollEl;
     const wide = feed && feed.querySelector('.app-ls-wide-host .cp-w-wide');
@@ -216,7 +229,7 @@
       feed.scrollTop = Math.max(0, feed.scrollTop - (vpTop - top));
     }
     if (window.CutoutWeb && CutoutWeb.syncWideLogoTravel) {
-      const cardH = parseFloat(wide.style.getPropertyValue('--cp-card-win-h')) || LS_MAX_CARD_H;
+      const cardH = parseFloat(wide.style.getPropertyValue('--cp-card-win-h')) || 200;
       CutoutWeb.syncWideLogoTravel(wide, cardH);
     }
   }
@@ -226,23 +239,25 @@
     const wide = hostW && hostW.querySelector('.cp-w-wide');
     if (!hostW || !wide) return;
     const scr = screenInner();
-    const padX = 12;
+    const padX = 26;
     const padY = 8;
     const availW = scr.w - padX * 2;
-    const availH = scr.h - padY * 2 - LS_TAB_CLEAR - 12;
+    const availH = scr.h - padY * 2 - LS_TAB_CLEAR - 10;
     const key = ORDER[showIdx];
     const outPx = (SHOWS[key]?.cut?.out) ?? 90;
-    const outRatio = outPx / D.CARD.h;
-    let cardH = Math.min(availH / (1 + outRatio), LS_MAX_CARD_H);
-    let cardW = cardH * (D.CARD.w / D.CARD.h);
-    if (cardW > availW) {
-      cardW = availW;
-      cardH = Math.min(cardW * (D.CARD.h / D.CARD.w), LS_MAX_CARD_H);
+    /* Width-first: fill 26px gutters; crop media vertically when aspect is taller than slot. */
+    let cardW = availW;
+    let cardH = Math.round(cardW * (D.CARD.h / D.CARD.w));
+    let breakout = Math.min(
+      Math.round(outPx * (cardH / D.CARD.h)),
+      Math.round(48 * (cardH / D.CARD.h))
+    );
+    if (cardH + breakout > availH) {
+      breakout = Math.min(breakout, Math.max(20, Math.round(28 * (availH / D.CARD.h))));
+      cardH = Math.max(160, availH - breakout);
     }
-    cardH = Math.round(cardH);
     cardW = Math.round(cardW);
     const cardR = Math.max(10, Math.round(D.CARD.r * (cardH / D.CARD.h)));
-    const breakout = Math.min(Math.round(outPx * (cardH / D.CARD.h)), Math.round(54 * (cardH / D.CARD.h)));
     wide.style.width = `${cardW}px`;
     wide.style.height = `${cardH + breakout}px`;
     wide.style.paddingTop = `${breakout}px`;
@@ -250,7 +265,10 @@
     wide.style.setProperty('--cp-card-win-h', `${cardH}px`);
     wide.style.setProperty('--cp-card-r', `${cardR}px`);
     wide.style.setProperty('--cp-breakout', `${breakout}px`);
-    const plate = D.webPlateVars(SHOWS[key], cardW, cardH);
+    let biasDelta = 0;
+    if (key === 'doc') biasDelta = 0.12;
+    else if (key === 'murder') biasDelta = 0.16;
+    const plate = D.webPlateVars(SHOWS[key], cardW, cardH, { biasDelta });
     Object.entries(plate).forEach(([k, v]) => wide.style.setProperty(k, v));
     hostW.style.setProperty('--cp-breakout', `${breakout}px`);
     hostW.style.minHeight = `${cardH + breakout + 8}px`;
@@ -284,9 +302,8 @@
           added.has(k) ? added.delete(k) : added.add(k);
           TV.paintAdd && TV.paintAdd(hostEl, added.has(k));
         },
-        onWatch: s => {
-          if (TV.openPlayer) TV.openPlayer(s);
-          else openAppPlayer(s);
+        onWatch: (s, btn) => {
+          openWatchFromCta(btn || null, s);
         },
         onPlayingChange: playing => {
           window.CP_SYNC_APP_STATE && window.CP_SYNC_APP_STATE(playing ? 'v2' : 'rest');
@@ -324,8 +341,10 @@
     if (!phone) return;
     phone.viewportEl.innerHTML = feedHtml();
     scrollEl = phone.viewportEl.querySelector('.app-feed');
-    if (viewMode === 'landscape') paintLandscape();
-    else paintCard();
+    if (viewMode === 'landscape') {
+      paintLandscape();
+      requestAnimationFrame(() => requestAnimationFrame(() => scrollToLimelight()));
+    } else paintCard();
   }
 
   function clearAppDwell() {
@@ -411,9 +430,7 @@
           return;
         }
         if (act === 'watch') {
-          if (TV.playShowFromCta) TV.playShowFromCta(btn, SHOWS[key]);
-          else if (TV.openPlayer) TV.openPlayer(SHOWS[key]);
-          else openAppPlayer(SHOWS[key]);
+          openWatchFromCta(btn, SHOWS[key]);
           return;
         }
         TV.toast && TV.toast(btn.textContent.trim(), SHOWS[key].title);
@@ -476,9 +493,11 @@
     if (!phone) return;
     playerRestorePortrait = phone.getOrientation() === 'portrait';
     if (playerRestorePortrait) {
+      phone.el.classList.add('is-orient-anim');
       phone.setOrientation('landscape');
       viewMode = 'landscape';
       renderShellContent();
+      requestAnimationFrame(() => phone.el.classList.remove('is-orient-anim'));
     }
     const vp = phone.viewportEl;
     if (playerEl) playerEl.remove();
@@ -545,9 +564,16 @@
     }
     if (playerRestorePortrait && phone) {
       playerRestorePortrait = false;
+      phone.el.classList.add('is-orient-anim');
       phone.setOrientation('portrait');
       viewMode = 'portrait';
       renderShellContent();
+      requestAnimationFrame(() => {
+        phone.el.classList.remove('is-orient-anim');
+        if (lastWatchBtn && lastWatchBtn.focus) lastWatchBtn.focus({ preventScroll: true });
+      });
+    } else if (lastWatchBtn && lastWatchBtn.focus) {
+      lastWatchBtn.focus({ preventScroll: true });
     }
   }
 
@@ -569,9 +595,23 @@
     io.observe(target);
   }
 
+  function onAppKeydown(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (playerEl && (e.key === 'Escape' || e.key === 'Backspace')) {
+      e.preventDefault();
+      closeAppPlayer();
+      return;
+    }
+    if (TV.playerOpen && e.key === 'Escape') {
+      e.preventDefault();
+      TV.closePlayer && TV.closePlayer();
+    }
+  }
+
   function mount(mountHost) {
     host = mountHost;
     host.innerHTML = '';
+    document.addEventListener('keydown', onAppKeydown, true);
     phone = window.createPhoneShell(host, { orientation: 'portrait', size: 'pro' });
     viewMode = 'portrait';
     renderShellContent();
@@ -598,7 +638,12 @@
 
   function scrollToLimelight() {
     if (viewMode === 'landscape') {
-      alignLandscapeCardAboveTabBar();
+      const feed = scrollEl;
+      const slot = feed && feed.querySelector('.app-ll-slot--landscape');
+      if (feed && slot) {
+        feed.scrollTop = Math.max(0, slot.offsetTop - 10);
+      }
+      requestAnimationFrame(() => alignLandscapeCardAboveTabBar());
       return;
     }
     const slot = scrollEl && scrollEl.querySelector('.app-ll-slot:not(.app-ll-slot--landscape)');
@@ -631,6 +676,7 @@
   }
 
   function destroy() {
+    document.removeEventListener('keydown', onAppKeydown, true);
     clearTimeout(dwellTimer);
     if (io) io.disconnect();
     if (wideCtrl) wideCtrl.destroy();

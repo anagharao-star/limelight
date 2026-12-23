@@ -71,8 +71,35 @@ html.cv-mobile .device-stage {
 .cp-cta-primary { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: 0 1 auto; max-width: none; height: 48px; padding: 0 20px; border-radius: 8px; background: #fff; color: #1a1a1a; font: 600 16px/1 var(--font); letter-spacing: .01em; text-transform: none; white-space: nowrap; }
 .cp-cta-primary .ico { width: 24px; height: 24px; stroke: #000; fill: none; stroke-width: 2; }
 .cp-cta-primary .ico.fill { fill: #000; stroke: none; }
-.cp-cta-glass { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 12px; border-radius: 50%; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-.cp-cta-glass .ico { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2; }
+.cp-nebula-glass,
+.cp-cta-glass {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.14) 55%, rgba(255, 255, 255, 0.18) 100%);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  box-shadow:
+    inset 0 1px 0.75px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0.75px rgba(255, 255, 255, 0.28),
+    0 4px 16px rgba(0, 0, 0, 0.28);
+}
+.cp-nebula-glass .ico,
+.cp-cta-glass .ico {
+  width: 20px;
+  height: 20px;
+  stroke: #f3f3f3;
+  fill: none;
+  stroke-width: 1.65;
+}
 .cp-m-card.is-loading .cp-cta-primary { opacity: .72; animation: cp-pulse 1s ease-in-out infinite; }
 @keyframes cp-pulse { 50% { opacity: .45; } }
 
@@ -432,8 +459,9 @@ html.cv-mobile .device-stage {
   z-index: 6; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(10px, 1.35vw, 14px);
   max-width: min(54%, 520px); pointer-events: auto;
 }
-.cp-w-scene[data-bp="1920"] .cp-w-lock,
-.cp-w-scene[data-bp="1280"] .cp-w-lock { left: 32px; right: 44px; bottom: 24px; gap: 14px; }
+.cp-w-scene[data-bp="1920"] .cp-w-lock { left: 68px; right: 44px; bottom: 50px; gap: 14px; }
+.cp-w-scene[data-bp="1280"] .cp-w-lock { left: 66px; right: 44px; bottom: 48px; gap: 14px; }
+.cp-w-scene[data-bp="960"] .cp-w-lock { left: 48px; right: 40px; bottom: 38px; gap: 12px; }
 .cp-w-logo {
   max-width: min(72%, 380px); max-height: clamp(42px, 11vw, 72px);
   object-fit: contain; object-position: left bottom;
@@ -498,6 +526,19 @@ html.cv-mobile .device-stage {
 .cp-w-wide.is-playing .cp-w-art { opacity: 0; transition: opacity var(--cp-cross, 600ms) var(--cp-e, cubic-bezier(.22, 1, .36, 1)); }
 .cp-w-wide.is-playing .cp-w-corner,
 .cp-w-wide.is-playing .cp-w-cornerblur { opacity: 0; }
+.cp-w-autoplay-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: var(--cp-card-r, 35px);
+  transition: opacity var(--cp-cross, 600ms) var(--cp-e, cubic-bezier(.22, 1, .36, 1));
+  background: radial-gradient(ellipse 58% 58% at 0% 100%,
+    rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.32) 48%, transparent 80%);
+}
+.cp-w-wide.is-playing .cp-w-autoplay-scrim { opacity: 1; }
+.cp-w-scene[data-bp="1280"] .cp-w-wide { --cp-card-r: 24px; }
 .cp-w-wide.is-playing .cp-w-logo {
   transform: var(--logo-tf, none);
   transform-origin: left bottom;
@@ -671,10 +712,10 @@ html.cv-mobile .device-stage {
       transparent 70%),
     linear-gradient(to bottom,
       transparent 0%,
-      transparent 44%,
-      color-mix(in srgb, var(--cp-matte) 45%, transparent) 58%,
-      color-mix(in srgb, var(--cp-matte) 92%, transparent) 72%,
-      var(--cp-matte) 80%,
+      transparent 42%,
+      color-mix(in srgb, var(--cp-matte) 52%, transparent) 56%,
+      color-mix(in srgb, var(--cp-matte) 92%, transparent) 68%,
+      var(--cp-matte) 72%,
       var(--cp-matte) 100%);
 }
 .cp-w-narrow-card[data-show="sports"] .cp-w-portrait-scrim {
@@ -703,11 +744,37 @@ html.cv-mobile .device-stage {
   background:
     linear-gradient(to bottom,
       transparent 0%,
-      transparent 44%,
-      color-mix(in srgb, var(--cp-matte) 45%, transparent) 58%,
-      color-mix(in srgb, var(--cp-matte) 92%, transparent) 72%,
-      var(--cp-matte) 80%,
+      transparent 42%,
+      color-mix(in srgb, var(--cp-matte) 52%, transparent) 56%,
+      color-mix(in srgb, var(--cp-matte) 92%, transparent) 68%,
+      var(--cp-matte) 72%,
       var(--cp-matte) 100%);
+}
+.cp-w-narrow-card[data-show="bear"] .cp-w-portrait-bg {
+  opacity: 0;
+  pointer-events: none;
+}
+.cp-w-narrow-card[data-show="bear"] .cp-p-clip {
+  background: linear-gradient(180deg, #243528 0%, #17251b 42%, #17251b 100%);
+}
+.cp-w-narrow-card[data-show="bear"].is-playing .cp-w-portrait-bg {
+  opacity: 0;
+}
+.cp-w-narrow-card[data-show="news"] .cp-p-clip {
+  background: #000;
+}
+.cp-w-narrow-card.is-playing[data-show="news"] .cp-w-video {
+  object-position: 50% 0%;
+  transform: translateY(-10%) scale(1.18);
+  transform-origin: center top;
+}
+.cp-w-narrow-card.is-playing[data-show="news"] .cp-w-portrait-bg {
+  opacity: 0;
+}
+.cp-w-narrow-card.is-playing[data-show="news"] .cp-w-narrow-glow,
+.cp-w-narrow-card.is-playing[data-show="news"] .cp-w-narrow-glow-fill,
+.cp-w-narrow-card.is-playing[data-show="news"] .cp-w-narrow-glow-rim {
+  opacity: 0;
 }
 .cp-w-narrow-card .cp-p-clip {
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 100%);
@@ -720,21 +787,21 @@ html.cv-mobile .device-stage {
   left: 0;
   right: 0;
   top: 0;
-  height: 66.67%;
+  height: 100%;
   width: 100%;
   object-fit: cover;
-  object-position: center 22%;
+  object-position: center center;
   z-index: 2;
   opacity: 0;
   border-radius: 16px 16px 0 0;
-  transition: opacity .55s cubic-bezier(.22, 1, .36, 1), height .55s cubic-bezier(.22, 1, .36, 1);
+  transition: opacity .55s cubic-bezier(.22, 1, .36, 1);
   filter: saturate(1.12) contrast(1.04) brightness(1.02);
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
 }
 .cp-w-narrow-card.is-playing .cp-w-video {
   opacity: 1;
-  height: 66.67%;
+  height: 100%;
 }
 .cp-w-portrait-body .cp-meta,
 .cp-w-portrait-body .cp-m-callout,
@@ -820,10 +887,10 @@ html.cv-mobile .device-stage {
   background:
     linear-gradient(to bottom,
       transparent 0%,
-      transparent 22%,
-      color-mix(in srgb, var(--cp-matte) 38%, transparent) 36%,
-      color-mix(in srgb, var(--cp-matte) 82%, transparent) 48%,
-      var(--cp-matte) 58%,
+      transparent 42%,
+      color-mix(in srgb, var(--cp-matte) 52%, transparent) 56%,
+      color-mix(in srgb, var(--cp-matte) 92%, transparent) 68%,
+      var(--cp-matte) 72%,
       var(--cp-matte) 100%);
 }
 .cp-w-portrait-body {
@@ -850,7 +917,13 @@ html.cv-mobile .device-stage {
 }
 .cp-w-narrow-card[data-show="baywatch"] .cp-m-title-logo,
 .cp-w-narrow-card[data-show="bear"] .cp-m-title-logo { max-width: 225px; }
-.cp-w-narrow-card[data-show="sports"] .cp-m-title-logo { max-width: 275px; max-height: 64px; }
+.cp-w-narrow-card[data-show="sports"] .cp-m-title-logo {
+  max-width: 400px;
+  max-height: 98px;
+  margin-left: auto;
+  margin-right: auto;
+  display: block;
+}
 .cp-w-narrow-card[data-show="news"] .cp-m-title-logo { max-width: 180px; max-height: 64px; }
 .cp-w-narrow-card:not([data-show="baywatch"]):not([data-show="bear"]):not([data-show="sports"]):not([data-show="news"]) .cp-m-title-logo { max-width: 180px; }
 .cp-w-narrow-card .cp-meta { font-size: 10.8px; gap: 8px; }
@@ -890,24 +963,7 @@ html.cv-mobile .device-stage {
   padding: 0 16px;
 }
 .cp-w-narrow-card .cp-cta-primary .ico { width: 24px; height: 24px; }
-.cp-w-narrow-card .cp-cta-glass {
-  flex: none;
-  width: 48px;
-  height: 48px;
-  padding: 12px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-.cp-w-narrow-card .cp-cta-glass .ico {
-  width: 18px;
-  height: 18px;
-  stroke: #fff;
-  fill: none;
-  stroke-width: 2;
-}
+.cp-w-narrow-card .cp-cta-glass { flex: none; }
 .cp-w-scene[data-bp="360"] .cp-w-portrait-body {
   width: calc(100% - 32px);
   max-width: 264px;
@@ -918,6 +974,15 @@ html.cv-mobile .device-stage {
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="baywatch"] .cp-m-title-logo,
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="bear"] .cp-m-title-logo { max-width: 225px; }
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card:not([data-show="baywatch"]):not([data-show="bear"]) .cp-m-title-logo { max-width: 180px; }
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="sports"] .cp-m-title-logo {
+  max-width: 350px;
+  max-height: 88px;
+}
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card .cp-m-callout {
+  font-size: 11.5px;
+  letter-spacing: 0.45px;
+  line-height: 1.25;
+}
 
 /* Review bar: Web breakpoint segmented control */
 .cp-bp-grp { display: flex; align-items: center; gap: 6px; flex-shrink: 1; min-width: 0; }

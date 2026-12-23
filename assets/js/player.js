@@ -82,8 +82,6 @@
           <span class="pv-now">26m</span>
           <span class="pv-dur">1h 35m</span>
         </div>
-        <div class="pv-explore" data-f="player-explore" data-group="player"
-          data-label="Explore" role="button" tabindex="0">EXPLORE<span class="chev">⌄</span></div>
       </div>`;
     const phoneScreen = document.querySelector('.phone-shell__viewport')
       || document.querySelector('.phone-shell__screen');
@@ -105,6 +103,22 @@
     video.addEventListener('loadedmetadata', () => {
       if (TV.playerOpen) setProgress(START_DEMO, TOTAL_DEMO);
     });
+    layer.addEventListener('click', e => {
+      if (e.target.closest('.pv-back')) {
+        e.preventDefault();
+        e.stopPropagation();
+        TV.closePlayer && TV.closePlayer();
+      }
+    });
+    layer.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        const back = e.target.closest('.pv-back');
+        if (back) {
+          e.preventDefault();
+          TV.closePlayer && TV.closePlayer();
+        }
+      }
+    });
   }
 
   function setPlayerMedia(s) {
@@ -116,9 +130,9 @@
     return !!(s.img.clip || s.img.poster || s.img.hero);
   }
 
-  TV.openPlayer = function (show) {
+  TV.openPlayer = function (show, focusEl) {
     ensure();
-    returnFocus = TV.current;
+    returnFocus = focusEl || TV.current;
     TV.playerOpen = true;
     ui.logo.src = TV.root + show.img.logo;
     ui.logo.alt = show.title;
@@ -152,8 +166,10 @@
       layer.setAttribute('aria-hidden', 'true');
       video.pause();
     }, CLOSE_MS);
-    if (el && el.dataset && el.dataset.f) TV.focusById(el.dataset.f, 'back');
-    else if (TV.cfg.primary) TV.focusById(TV.cfg.primary, 'back');
+    if (el && el.focus) {
+      try { el.focus({ preventScroll: true }); } catch (err) { el.focus(); }
+    } else if (el && el.dataset && el.dataset.f) TV.focusById(el.dataset.f, 'back');
+    else if (TV.cfg && TV.cfg.primary) TV.focusById(TV.cfg.primary, 'back');
   };
 
   TV.isWatchNow = el => {

@@ -529,8 +529,33 @@
 
   function bindUnit() {
     if (!unitEl) return;
-    const wideRoot = unitEl.querySelector('.cp-w-wide');
-    if (wideRoot) TV.paintAdd && TV.paintAdd(wideRoot, added.has(ORDER[showIdx]));
+    const stack = unitEl.querySelector('.cp-w-unit-stack') || unitEl;
+    if (TV.paintAdd) TV.paintAdd(stack, added.has(ORDER[showIdx]));
+    stack.querySelectorAll('.cp-w-btn, .cp-cta-primary, .cp-cta-glass').forEach(btn => {
+      if (!btn.hasAttribute('tabindex')) btn.setAttribute('tabindex', '0');
+    });
+  }
+
+  function wirePlatformKeys() {
+    if (wirePlatformKeys._on) return;
+    wirePlatformKeys._on = true;
+    document.addEventListener('keydown', e => {
+      if (!document.documentElement.classList.contains('cv-web')) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (TV.playerOpen) {
+        if (e.key === 'Escape' || e.key === 'Backspace') {
+          e.preventDefault();
+          TV.closePlayer && TV.closePlayer();
+        }
+        return;
+      }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const el = document.activeElement;
+      if (!el || !unitEl || !unitEl.contains(el)) return;
+      if (el.dataset.act !== 'watch') return;
+      e.preventDefault();
+      handleCtaClick(el);
+    }, true);
   }
 
   /** Web 960–style hover / scroll dwell autoplay on any wide Limelight host (e.g. App landscape). */
@@ -680,8 +705,8 @@
         }
         if (act === 'watch') {
           if (TV.playShowFromCta && TV.playShowFromCta(btn, SHOWS[key])) return;
-          if (opts.onWatch) opts.onWatch(SHOWS[key]);
-          else if (TV.openPlayer) TV.openPlayer(SHOWS[key]);
+          if (opts.onWatch) opts.onWatch(SHOWS[key], btn);
+          else if (TV.openPlayer) TV.openPlayer(SHOWS[key], btn);
           return;
         }
       });
@@ -760,6 +785,7 @@
     applyBreakpoint(bpFromUrl());
     const titleIdx = parseInt(new URLSearchParams(location.search).get('title') || '', 10);
     if (!Number.isNaN(titleIdx)) showIdx = Math.max(0, Math.min(ORDER.length - 1, titleIdx));
+    wirePlatformKeys();
     paintUnit();
 
     addEventListener('resize', () => relayoutAfterBg());
@@ -821,11 +847,28 @@
     if (on) setupViewportAutoplay();
   }
 
+  function scrollLimelightIntoView(offsetPx = 44) {
+    const scene = sceneEl;
+    const card = (scene?.dataset.bpMode === 'narrow'
+      ? unitEl?.querySelector('.cp-w-narrow-card')
+      : unitEl?.querySelector('.cp-w-wide'))
+      || unitEl?.querySelector('.cp-w-narrow-card, .cp-w-wide');
+    const rail = hubRail();
+    const anchor = card || rail;
+    if (!anchor) return;
+    const r = anchor.getBoundingClientRect();
+    window.scrollTo({
+      top: Math.max(0, window.scrollY + r.top - offsetPx),
+      behavior: 'instant'
+    });
+  }
+
   window.CutoutWeb = {
     mount, resetPlay, beginPlay, setShow, getShowIdx: () => showIdx,
     setBreakpoint, getBreakpoint: () => activeBp.id,
     setViewportAutoplayEnabled, clearDwell,
     scrollAnchor: () => slotEl || root?.querySelector('.cp-w-slot'),
+    scrollLimelightIntoView,
     bindWideLimelight, syncWideLogoTravel,
     BREAKPOINTS
   };

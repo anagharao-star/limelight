@@ -254,6 +254,34 @@ html.cv-mobile #cp-mobile-root {
   mask-image: none;
 }
 
+.app-ll-wrap[data-show-wrap="news"] .app-ll-p-clip {
+  background: #000;
+}
+.app-ll-wrap[data-show-wrap="news"] .app-ll-hero,
+.app-ll-card[data-state="v2"][data-show="news"] .app-ll-video {
+  object-position: 50% 0%;
+}
+.app-ll-card[data-state="v2"][data-show="news"] .app-ll-video {
+  object-position: 50% 0%;
+  transform: translateY(-10%) scale(1.18);
+  transform-origin: center top;
+}
+.app-ll-wrap[data-show-wrap="news"] .app-ll-v2-video-zone {
+  top: 0;
+  height: 100%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 100%);
+}
+.app-ll-wrap[data-show-wrap="news"] .app-ll-v2 > .app-ll-v2-scrim {
+  background:
+    linear-gradient(to bottom,
+      transparent 0%,
+      transparent 42%,
+      color-mix(in srgb, var(--app-matte) 52%, transparent) 56%,
+      color-mix(in srgb, var(--app-matte) 92%, transparent) 68%,
+      var(--app-matte) 72%,
+      var(--app-matte) 100%);
+}
 .app-ll-wrap[data-show-wrap="news"] .app-ll-scrim {
   background:
     linear-gradient(72deg,
@@ -466,10 +494,16 @@ html.cv-mobile #cp-mobile-root {
 .app-ll-wrap[data-show-wrap="bear"] .app-ll-logo {
   max-width: 225px;
 }
+.app-ll-wrap[data-show-wrap="bear"] .app-ll-hero {
+  opacity: 0;
+}
+.app-ll-wrap[data-show-wrap="bear"] .app-ll-p-clip {
+  background: linear-gradient(180deg, #243528 0%, #17251b 42%, #17251b 100%);
+}
 
 .app-ll-wrap[data-show-wrap="sports"] .app-ll-logo {
-  max-width: 275px;
-  max-height: 64px;
+  max-width: 344px;
+  max-height: 80px;
 }
 
 .app-ll-wrap[data-show-wrap="news"] .app-ll-logo {
@@ -578,20 +612,24 @@ html.cv-mobile #cp-mobile-root {
   justify-content: center;
   width: 48px;
   height: 48px;
-  padding: 12px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  padding: 0;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.14) 55%, rgba(255, 255, 255, 0.18) 100%);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  box-shadow:
+    inset 0 1px 0.75px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0.75px rgba(255, 255, 255, 0.28),
+    0 4px 16px rgba(0, 0, 0, 0.28);
 }
 
 .app-ll-cta-glass .ico {
-  width: 18px;
-  height: 18px;
-  stroke: #fff;
+  width: 20px;
+  height: 20px;
+  stroke: #f3f3f3;
   fill: none;
-  stroke-width: 2;
+  stroke-width: 1.65;
 }
 
 .app-feed__spacer {
@@ -740,7 +778,7 @@ html.cv-web .cp-app-grp {
 }
 
 .app-ll-slot--landscape {
-  padding: calc(var(--cp-breakout, 40px) + 4px) 12px 18px;
+  padding: calc(var(--cp-breakout, 40px) + 4px) 26px 18px;
   box-sizing: border-box;
 }
 
@@ -756,8 +794,7 @@ html.cv-web .cp-app-grp {
 .app-ls-wide-host {
   position: relative;
   width: 100%;
-  display: flex;
-  justify-content: center;
+  display: block;
   overflow: visible;
 }
 
@@ -815,6 +852,11 @@ html.cv-web .cp-app-grp {
   gap: 3px;
   line-height: 1.2;
 }
+.app-ls-wide-host .cp-w-lock .cp-meta .cp-fox {
+  height: 10px;
+  width: auto;
+  max-height: 11px;
+}
 
 .app-ls-wide-host .cp-w-lock .cp-w-callout {
   font-size: 7px;
@@ -866,15 +908,6 @@ html.cv-web .cp-app-grp {
   clip-path: inset(0 round var(--cp-card-r, 16px));
   border-radius: var(--cp-card-r, 16px);
   overflow: hidden;
-}
-
-.app-ls-wide-host .cp-w-wide .cp-w-video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: inherit;
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
 }
 
 .app-ls-wide-host .cp-w-wide.is-playing .cp-w-video {
