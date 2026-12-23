@@ -11,6 +11,7 @@
       slot: { top: 0.5425, height: 0.2870, left: 0.0417, right: 0.0417 }, mode: 'wide', liftExtra: 0,
       hub: { top: 0.5425, bot: 0.8295 }, hubBottom: 'web-1920-bottom.png' },
     { id: '1280', label: '1280', file: 'bp-1280.png', w: 1280, h: 2605, edge: false,
+      /* ~1120px slot; card height from WIDE_CARD_ASPECT (same 2.24:1 as 1920+) */
       slot: { top: 0.6230, height: 0.1880, left: 0.0625, right: 0.0625 }, mode: 'wide', liftExtra: 0,
       hub: { top: 0.6230, bot: 0.8110 }, hubBottom: 'web-1280-bottom.png' },
     { id: '960', label: '960', file: 'bp-960.png', w: 960, h: 2463, edge: false,
@@ -18,7 +19,7 @@
       hub: { top: 0.6358, bot: 0.8213 }, hubBottom: 'web-960-bottom.png' },
     { id: '600', label: '600', file: 'bp-600.png', w: 600, h: 2520, edge: false,
       slot: { top: 0, height: 1, left: 0, right: 0 }, mode: 'narrow',
-      narrow: { w: 370, h: 555, leftPx: 115, railH: 678, padTop: 86, r: 16 }, liftExtra: 0,
+      narrow: { w: 370, h: 555, leftPx: 115, railH: 678, padTop: 70, r: 16 }, liftExtra: 0,
       hubSlices: { top: 'web-600-top.png', topH: 1393, bottom: 'web-600-bottom.png', bottomH: 439, railH: 702 } },
     { id: '360', label: '360', file: 'bp-360.png', w: 360, h: 2160, edge: false,
       slot: { top: 0, height: 1, left: 0, right: 0 }, mode: 'narrow',
@@ -43,7 +44,7 @@
   const DWELL_MS = 1200;
   const EXIT_MS = 350;
   const ROLL_MS = 720;
-
+  const WIDE_CARD_ASPECT = CARD.w / CARD.h;
   function bpById(id) {
     return BREAKPOINTS.find(b => b.id === id) || BREAKPOINTS[0];
   }
@@ -162,12 +163,20 @@
     const outPx = (SHOWS[key]?.cut?.out) ?? 90;
     const { top: topGap, bottom: bottomGap } = slotGutters(sh, false, activeBp.id);
     let lift = Math.round(Math.max(20, Math.min(48, sh * 0.028))) + (activeBp.liftExtra || 0);
-    if (activeBp.id === '1280') lift = 22;
+    if (activeBp.id === '1280') lift = 28;
     if (activeBp.id === '960') lift = 20;
 
     const availH = Math.max(96, sh - lift - topGap - bottomGap);
     const outRatio = outPx / CARD.h;
-    const cardWinH = availH / (1 + outRatio);
+    let cardWinH = availH / (1 + outRatio);
+    let plateW = sw;
+
+    if (activeBp.id === '1280') {
+      wide.style.width = '100%';
+      wide.style.marginLeft = '';
+      wide.style.marginRight = '';
+      cardWinH = sw / WIDE_CARD_ASPECT;
+    }
 
     const needSlotH = cardWinH * (1 + outRatio) + lift + topGap + bottomGap;
     const padTop = parseFloat(getComputedStyle(sceneEl).getPropertyValue('--cp-rail-pad-top')) || 32;
@@ -192,11 +201,8 @@
     wide.style.setProperty('--cp-card-win-h', `${cardWinHpx}px`);
     wide.style.setProperty('--cp-card-r', `${cardRpx}px`);
     wide.style.setProperty('--cp-breakout', `${breakoutPx}px`);
-    let biasDelta = 0;
-    if (activeBp.id === '1280' && (key === 'murder' || key === 'doc')) {
-      biasDelta = key === 'murder' ? 0.2 : 0.16;
-    }
-    const plate = D.webPlateVars(SHOWS[key], sw, cardWinHpx, { biasDelta });
+    plateW = wide.clientWidth || plateW;
+    const plate = D.webPlateVars(SHOWS[key], plateW, cardWinHpx);
     Object.entries(plate).forEach(([k, v]) => wide.style.setProperty(k, v));
     syncWideLogoTravel(wide, cardWinHpx);
   }
@@ -222,6 +228,20 @@
       `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${scale.toFixed(6)})`);
   }
 
+  /** Wordmark glides down above CTAs on narrow Web cards during autoplay. */
+  function syncNarrowLogoTravel(card) {
+    if (!card) return;
+    const body = card.querySelector('.cp-w-portrait-body');
+    const logo = card.querySelector('.cp-m-title-logo');
+    const actions = card.querySelector('.cp-m-actions');
+    if (!body || !logo || !actions) return;
+    const gap = parseFloat(getComputedStyle(body).rowGap) || 10;
+    const logoBottom = logo.offsetTop + logo.offsetHeight;
+    const targetBottom = actions.offsetTop - gap;
+    const dy = targetBottom - logoBottom;
+    card.style.setProperty('--cp-narrow-logo-tf', `translateY(${dy.toFixed(2)}px)`);
+  }
+
   function applyNarrowScale(depth = 0) {
     const card = unitEl && unitEl.querySelector('.cp-w-narrow-card');
     const rail = hubRail();
@@ -236,16 +256,13 @@
       ? D.appPortraitSlotPads(activeBp.id === '360', scale)
       : null;
     let padTop = slotPads ? slotPads.padTop : Math.round(spec.padTop * scale);
-    /* Web 600: center the portrait card in the hub rail between Top 10 and Game Recaps. */
-    if (activeBp.id === '600' && activeBp.hubSlices) {
-      const railHPx = Math.round(activeBp.hubSlices.railH * scale);
-      const centered = Math.round(Math.max(0, railHPx - cardH) / 2);
-      /* Nudge up so cutout head ↔ Game Recaps breathing matches Top 10 ↔ head in comp. */
-      padTop = Math.max(24, centered - Math.round(36 * scale));
-    }
     const left = Math.max(0, Math.round((sceneW - cardW) / 2));
     if (activeBp.hubSlices && rail) {
       const railH = Math.round(activeBp.hubSlices.railH * scale);
+      const centeredPad = Math.max(8, Math.round((railH - cardH) / 2));
+      if (activeBp.id === '600') {
+        padTop = Math.max(24, centeredPad - Math.round(36 * scale));
+      }
       rail.style.minHeight = `${railH}px`;
       rail.style.height = `${railH}px`;
       sceneEl.style.setProperty('--cp-rail-pad-top', `${padTop}px`);
@@ -264,6 +281,7 @@
     const rise = Math.round(D.portraitCutoutRise(activeBp.id === '360') * scale);
     card.style.setProperty('--cp-cut-rise', `${rise}px`);
     card.style.setProperty('--cp-cut-radius', `${Math.round(spec.r * scale)}px`);
+    if (playing) syncNarrowLogoTravel(card);
   }
 
   function applyLayoutScale() {
@@ -436,7 +454,18 @@
     playing = on;
     const card = activeCard();
     card?.classList.toggle('is-playing', on);
-    if (card && card.classList.contains('cp-w-wide')) syncWideLogoTravel(card);
+    if (!card) return;
+    if (card.classList.contains('cp-w-wide')) {
+      syncWideLogoTravel(card);
+      return;
+    }
+    if (on) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => syncNarrowLogoTravel(card));
+      });
+    } else {
+      card.style.removeProperty('--cp-narrow-logo-tf');
+    }
   }
 
   function preroll() {
@@ -899,7 +928,7 @@
     setViewportAutoplayEnabled, clearDwell,
     scrollAnchor: () => slotEl || root?.querySelector('.cp-w-slot'),
     scrollLimelightIntoView,
-    bindWideLimelight, syncWideLogoTravel,
+    bindWideLimelight, syncWideLogoTravel, syncNarrowLogoTravel,
     BREAKPOINTS
   };
 })();
