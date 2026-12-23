@@ -92,7 +92,8 @@
 
   function metaHtml(key) {
     const s = SHOWS[key];
-    const m = D.MOBILE_META[key] || { parts: s.card.meta.slice(1), secondary: 'plus' };
+    let m = D.MOBILE_META[key] || { parts: s.card.meta.slice(1), secondary: 'plus' };
+    if (key === 'sports') m = { parts: ['Racing', 'TV-G'], racing: false };
     const on = added.has(key);
     const p = s.card.cta.primary;
     let label = p.label;
@@ -155,7 +156,7 @@
             <div class="app-ll-v2-scrim" aria-hidden="true"></div>
             </div>
           </div>
-          ${D.appPortraitCutoutHtml(key)}
+          ${key === 'news' ? D.appPortraitCutoutHtml(key) : ''}
           <div class="app-ll-meta">${metaHtml(key)}</div>
         </article>
       </div>`;
@@ -361,7 +362,10 @@
       videoEl.removeAttribute('src');
       videoEl.load();
     }
-    if (cardEl) cardEl.dataset.state = 'rest';
+    if (cardEl) {
+      cardEl.dataset.state = 'rest';
+      cardEl.style.removeProperty('--app-logo-tf');
+    }
     muted = true;
     updateMuteBtn();
   }
@@ -380,6 +384,35 @@
     }, APP_DWELL_MS);
   }
 
+  function syncAppLogoTravel() {
+    if (!cardEl || cardEl.dataset.state !== 'v2') return;
+    const meta = cardEl.querySelector('.app-ll-meta');
+    const logo = meta?.querySelector('.app-ll-logo');
+    const ctas = meta?.querySelector('.app-ll-ctas');
+    if (!logo || !ctas) return;
+    if (!logo.complete || !logo.naturalWidth) {
+      logo.addEventListener('load', () => syncAppLogoTravel(), { once: true });
+      return;
+    }
+    const rowGap = meta ? parseFloat(getComputedStyle(meta).rowGap) || 10 : 10;
+    const tf = D.portraitAutoplayLogoTransform({
+      logo,
+      actions: ctas,
+      bpId: 'app',
+      showKey: ORDER[showIdx],
+      rowGap
+    });
+    if (tf) {
+      cardEl.classList.remove('app-ll-logo-travel-ready');
+      cardEl.style.removeProperty('--app-logo-tf');
+      void logo.offsetHeight;
+      requestAnimationFrame(() => {
+        cardEl.style.setProperty('--app-logo-tf', tf);
+        requestAnimationFrame(() => cardEl.classList.add('app-ll-logo-travel-ready'));
+      });
+    }
+  }
+
   function enterV2(immediate) {
     if (!cardEl || !videoEl) return;
     const key = ORDER[showIdx];
@@ -392,6 +425,9 @@
     }
     cardEl.dataset.state = 'v2';
     window.CP_SYNC_APP_STATE && window.CP_SYNC_APP_STATE('v2');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => syncAppLogoTravel());
+    });
   }
 
   function setLimelightState(mode) {
