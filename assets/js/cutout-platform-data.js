@@ -88,7 +88,11 @@
       pct600: { left: '-8.52%', top: '9.13%', width: '117.03%', height: '87.00%' }
     },
     bestmed: { file: 'cutout-bestmed-portrait.png', pct: { left: '-115.41%', top: '0.63%', width: '288.65%', height: '94.20%' } },
-    sports: { file: 'cutout-sports-portrait.png', pct: { left: '0%', top: '8.93%', width: '97.30%', height: '68.34%' } },
+    sports: {
+      file: 'cutout-sports-portrait.png',
+      pct: { left: '0%', top: '8.93%', width: '97.30%', height: '68.34%' },
+      pct600: { left: '0%', top: '-2.35%', width: '100%', height: '96.86%' }
+    },
     news: {
       file: 'cutout-news-portrait.png',
       pct: { left: '0.7%', top: '5.1%', width: '98.6%', height: '84.8%' },
@@ -112,7 +116,7 @@
     const rise = portraitCutoutRise(bp360);
     const cardW = bp360 ? 296 : 370;
     const cardH = portraitCardHeight(cardW);
-    const pct = portraitCutoutPct(key, bp360);
+    const pct = portraitCutoutPct(key, bp360, !bp360);
     if (!pct || pct.top == null) return rise;
     const topPct = parseFloat(String(pct.top)) / 100;
     const windowH = cardH + rise;
@@ -176,6 +180,9 @@
   }
 
   function portraitHeroBg(key, opts = {}) {
+    if (key === 'sports' && opts.bp600) {
+      return { src: 'assets/img/sports-track-bg.png', pos: '50% 38%', soft: false };
+    }
     const plate = PORTRAIT_PLATE[key];
     if (opts.bp600 && plate?.plate600) {
       return { src: plate.plate600, pos: plate.pos600 || 'center center', soft: false };

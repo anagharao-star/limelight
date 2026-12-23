@@ -74,20 +74,23 @@
     const s = SHOWS[key];
     const skin = D.skinStyle(s);
     const tone = D.portraitMatte(key);
+    const matteCss = key === 'sports' && activeBp.id === '600' ? '#2a1214' : tone.css;
+    const matte2Css = key === 'sports' && activeBp.id === '600' ? '#261113' : tone.css2;
     const spec = activeBp.narrow || BREAKPOINTS.find(b => b.id === '600').narrow;
     const on = added.has(key);
-    const m = D.MOBILE_META[key] || { parts: s.card.meta.slice(1), secondary: 'plus' };
+    let m = D.MOBILE_META[key] || { parts: s.card.meta.slice(1), secondary: 'plus' };
+    if (key === 'sports' && activeBp.id === '600') {
+      m = { parts: ['Racing', 'TV-G'], racing: false };
+    }
+    const portraitOpts = { bp360: activeBp.id === '360', bp600: activeBp.id === '600' };
     const ctaW = D.portraitCtaWidth(key, activeBp.id === '360');
     const glowRgb = tone.glowRgb || '255, 209, 102';
     const progress = s.card.progress
       ? `<div class="cp-w-progress" aria-hidden="true"><i style="width:${Math.round(s.card.progress * 100)}%"></i></div>` : '';
     return `
-      <article class="cp-w-narrow-card" data-show="${key}" style="${skin};--cp-matte:${tone.css};--cp-matte2:${tone.css2};--cp-bleed:${tone.bleed};--glow:${glowRgb};--cp-cta-w:${ctaW}px;--card-fill:${tone.css}">
+      <article class="cp-w-narrow-card" data-show="${key}" style="${skin};--cp-matte:${matteCss};--cp-matte2:${matte2Css};--cp-bleed:${tone.bleed};--glow:${glowRgb};--cp-cta-w:${ctaW}px;--card-fill:${matteCss}">
         <div class="cp-w-narrow-glow" aria-hidden="true"><i class="cp-w-narrow-glow-fill"></i><i class="cp-w-narrow-glow-rim"></i></div>
-        ${D.webPortraitPlateHtml(key, {
-          bp360: activeBp.id === '360',
-          bp600: activeBp.id === '600'
-        })}
+        ${D.webPortraitPlateHtml(key, portraitOpts)}
         <div class="cp-w-portrait-body">
           <img class="cp-m-title-logo" src="${TV.root}${D.portraitLogoSrc(key)}" alt="${D.esc(s.title)}">
           ${D.metaRowHtml(m.parts, m.racing)}
