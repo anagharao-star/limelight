@@ -18,7 +18,7 @@
       hub: { top: 0.6358, bot: 0.8213 }, hubBottom: 'web-960-bottom.png' },
     { id: '600', label: '600', file: 'bp-600.png', w: 600, h: 2520, edge: false,
       slot: { top: 0, height: 1, left: 0, right: 0 }, mode: 'narrow',
-      narrow: { w: 370, h: 555, leftPx: 115, railH: 678, padTop: 86, r: 16 }, liftExtra: 0,
+      narrow: { w: 370, h: 555, leftPx: 115, railH: 678, padTop: 70, r: 16 }, liftExtra: 0,
       hubSlices: { top: 'web-600-top.png', topH: 1393, bottom: 'web-600-bottom.png', bottomH: 439, railH: 702 } },
     { id: '360', label: '360', file: 'bp-360.png', w: 360, h: 2160, edge: false,
       slot: { top: 0, height: 1, left: 0, right: 0 }, mode: 'narrow',
@@ -159,12 +159,15 @@
     const outPx = (SHOWS[key]?.cut?.out) ?? 90;
     const { top: topGap, bottom: bottomGap } = slotGutters(sh, false, activeBp.id);
     let lift = Math.round(Math.max(20, Math.min(48, sh * 0.028))) + (activeBp.liftExtra || 0);
-    if (activeBp.id === '1280') lift = 22;
+    if (activeBp.id === '1280') lift = 28;
     if (activeBp.id === '960') lift = 20;
 
     const availH = Math.max(96, sh - lift - topGap - bottomGap);
     const outRatio = outPx / CARD.h;
-    const cardWinH = availH / (1 + outRatio);
+    let cardWinH = availH / (1 + outRatio);
+    if (activeBp.id === '1280') {
+      cardWinH = Math.max(cardWinH, cardWinHeightForBp('1920', window.innerWidth));
+    }
 
     const needSlotH = cardWinH * (1 + outRatio) + lift + topGap + bottomGap;
     const padTop = parseFloat(getComputedStyle(sceneEl).getPropertyValue('--cp-rail-pad-top')) || 32;
@@ -219,6 +222,20 @@
       `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${scale.toFixed(6)})`);
   }
 
+  /** Wordmark glides down above CTAs on narrow Web cards during autoplay. */
+  function syncNarrowLogoTravel(card) {
+    if (!card) return;
+    const body = card.querySelector('.cp-w-portrait-body');
+    const logo = card.querySelector('.cp-m-title-logo');
+    const actions = card.querySelector('.cp-m-actions');
+    if (!body || !logo || !actions) return;
+    const gap = parseFloat(getComputedStyle(body).rowGap) || 10;
+    const logoBottom = logo.offsetTop + logo.offsetHeight;
+    const targetBottom = actions.offsetTop - gap;
+    const dy = targetBottom - logoBottom;
+    card.style.setProperty('--cp-narrow-logo-tf', `translateY(${dy.toFixed(2)}px)`);
+  }
+
   function applyNarrowScale(depth = 0) {
     const card = unitEl && unitEl.querySelector('.cp-w-narrow-card');
     const rail = hubRail();
@@ -232,10 +249,12 @@
     const slotPads = D.appPortraitSlotPads
       ? D.appPortraitSlotPads(activeBp.id === '360', scale)
       : null;
-    const padTop = slotPads ? slotPads.padTop : Math.round(spec.padTop * scale);
+    let padTop = slotPads ? slotPads.padTop : Math.round(spec.padTop * scale);
     const left = Math.max(0, Math.round((sceneW - cardW) / 2));
     if (activeBp.hubSlices && rail) {
       const railH = Math.round(activeBp.hubSlices.railH * scale);
+      const centeredPad = Math.max(8, Math.round((railH - cardH) / 2));
+      if (activeBp.id === '600') padTop = centeredPad;
       rail.style.minHeight = `${railH}px`;
       rail.style.height = `${railH}px`;
       sceneEl.style.setProperty('--cp-rail-pad-top', `${padTop}px`);
@@ -254,6 +273,7 @@
     const rise = Math.round(D.portraitCutoutRise(activeBp.id === '360') * scale);
     card.style.setProperty('--cp-cut-rise', `${rise}px`);
     card.style.setProperty('--cp-cut-radius', `${Math.round(spec.r * scale)}px`);
+    if (playing) syncNarrowLogoTravel(card);
   }
 
   function applyLayoutScale() {
@@ -426,7 +446,18 @@
     playing = on;
     const card = activeCard();
     card?.classList.toggle('is-playing', on);
-    if (card && card.classList.contains('cp-w-wide')) syncWideLogoTravel(card);
+    if (!card) return;
+    if (card.classList.contains('cp-w-wide')) {
+      syncWideLogoTravel(card);
+      return;
+    }
+    if (on) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => syncNarrowLogoTravel(card));
+      });
+    } else {
+      card.style.removeProperty('--cp-narrow-logo-tf');
+    }
   }
 
   function preroll() {
@@ -889,7 +920,7 @@
     setViewportAutoplayEnabled, clearDwell,
     scrollAnchor: () => slotEl || root?.querySelector('.cp-w-slot'),
     scrollLimelightIntoView,
-    bindWideLimelight, syncWideLogoTravel,
+    bindWideLimelight, syncWideLogoTravel, syncNarrowLogoTravel,
     BREAKPOINTS
   };
 })();
