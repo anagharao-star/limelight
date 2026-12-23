@@ -74,20 +74,23 @@
     const s = SHOWS[key];
     const skin = D.skinStyle(s);
     const tone = D.portraitMatte(key);
+    const matteCss = key === 'sports' && activeBp.id === '600' ? '#2a1214' : tone.css;
+    const matte2Css = key === 'sports' && activeBp.id === '600' ? '#261113' : tone.css2;
     const spec = activeBp.narrow || BREAKPOINTS.find(b => b.id === '600').narrow;
     const on = added.has(key);
-    const m = D.MOBILE_META[key] || { parts: s.card.meta.slice(1), secondary: 'plus' };
+    let m = D.MOBILE_META[key] || { parts: s.card.meta.slice(1), secondary: 'plus' };
+    if (key === 'sports' && activeBp.id === '600') {
+      m = { parts: ['Racing', 'TV-G'], racing: false };
+    }
+    const portraitOpts = { bp360: activeBp.id === '360', bp600: activeBp.id === '600' };
     const ctaW = D.portraitCtaWidth(key, activeBp.id === '360');
     const glowRgb = tone.glowRgb || '255, 209, 102';
     const progress = s.card.progress
       ? `<div class="cp-w-progress" aria-hidden="true"><i style="width:${Math.round(s.card.progress * 100)}%"></i></div>` : '';
     return `
-      <article class="cp-w-narrow-card" data-show="${key}" style="${skin};--cp-matte:${tone.css};--cp-matte2:${tone.css2};--cp-bleed:${tone.bleed};--glow:${glowRgb};--cp-cta-w:${ctaW}px;--card-fill:${tone.css}">
+      <article class="cp-w-narrow-card" data-show="${key}" style="${skin};--cp-matte:${matteCss};--cp-matte2:${matte2Css};--cp-bleed:${tone.bleed};--glow:${glowRgb};--cp-cta-w:${ctaW}px;--card-fill:${matteCss}">
         <div class="cp-w-narrow-glow" aria-hidden="true"><i class="cp-w-narrow-glow-fill"></i><i class="cp-w-narrow-glow-rim"></i></div>
-        ${D.webPortraitPlateHtml(key, {
-          bp360: activeBp.id === '360',
-          bp600: activeBp.id === '600'
-        })}
+        ${D.webPortraitPlateHtml(key, portraitOpts)}
         <div class="cp-w-portrait-body">
           <img class="cp-m-title-logo" src="${TV.root}${D.portraitLogoSrc(key)}" alt="${D.esc(s.title)}">
           ${D.metaRowHtml(m.parts, m.racing)}
@@ -238,7 +241,10 @@
     const gap = parseFloat(getComputedStyle(body).rowGap) || 10;
     const logoBottom = logo.offsetTop + logo.offsetHeight;
     const targetBottom = actions.offsetTop - gap;
-    const dy = targetBottom - logoBottom;
+    let dy = targetBottom - logoBottom;
+    if (card.dataset.show === 'sports' && sceneEl?.dataset.bp === '600') {
+      dy += 49;
+    }
     card.style.setProperty('--cp-narrow-logo-tf', `translateY(${dy.toFixed(2)}px)`);
   }
 
@@ -902,8 +908,34 @@
       const railR = rail.getBoundingClientRect();
       const belowR = below.getBoundingClientRect();
       const cardR = card?.getBoundingClientRect();
+      let cutRise = 0;
+      if (card && scene?.dataset.bpMode === 'narrow') {
+        cutRise = parseFloat(getComputedStyle(card).getPropertyValue('--cp-cut-rise')) || 0;
+      }
+
+      /** Web 600 portrait — match Figma: Top 10 peek, full cutout breakout, Game Recaps below. */
+      if (scene?.dataset.bp === '600' && scene?.dataset.bpMode === 'narrow' && cardR) {
+        const minCardTop = 120;
+        const maxCardTop = 180;
+        const targetCardTop = 150;
+        const minBelowVisible = 56;
+        let top = window.scrollY + cardR.top - targetCardTop;
+        const belowTopAfter = belowR.top - (top - window.scrollY);
+        if (belowTopAfter > vh - minBelowVisible) {
+          top += belowTopAfter - (vh - minBelowVisible);
+        }
+        let cardTopAfter = cardR.top - (top - window.scrollY);
+        if (cardTopAfter < minCardTop) {
+          top = window.scrollY + cardR.top - minCardTop;
+        } else if (cardTopAfter > maxCardTop) {
+          top = window.scrollY + cardR.top - maxCardTop;
+        }
+        window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+        return;
+      }
+
       const cutTop = cardR
-        ? cardR.top - (parseFloat(getComputedStyle(card).paddingTop) || 0)
+        ? cardR.top - cutRise - (parseFloat(getComputedStyle(card).paddingTop) || 0)
         : railR.top;
       let top = window.scrollY + cutTop - Math.round(vh * 0.1);
       const belowPeek = belowR.top - (window.scrollY + top);
