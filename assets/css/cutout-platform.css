@@ -1,6 +1,8 @@
 /* C · Cutout — Web + Mobile platform surfaces (LR uses cutout.css only). */
 
-html.cv-web, html.cv-mobile { --font: system-ui, -apple-system, "Segoe UI", sans-serif; }
+html.cv-web, html.cv-mobile {
+  --font: "Fox Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
 
 .cp-alt-view .viewport { display: none !important; }
 .cp-alt-view .notes { display: none; }
@@ -821,6 +823,18 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
 .cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="bear"] .cp-portrait-cutout-window {
   overflow: visible;
 }
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="bear"] .cp-w-portrait-cut {
+  object-fit: cover;
+}
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="bear"] .cp-w-portrait-scrim {
+  background: linear-gradient(180deg,
+    rgba(23, 37, 27, 0) 0%,
+    rgba(23, 37, 27, 0) 42%,
+    rgba(23, 37, 27, 0.52) 56%,
+    rgba(23, 37, 27, 0.92) 68%,
+    rgb(23, 37, 27) 72%,
+    rgb(23, 37, 27) 100%);
+}
 .cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="bear"] .cp-w-portrait-media {
   overflow: hidden;
   border-radius: 16px;
@@ -1042,6 +1056,18 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
 }
 .cp-w-narrow-card .cp-cta-primary .ico { width: 24px; height: 24px; }
 .cp-w-narrow-card .cp-cta-glass { flex: none; }
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card .cp-cta-primary {
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  border-radius: 8px;
+  height: 48px;
+}
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card .cp-cta-glass {
+  border-radius: 999px;
+  width: 48px;
+  height: 48px;
+}
 .cp-w-scene[data-bp="360"] .cp-w-portrait-body {
   width: calc(100% - 32px);
   max-width: 264px;

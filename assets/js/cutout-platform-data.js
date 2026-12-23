@@ -85,7 +85,7 @@
     bear: {
       file: 'cutout-bear-portrait.png',
       pct: { left: '-8.65%', top: '9.09%', width: '117.30%', height: '86.99%' },
-      pct600: { left: '0.27%', top: '4.8%', width: '100%', height: '89.2%' }
+      pct600: { left: '-8.52%', top: '9.13%', width: '117.03%', height: '87.00%' }
     },
     bestmed: { file: 'cutout-bestmed-portrait.png', pct: { left: '-115.41%', top: '0.63%', width: '288.65%', height: '94.20%' } },
     sports: { file: 'cutout-sports-portrait.png', pct: { left: '0%', top: '8.93%', width: '97.30%', height: '68.34%' } },
