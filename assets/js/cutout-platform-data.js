@@ -561,10 +561,8 @@
   }
 
   function appPortraitRestHtml(key) {
-    if (key === 'news') {
-      return mapWebPortraitToApp(`<div class="app-ll-portrait-plate">${portraitInteriorHtml(key)}</div>`);
-    }
-    const opts = { bp600: true };
+    const opts = { omitCutout: true };
+    if (key !== 'news') opts.bp600 = true;
     return mapWebPortraitToApp(webPortraitPlateHtml(key, opts));
   }
 

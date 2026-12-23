@@ -1477,3 +1477,25 @@ html.cv-lr .cp-bp-grp, html.cv-mobile .cp-bp-grp { display: none !important; }
   .review-bar a[href*="index"] .label { display: none; }
   .review-bar .spacer { flex: 1 1 4px; min-width: 2px; }
 }
+
+/* Web 360 only — subtler narrow-card glow + lift cluster for Game Recaps clearance */
+.cp-w-scene[data-bp="360"] .cp-w-narrow-glow-fill {
+  filter: blur(22px) saturate(1.04) brightness(1.03);
+  opacity: .28;
+}
+.cp-w-scene[data-bp="360"] .cp-w-narrow-glow-rim {
+  box-shadow:
+    0 0 22px 2px rgba(var(--glow), .22),
+    0 0 38px 4px rgba(var(--glow), .1);
+  filter: blur(1.5px) saturate(1.05);
+  opacity: .4;
+}
+.cp-w-scene[data-bp="360"] .cp-w-unit-host {
+  transform: translateY(-12px);
+}
+.cp-w-scene[data-bp="360"] .cp-w-limelight-rail {
+  margin-bottom: 18px;
+}
+.cp-w-scene[data-bp="360"] .cp-w-slice--bottom {
+  margin-top: 16px;
+}
