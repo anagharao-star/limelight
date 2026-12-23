@@ -111,6 +111,11 @@
     0 0 36px 2px rgba(var(--glow), .38),
     0 0 64px 6px rgba(var(--glow), .22),
     0 0 96px 1px rgba(var(--glow), .1); }
+/* LR only (this sheet): deeper warm browns so meta reads on bright track art. */
+.cu[data-show="sports"] .cu-corner,
+.cu[data-show="sports"] .cu-cutwin .cu-cutcorner {
+  --base: 10, 7, 2;
+  --base2: 20, 13, 5; }
 .cu-crown {
   left: calc(var(--gx) - 300px); top: calc(var(--card-y) - 8px);
   width: 600px; height: 56px; border-radius: 28px;
