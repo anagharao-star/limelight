@@ -389,13 +389,36 @@ html.cv-mobile .device-stage {
   -webkit-mask-image: radial-gradient(ellipse 90% 85% at 0% 100%, #000 0%, rgba(0, 0, 0, .7) 48%, transparent 84%);
   mask-image: radial-gradient(ellipse 90% 85% at 0% 100%, #000 0%, rgba(0, 0, 0, .7) 48%, transparent 84%);
 }
-/* Wide Web 1920 / 1280 / 960 — LR-default corner (60deg, same stops as cutout.css). */
+/* Wide Web 1920 / 1280 / 960 — corner-to-corner 60deg (no radial arc mask; deep show color). */
+.cp-w-scene[data-bp="1920"] .cp-w-cornerblur,
+.cp-w-scene[data-bp="1280"] .cp-w-cornerblur,
+.cp-w-scene[data-bp="960"] .cp-w-cornerblur {
+  width: 52%;
+  -webkit-mask-image: linear-gradient(60deg,
+    #000 0%, rgba(0, 0, 0, .92) 28%, rgba(0, 0, 0, .55) 44%, rgba(0, 0, 0, .22) 54%, transparent 62%);
+  mask-image: linear-gradient(60deg,
+    #000 0%, rgba(0, 0, 0, .92) 28%, rgba(0, 0, 0, .55) 44%, rgba(0, 0, 0, .22) 54%, transparent 62%);
+  opacity: .9;
+}
 .cp-w-scene[data-bp="1920"] .cp-w-corner,
 .cp-w-scene[data-bp="1280"] .cp-w-corner,
 .cp-w-scene[data-bp="960"] .cp-w-corner {
+  width: 52%;
+  -webkit-mask-image: none;
+  mask-image: none;
   background: linear-gradient(60deg,
-    rgba(0, 0, 0, .91) 0%, rgba(0, 0, 0, .74) 8%, rgba(var(--base), .86) 15%, rgba(var(--base), .77) 22%,
-    rgba(var(--base2), .55) 28%, rgba(var(--base2), .27) 35%, transparent 47%);
+    rgba(var(--base), .96) 0%, rgba(var(--base), .92) 7%, rgba(var(--base), .86) 14%, rgba(var(--base), .78) 21%,
+    rgba(var(--base2), .66) 28%, rgba(var(--base2), .50) 35%, rgba(var(--base2), .34) 42%, rgba(var(--base2), .18) 50%,
+    rgba(var(--base2), .07) 56%, transparent 62%);
+}
+.cp-w-scene[data-bp="1920"] .cp-w-wide[data-show="sports"] .cp-w-corner,
+.cp-w-scene[data-bp="1280"] .cp-w-wide[data-show="sports"] .cp-w-corner,
+.cp-w-scene[data-bp="960"] .cp-w-wide[data-show="sports"] .cp-w-corner,
+.cp-w-scene[data-bp="1920"] .cp-w-wide[data-show="sports"] .cp-w-cutcorner,
+.cp-w-scene[data-bp="1280"] .cp-w-wide[data-show="sports"] .cp-w-cutcorner,
+.cp-w-scene[data-bp="960"] .cp-w-wide[data-show="sports"] .cp-w-cutcorner {
+  --base: 10, 7, 2;
+  --base2: 20, 13, 5;
 }
 .cp-w-cutcorner {
   position: absolute;
@@ -417,8 +440,9 @@ html.cv-mobile .device-stage {
 .cp-w-scene[data-bp="1280"] .cp-w-cutcorner,
 .cp-w-scene[data-bp="960"] .cp-w-cutcorner {
   background: linear-gradient(60deg,
-    rgba(0, 0, 0, .91) 0%, rgba(0, 0, 0, .74) 8%, rgba(var(--base), .86) 15%, rgba(var(--base), .77) 22%,
-    rgba(var(--base2), .55) 28%, rgba(var(--base2), .27) 35%, transparent 47%);
+    rgba(var(--base), .96) 0%, rgba(var(--base), .92) 7%, rgba(var(--base), .86) 14%, rgba(var(--base), .78) 21%,
+    rgba(var(--base2), .66) 28%, rgba(var(--base2), .50) 35%, rgba(var(--base2), .34) 42%, rgba(var(--base2), .18) 50%,
+    rgba(var(--base2), .07) 56%, transparent 62%);
 }
 .cp-w-cutout-wrap {
   pointer-events: none;
@@ -826,6 +850,7 @@ html.cv-mobile .device-stage {
 }
 .cp-w-portrait-body .cp-meta,
 .cp-w-portrait-body .cp-m-callout,
+.cp-w-portrait-body .cp-w-progress,
 .cp-w-portrait-body .cp-m-actions {
   transition: opacity var(--cp-ui, 400ms) var(--cp-e, cubic-bezier(.22, 1, .36, 1)),
     transform var(--cp-ui, 400ms) var(--cp-e, cubic-bezier(.22, 1, .36, 1));
@@ -839,21 +864,26 @@ html.cv-mobile .device-stage {
 .cp-w-narrow-card.is-playing .cp-w-portrait-v2-scrim { opacity: 1; }
 .cp-w-narrow-card.is-playing .cp-w-portrait-body .cp-meta,
 .cp-w-narrow-card.is-playing .cp-w-portrait-body .cp-m-callout,
+.cp-w-narrow-card.is-playing .cp-w-portrait-body .cp-w-progress {
+  opacity: 0;
+  transform: translateY(var(--cp-ui-drop, 6px));
+  pointer-events: none;
+}
 .cp-w-narrow-card.is-playing .cp-w-portrait-body .cp-m-actions {
   opacity: 1;
   transform: none;
   pointer-events: auto;
 }
-/* Narrow portrait logos stay fixed (match Mobile App — no Rest ↔ Autoplay shift). */
 .cp-w-narrow-card .cp-m-title-logo {
-  transition: none;
+  transition: transform var(--cp-logo-mv, 600ms) var(--cp-e, cubic-bezier(.22, 1, .36, 1));
   transform: none;
+  transform-origin: center bottom;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 .cp-w-narrow-card.is-playing .cp-w-portrait-body .cp-m-title-logo,
 .cp-w-narrow-card.is-playing[data-show="news"] .cp-w-portrait-body .cp-m-title-logo {
-  transform: none;
+  transform: var(--cp-narrow-logo-tf, none);
 }
 .cp-portrait-cutout-window {
   position: absolute;
