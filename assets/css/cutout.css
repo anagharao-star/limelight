@@ -236,7 +236,7 @@
   will-change: opacity;
   transition: opacity var(--cross) var(--e) 0ms;
   background:
-  linear-gradient(120deg,
+  linear-gradient(60deg,
     rgba(0, 0, 0, .91) 0%, rgba(0, 0, 0, .74) 8%, rgba(var(--base), .86) 15%, rgba(var(--base), .77) 22%,
     rgba(var(--base2), .55) 28%, rgba(var(--base2), .27) 35%, transparent 47%); }
 
@@ -251,7 +251,7 @@
   background: inherit; }
 .cu-cutwin .cu-cutcorner {
   background:
-  linear-gradient(120deg,
+  linear-gradient(60deg,
     rgba(0, 0, 0, .91) 0%, rgba(0, 0, 0, .74) 8%, rgba(var(--base), .86) 15%, rgba(var(--base), .77) 22%,
     rgba(var(--base2), .55) 28%, rgba(var(--base2), .27) 35%, transparent 47%);
   -webkit-mask-image: var(--cut-mask);
