@@ -100,14 +100,14 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 58%;
+  height: 64%;
   z-index: 9;
   pointer-events: none;
   border-radius: 0 0 16px 16px;
   background: linear-gradient(180deg,
-    transparent 0%,
-    color-mix(in srgb, var(--app-matte) 76%, transparent) 8%,
-    var(--app-matte) 26%,
+    color-mix(in srgb, var(--app-matte) 38%, transparent) 0%,
+    color-mix(in srgb, var(--app-matte) 88%, transparent) 12%,
+    var(--app-matte) 24%,
     var(--app-matte) 100%);
 }
 .app-ll-wrap[data-show-wrap="news"] .app-ll-card[data-state="v2"]::after {
