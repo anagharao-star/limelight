@@ -84,7 +84,10 @@
     return `
       <article class="cp-w-narrow-card" data-show="${key}" style="${skin};--cp-matte:${tone.css};--cp-matte2:${tone.css2};--cp-bleed:${tone.bleed};--glow:${glowRgb};--cp-cta-w:${ctaW}px;--card-fill:${tone.css}">
         <div class="cp-w-narrow-glow" aria-hidden="true"><i class="cp-w-narrow-glow-fill"></i><i class="cp-w-narrow-glow-rim"></i></div>
-        ${D.webPortraitPlateHtml(key, { bp360: activeBp.id === '360' })}
+        ${D.webPortraitPlateHtml(key, {
+          bp360: activeBp.id === '360',
+          bp600: activeBp.id === '600'
+        })}
         <div class="cp-w-portrait-body">
           <img class="cp-m-title-logo" src="${TV.root}${D.portraitLogoSrc(key)}" alt="${D.esc(s.title)}">
           ${D.metaRowHtml(m.parts, m.racing)}
@@ -257,7 +260,9 @@
     if (activeBp.hubSlices && rail) {
       const railH = Math.round(activeBp.hubSlices.railH * scale);
       const centeredPad = Math.max(8, Math.round((railH - cardH) / 2));
-      if (activeBp.id === '600') padTop = centeredPad;
+      if (activeBp.id === '600') {
+        padTop = Math.max(24, centeredPad - Math.round(10 * scale));
+      }
       rail.style.minHeight = `${railH}px`;
       rail.style.height = `${railH}px`;
       sceneEl.style.setProperty('--cp-rail-pad-top', `${padTop}px`);
