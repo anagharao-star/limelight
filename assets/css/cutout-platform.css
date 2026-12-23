@@ -815,7 +815,7 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
   background: transparent;
 }
 .cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="bear"] .cp-w-portrait-plate {
-  overflow: hidden;
+  overflow: visible;
   clip-path: inset(-200px 0 0 0 round 16px);
 }
 .cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="bear"] .cp-portrait-cutout-window {
