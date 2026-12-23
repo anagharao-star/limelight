@@ -1,0 +1,53 @@
+---
+description: FOX One Limelight promo prototypes — static TV motion review site; read before any edit.
+alwaysApply: true
+---
+
+# Limelight (FOX One TV Home)
+
+Static **HTML/CSS/JS** prototypes at **1920×1080**, D-pad driven. **No build.** GitHub Pages from **`main`** at repo root → https://anagharao-star.github.io/limelight/
+
+**Full agent guide:** see root **`AGENTS.md`** (file map, data model, how to swap assets, deploy, known issues).
+
+## Where to work
+
+| Task | Where |
+|------|--------|
+| Copy, colors, paths, new show | `assets/js/data.js` (`SHOWS`, `SHELVES`, `CUT_ORDER`, `PROTOS`) |
+| Images/video | `assets/content/<slug>/` (served); originals in `Content/` (reference only) |
+| Pattern A / B / C behavior & layout | `assets/js/{card,bleed,cutout}.js` + matching `assets/css/*.css` |
+| Focus, nav, rails, review chrome | `assets/js/tv.js`, `assets/css/tv.css` |
+| Entry points | `prototypes/{a-showcase,b-full-bleed,c-cutout}.html`, hub `index.html` |
+
+**Default:** Do not change look/behavior unless the user asks. Content swaps = data + assets first.
+
+**Local:** `python3 -m http.server 8000` → http://localhost:8000 (not `file://`).
+
+## Show contract (memory aid)
+
+- **`SHOWS.<key>.img`:** `hero`, `tile`, `logo`, `clip`, `poster`; optional `bleed`, `overlay`.
+- **`SHOWS.<key>.card`:** A/B promo (quip, meta, tagline, accent, tint, shade, focal, keysize).
+- **`SHOWS.<key>.cut`:** C only (cut path, glow/base RGB, breakout `out`, scale `s`, ink geometry).
+- Add slug to inline **`ORDER`** in A/B HTML and **`CUT_ORDER`** in `data.js` for C.
+
+Example: swap Doc B poster → replace `assets/content/doc/poster.jpg`; path already `SHOWS.doc.img.poster`.
+
+## Design rules (non-negotiable)
+
+1. Cutouts: **hard edges**—no glow/halo/feather/blur/shadow on figures; **never crop face/neck**.
+2. **Soft top-left corner gradient** on every card for text (not a circle vignette).
+3. No milk/white frost, duotone, rim light, or gimmicky stacks—**clean over effects**.
+4. **Consistent geometry** across A, B, C.
+5. **(i) More Info**, **Series Details**, **Event Details** → **icon-only square** CTAs.
+6. CTAs **hug text**.
+7. Never write **"Limelight Unit"**—use **Limelight** or **the unit**.
+
+## Prototype renderers
+
+- **A:** `LimelightCard` — card + trailer under art on CTA dwell.
+- **B:** `FullBleed` — full bleed + poster morph + trailer.
+- **C:** `Cutout` — registered cutout breakout + backlit glow + expand to player.
+
+`tv.js`: `data-f` / `data-group`, `TV.init({ start, primary, routes, onFocus, onSelect })`.
+
+Check **Known issues** in `AGENTS.md` before “fixing” hub copy or Baywatch cutout.
