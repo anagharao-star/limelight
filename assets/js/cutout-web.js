@@ -18,11 +18,11 @@
       hub: { top: 0.6358, bot: 0.8213 }, hubBottom: 'web-960-bottom.png' },
     { id: '600', label: '600', file: 'bp-600.png', w: 600, h: 2520, edge: false,
       slot: { top: 0, height: 1, left: 0, right: 0 }, mode: 'narrow',
-      narrow: { w: 370, h: 555, leftPx: 115, railH: 702, padTop: 107, r: 16 }, liftExtra: 0,
+      narrow: { w: 370, h: 555, leftPx: 115, railH: 678, padTop: 86, r: 16 }, liftExtra: 0,
       hubSlices: { top: 'web-600-top.png', topH: 1393, bottom: 'web-600-bottom.png', bottomH: 439, railH: 702 } },
     { id: '360', label: '360', file: 'bp-360.png', w: 360, h: 2160, edge: false,
       slot: { top: 0, height: 1, left: 0, right: 0 }, mode: 'narrow',
-      narrow: { w: 296, h: 444, leftPx: 32, railH: 534, padTop: 90, r: 16 }, liftExtra: 0,
+      narrow: { w: 296, h: 444, leftPx: 32, railH: 512, padTop: 72, r: 16 }, liftExtra: 0,
       hubSlices: { top: 'web-360-top.png', topH: 1364, bottom: 'web-360-bottom.png', bottomH: 352, railH: 534 } }
   ];
 
@@ -124,19 +124,25 @@
   function slotGutters(sh, narrow = false, bpId = '') {
     if (narrow) {
       return {
-        top: Math.round(Math.max(36, Math.min(72, sh * 0.09))),
-        bottom: Math.round(Math.max(48, Math.min(56, sh * 0.042)))
+        top: Math.round(Math.max(22, Math.min(48, sh * 0.055))),
+        bottom: Math.round(Math.max(20, Math.min(36, sh * 0.026)))
       };
     }
     if (bpId === '960') {
       return {
-        top: Math.round(Math.max(30, Math.min(50, sh * 0.046))),
-        bottom: Math.round(Math.max(44, Math.min(58, sh * 0.038)))
+        top: Math.round(Math.max(16, Math.min(34, sh * 0.028))),
+        bottom: Math.round(Math.max(18, Math.min(32, sh * 0.022)))
+      };
+    }
+    if (bpId === '1280') {
+      return {
+        top: Math.round(Math.max(18, Math.min(36, sh * 0.03))),
+        bottom: Math.round(Math.max(20, Math.min(34, sh * 0.024)))
       };
     }
     return {
-      top: Math.round(Math.max(34, Math.min(58, sh * 0.055))),
-      bottom: Math.round(Math.max(56, Math.min(72, sh * 0.048)))
+      top: Math.round(Math.max(20, Math.min(40, sh * 0.032))),
+      bottom: Math.round(Math.max(22, Math.min(36, sh * 0.024)))
     };
   }
 
@@ -152,16 +158,13 @@
     const key = ORDER[showIdx];
     const outPx = (SHOWS[key]?.cut?.out) ?? 90;
     const { top: topGap, bottom: bottomGap } = slotGutters(sh, false, activeBp.id);
-    let lift = Math.round(Math.max(26, Math.min(64, sh * 0.036))) + (activeBp.liftExtra || 0);
-    if (activeBp.id === '1280') lift = 28;
-    if (activeBp.id === '960') lift = 26;
+    let lift = Math.round(Math.max(20, Math.min(48, sh * 0.028))) + (activeBp.liftExtra || 0);
+    if (activeBp.id === '1280') lift = 22;
+    if (activeBp.id === '960') lift = 20;
 
     const availH = Math.max(96, sh - lift - topGap - bottomGap);
     const outRatio = outPx / CARD.h;
-    let cardWinH = availH / (1 + outRatio);
-    if (activeBp.id === '1280') {
-      cardWinH = Math.max(cardWinH, cardWinHeightForBp('1920', window.innerWidth));
-    }
+    const cardWinH = availH / (1 + outRatio);
 
     const needSlotH = cardWinH * (1 + outRatio) + lift + topGap + bottomGap;
     const padTop = parseFloat(getComputedStyle(sceneEl).getPropertyValue('--cp-rail-pad-top')) || 32;
@@ -230,7 +233,7 @@
       ? D.appPortraitSlotPads(activeBp.id === '360', scale)
       : null;
     const padTop = slotPads ? slotPads.padTop : Math.round(spec.padTop * scale);
-    const left = Math.round(spec.leftPx * scale);
+    const left = Math.max(0, Math.round((sceneW - cardW) / 2));
     if (activeBp.hubSlices && rail) {
       const railH = Math.round(activeBp.hubSlices.railH * scale);
       rail.style.minHeight = `${railH}px`;
@@ -854,6 +857,23 @@
       : unitEl?.querySelector('.cp-w-wide'))
       || unitEl?.querySelector('.cp-w-narrow-card, .cp-w-wide');
     const rail = hubRail();
+    const below = scene?.querySelector('.cp-w-slice--bottom:not([hidden]), .cp-w-hub-bottom:not([hidden])');
+    const vh = window.innerHeight;
+    if (rail && below) {
+      const railR = rail.getBoundingClientRect();
+      const belowR = below.getBoundingClientRect();
+      const cardR = card?.getBoundingClientRect();
+      const cutTop = cardR
+        ? cardR.top - (parseFloat(getComputedStyle(card).paddingTop) || 0)
+        : railR.top;
+      let top = window.scrollY + cutTop - Math.round(vh * 0.1);
+      const belowPeek = belowR.top - (window.scrollY + top);
+      if (belowPeek > vh * 0.62) {
+        top = window.scrollY + belowR.top - Math.round(vh * 0.58);
+      }
+      window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+      return;
+    }
     const anchor = card || rail;
     if (!anchor) return;
     const r = anchor.getBoundingClientRect();

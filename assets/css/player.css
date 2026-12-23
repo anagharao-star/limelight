@@ -155,6 +155,16 @@ html.cv-web #cp-web-root > .tv-player {
   inset: 0;
   z-index: 20000;
 }
+html.cv-web .tv-player .pv-shade {
+  background:
+    radial-gradient(ellipse 54% 50% at 0% 100%,
+      rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.44) 48%, transparent 82%),
+    linear-gradient(38deg,
+      rgba(0, 0, 0, .94) 0%, rgba(0, 0, 0, .88) 14%, rgba(0, 0, 0, .62) 28%,
+      rgba(0, 0, 0, .28) 44%, rgba(0, 0, 0, .08) 56%, rgba(0, 0, 0, 0) 68%),
+    linear-gradient(0deg,
+      rgba(0, 0, 0, .82) 0%, rgba(0, 0, 0, .52) 12%, rgba(0, 0, 0, .18) 26%, rgba(0, 0, 0, 0) 42%);
+}
 html.cv-mobile .phone-shell__viewport > .tv-player,
 html.cv-mobile .phone-shell__screen > .tv-player {
   position: absolute;
