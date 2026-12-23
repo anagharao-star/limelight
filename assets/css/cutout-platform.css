@@ -389,27 +389,25 @@ html.cv-mobile .device-stage {
   -webkit-mask-image: radial-gradient(ellipse 90% 85% at 0% 100%, #000 0%, rgba(0, 0, 0, .7) 48%, transparent 84%);
   mask-image: radial-gradient(ellipse 90% 85% at 0% 100%, #000 0%, rgba(0, 0, 0, .7) 48%, transparent 84%);
 }
-/* Wide Web 1920 / 1280 / 960 — corner-to-corner 60deg (no radial arc mask; deep show color). */
+/* Wide Web 1920 / 1280 / 960 — full-card 60deg corner (LR has no cornerblur). */
 .cp-w-scene[data-bp="1920"] .cp-w-cornerblur,
 .cp-w-scene[data-bp="1280"] .cp-w-cornerblur,
 .cp-w-scene[data-bp="960"] .cp-w-cornerblur {
-  width: 52%;
-  -webkit-mask-image: linear-gradient(60deg,
-    #000 0%, rgba(0, 0, 0, .92) 28%, rgba(0, 0, 0, .55) 44%, rgba(0, 0, 0, .22) 54%, transparent 62%);
-  mask-image: linear-gradient(60deg,
-    #000 0%, rgba(0, 0, 0, .92) 28%, rgba(0, 0, 0, .55) 44%, rgba(0, 0, 0, .22) 54%, transparent 62%);
-  opacity: .9;
+  display: none !important;
 }
 .cp-w-scene[data-bp="1920"] .cp-w-corner,
 .cp-w-scene[data-bp="1280"] .cp-w-corner,
 .cp-w-scene[data-bp="960"] .cp-w-corner {
-  width: 52%;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 100%;
   -webkit-mask-image: none;
   mask-image: none;
   background: linear-gradient(60deg,
-    rgba(var(--base), .96) 0%, rgba(var(--base), .92) 7%, rgba(var(--base), .86) 14%, rgba(var(--base), .78) 21%,
-    rgba(var(--base2), .66) 28%, rgba(var(--base2), .50) 35%, rgba(var(--base2), .34) 42%, rgba(var(--base2), .18) 50%,
-    rgba(var(--base2), .07) 56%, transparent 62%);
+    rgba(var(--base), .96) 0%, rgba(var(--base), .90) 10%, rgba(var(--base), .78) 20%,
+    rgba(var(--base2), .56) 30%, rgba(var(--base2), .30) 40%, rgba(var(--base2), .10) 48%, transparent 55%);
 }
 .cp-w-scene[data-bp="1920"] .cp-w-wide[data-show="sports"] .cp-w-corner,
 .cp-w-scene[data-bp="1280"] .cp-w-wide[data-show="sports"] .cp-w-corner,
@@ -440,9 +438,8 @@ html.cv-mobile .device-stage {
 .cp-w-scene[data-bp="1280"] .cp-w-cutcorner,
 .cp-w-scene[data-bp="960"] .cp-w-cutcorner {
   background: linear-gradient(60deg,
-    rgba(var(--base), .96) 0%, rgba(var(--base), .92) 7%, rgba(var(--base), .86) 14%, rgba(var(--base), .78) 21%,
-    rgba(var(--base2), .66) 28%, rgba(var(--base2), .50) 35%, rgba(var(--base2), .34) 42%, rgba(var(--base2), .18) 50%,
-    rgba(var(--base2), .07) 56%, transparent 62%);
+    rgba(var(--base), .96) 0%, rgba(var(--base), .90) 10%, rgba(var(--base), .78) 20%,
+    rgba(var(--base2), .56) 30%, rgba(var(--base2), .30) 40%, rgba(var(--base2), .10) 48%, transparent 55%);
 }
 .cp-w-cutout-wrap {
   pointer-events: none;

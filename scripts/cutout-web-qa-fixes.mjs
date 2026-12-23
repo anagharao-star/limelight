@@ -40,16 +40,46 @@ function startServer(port = 8793) {
   });
 }
 
+async function scrollToLimelight(page) {
+  await page.evaluate(() => {
+    window.CutoutWeb?.setViewportAutoplayEnabled?.(false);
+    window.CutoutWeb?.resetPlay?.();
+  });
+  await page.waitForTimeout(200);
+  await page.evaluate(() => {
+    const rail = document.querySelector('.cp-w-limelight-rail');
+    const card = document.querySelector('.cp-w-wide, .cp-w-narrow-card');
+    if (window.CutoutWeb?.scrollLimelightIntoView) {
+      window.CutoutWeb.scrollLimelightIntoView(36);
+    }
+    const anchor = card || rail || document.querySelector('#cp-limelight');
+    if (anchor) {
+      const r = anchor.getBoundingClientRect();
+      const pad = Math.round(window.innerHeight * 0.08);
+      window.scrollTo({ top: Math.max(0, window.scrollY + r.top - pad), behavior: 'instant' });
+    }
+    const wide = document.querySelector('.cp-w-wide');
+    if (wide) {
+      const wr = wide.getBoundingClientRect();
+      const pad = Math.round(window.innerHeight * 0.08);
+      if (wr.top < pad || wr.bottom > window.innerHeight) {
+        window.scrollTo({
+          top: Math.max(0, window.scrollY + wr.top - pad),
+          behavior: 'instant'
+        });
+      }
+    }
+  });
+  await page.waitForTimeout(650);
+}
+
 async function openWeb(page, base, { bp, title }) {
   const q = new URLSearchParams({ view: 'web' });
   if (bp !== '1920') q.set('bp', bp);
   if (title != null) q.set('title', String(title));
   await page.goto(`${base}/prototypes/c-cutout.html?${q}`, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(600);
-  await page.evaluate(() => {
-    if (window.CutoutWeb?.scrollLimelightIntoView) window.CutoutWeb.scrollLimelightIntoView(36);
-  });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(700);
+  await scrollToLimelight(page);
 }
 
 async function snap(page, name) {
