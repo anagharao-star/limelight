@@ -231,6 +231,8 @@
       `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${scale.toFixed(6)})`);
   }
 
+  const NEWS_600_LOGO_TX = 17.3;
+
   /** Wordmark glides down above CTAs on narrow Web cards during autoplay. */
   function syncNarrowLogoTravel(card) {
     if (!card) return;
@@ -245,7 +247,11 @@
     if (card.dataset.show === 'sports' && sceneEl?.dataset.bp === '600') {
       dy += 49;
     }
-    card.style.setProperty('--cp-narrow-logo-tf', `translateY(${dy.toFixed(2)}px)`);
+    const news600 = card.dataset.show === 'news' && sceneEl?.dataset.bp === '600';
+    const tf = news600
+      ? `translate(${NEWS_600_LOGO_TX}px, ${dy.toFixed(2)}px)`
+      : `translateY(${dy.toFixed(2)}px)`;
+    card.style.setProperty('--cp-narrow-logo-tf', tf);
   }
 
   function applyNarrowScale(depth = 0) {

@@ -33,7 +33,11 @@
       pos600: '50% 42%'
     },
     sports: { pos: '50% 12%' },
-    news: { pos: '52% 36%' }
+    news: {
+      pos: '52% 36%',
+      plate600: 'assets/content/news/news-plate-600.jpg',
+      pos600: '50% 50%'
+    }
   };
 
   function portraitLogoSrc(key) {
@@ -95,8 +99,11 @@
     },
     news: {
       file: 'cutout-news-portrait.png',
+      file600: 'news-cutout-600.png',
+      cutoutDir600: 'assets/content/news/',
       pct: { left: '0.7%', top: '5.1%', width: '98.6%', height: '84.8%' },
-      pct360: { left: '0.7%', top: '5.1%', width: '98.6%', height: '84.8%' }
+      pct360: { left: '0.7%', top: '5.1%', width: '98.6%', height: '84.8%' },
+      pct600: { left: '0.81%', top: '10.19%', width: '98.38%', height: '84.64%' }
     }
   };
 
@@ -173,8 +180,10 @@
     if (!spec || !p) return '';
     const wrapCls = opts.wrapClass || 'cp-portrait-cutout-window';
     const imgCls = opts.imgClass || 'cp-w-portrait-cut';
+    const cutFile = opts.bp600 && spec.file600 ? spec.file600 : spec.file;
+    const cutRoot = opts.bp600 && spec.cutoutDir600 ? spec.cutoutDir600 : PORTRAIT_CUTOUT_ROOT;
     return `<div class="${wrapCls}" aria-hidden="true">
-      <img class="${imgCls}" src="${TV.root}${PORTRAIT_CUTOUT_ROOT}${spec.file}" alt=""
+      <img class="${imgCls}" src="${TV.root}${cutRoot}${cutFile}" alt=""
         style="left:${p.left};top:${p.top};width:${p.width};height:${p.height}">
     </div>`;
   }
