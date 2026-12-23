@@ -156,6 +156,7 @@
             <div class="app-ll-v2-scrim" aria-hidden="true"></div>
             </div>
           </div>
+          ${key === 'news' ? D.appPortraitCutoutHtml(key) : ''}
           <div class="app-ll-meta">${metaHtml(key)}</div>
         </article>
       </div>`;

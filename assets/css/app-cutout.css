@@ -216,6 +216,7 @@ html.cv-mobile #cp-mobile-root {
   display: none;
 }
 
+.app-ll-card > .app-ll-portrait-cutout-window,
 .app-ll-portrait-plate .app-ll-portrait-cutout-window {
   position: absolute;
   left: 0;
@@ -231,6 +232,7 @@ html.cv-mobile #cp-mobile-root {
   transition: opacity 600ms ease;
 }
 
+.app-ll-card[data-state="v2"] > .app-ll-portrait-cutout-window,
 .app-ll-card[data-state="v2"] .app-ll-portrait-cutout-window {
   opacity: 0;
 }
@@ -258,7 +260,7 @@ html.cv-mobile #cp-mobile-root {
   margin-inline: auto;
   display: block;
   object-position: center bottom;
-  transform: translateX(19px);
+  transform: none;
 }
 
 .app-ll-wrap[data-show-wrap="news"] .app-ll-cutout {
