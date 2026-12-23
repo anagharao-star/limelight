@@ -113,7 +113,7 @@
   z-index: 3; padding: 12px 20px; border-radius: 12px; font-size: 20px; font-weight: 600;
   color: #fff; background: rgba(24, 24, 28, .72); clip: auto; overflow: visible; }
 
-html.cv-web .tv-player { --pv-left: 32px; }
+html.cv-web .tv-player .pv-ui { --pv-left: 20px; }
 
 html.cv-web .tv-player .pv-back,
 html.cv-mobile .tv-player .pv-back {
