@@ -10,7 +10,7 @@ const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const ROOT = join(__dirname, '..');
 const ART = '/opt/cursor/artifacts';
 const ORDER = ['baywatch', 'murder', 'doc', 'bear', 'bestmed', 'sports', 'news'];
-const V = 'anaghapolish3';
+const V = 'anaghapolish4';
 
 const MIME = {
   '.html': 'text/html',
@@ -84,10 +84,40 @@ async function measure(page) {
     const v2Op = v2 && parseFloat(getComputedStyle(v2).opacity);
     const blurOp = blur && parseFloat(getComputedStyle(blur).opacity);
     let logoCtaGap = null;
+    let logoInkCtaGap = null;
     if (logo && actions) {
       const lb = logo.getBoundingClientRect().bottom;
       const at = actions.getBoundingClientRect().top;
       logoCtaGap = Math.round((at - lb) * 10) / 10;
+      if (window.CutoutWeb?.syncNarrowLogoTravel) {
+        const body = logo.offsetParent;
+        const inkBottom = (() => {
+          const natW = logo.naturalWidth;
+          const natH = logo.naturalHeight;
+          const boxW = logo.offsetWidth;
+          const boxH = logo.offsetHeight;
+          if (!natW || !natH) return logo.offsetTop + boxH;
+          const c = document.createElement('canvas');
+          c.width = natW;
+          c.height = natH;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(logo, 0, 0);
+          const d = ctx.getImageData(0, 0, natW, natH).data;
+          let maxY = -1;
+          for (let y = natH - 1; y >= 0; y--) {
+            for (let x = 0; x < natW; x++) {
+              if (d[(y * natW + x) * 4 + 3] > 8) { maxY = y; break; }
+            }
+            if (maxY >= 0) break;
+          }
+          const st = getComputedStyle(logo);
+          const s = Math.min(boxW / natW, boxH / natH);
+          const rh = natH * s;
+          const oy = boxH - rh;
+          return logo.offsetTop + oy + (maxY + 1) * s;
+        })();
+        logoInkCtaGap = Math.round((actions.offsetTop - inkBottom) * 10) / 10;
+      }
     }
   const parseStops = (bg) => {
       if (!bg || bg === 'none') return [];
@@ -109,7 +139,8 @@ async function measure(page) {
         card?.classList.contains('is-playing') ? v2Style : bgStyle
       ),
       plateH: plateR ? Math.round(plateR.height) : null,
-      logoCtaGap
+      logoCtaGap,
+      logoInkCtaGap
     };
   });
 }
@@ -118,7 +149,9 @@ const SHOTS = [
   ['600', 'bear', 3],
   ['360', 'bear', 3],
   ['600', 'doc', 2],
-  ['360', 'sports', 5]
+  ['600', 'sports', 5],
+  ['360', 'sports', 5],
+  ['360', 'news', 6]
 ];
 
 async function main() {
@@ -152,7 +185,7 @@ async function main() {
         });
         const m = await measure(page);
         measures.push({ bp, show, mode, file, ...m });
-        console.log(JSON.stringify({ bp, show, mode, file, logoCtaGap: m.logoCtaGap, blurVisible: m.blurVisible, scrimStops: m.activeScrimStops }));
+        console.log(JSON.stringify({ bp, show, mode, file, logoCtaGap: m.logoCtaGap, logoInkCtaGap: m.logoInkCtaGap, blurVisible: m.blurVisible }));
         await page.close();
       }
     }

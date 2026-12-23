@@ -297,12 +297,19 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
   display: block;
   pointer-events: none;
 }
+/* LR-matched halo / crown (same signature on every Web breakpoint). */
 .cp-w-halo {
   box-shadow:
-    0 0 52px 8px rgba(var(--glow), .58),
-    0 0 92px 16px rgba(var(--glow), .36),
-    0 0 132px 4px rgba(var(--glow), .2);
-  filter: blur(3px) saturate(1.22) brightness(1.1);
+    0 0 40px 3px rgba(var(--glow), .44),
+    0 0 72px 8px rgba(var(--glow), .26),
+    0 0 108px 2px rgba(var(--glow), .14);
+  filter: blur(2px) saturate(1.14) brightness(1.06);
+}
+.cp-w-wide[data-show="baywatch"] .cp-w-halo {
+  box-shadow:
+    0 0 36px 2px rgba(var(--glow), .38),
+    0 0 64px 6px rgba(var(--glow), .22),
+    0 0 96px 1px rgba(var(--glow), .1);
 }
 .cp-w-crown {
   left: calc(var(--gx, 50%) - 50%);
@@ -311,8 +318,8 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
   height: 28%;
   max-width: 600px;
   border-radius: 28px;
-  box-shadow: 0 0 46px 6px rgba(var(--glow), .46);
-  filter: blur(2px) saturate(1.18) brightness(1.08);
+  box-shadow: 0 0 36px 4px rgba(var(--glow), .34);
+  filter: blur(2px) saturate(1.12) brightness(1.05);
 }
 .cp-w-wide.is-playing .cp-w-glow,
 .cp-w-narrow-card.is-playing .cp-w-narrow-glow { opacity: calc(var(--glow-op, .72) * 1.18); }
@@ -653,15 +660,19 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
 }
 .cp-w-narrow-glow-fill {
   background: rgb(var(--glow));
-  filter: blur(34px);
-  opacity: .5;
+  filter: blur(40px) saturate(1.14) brightness(1.06);
+  opacity: .44;
+  mix-blend-mode: screen;
 }
 .cp-w-narrow-glow-rim {
   inset: -1px;
   border-radius: 17px;
-  box-shadow: 0 0 0 1px rgb(var(--glow));
-  filter: blur(12px);
-  opacity: .15;
+  box-shadow:
+    0 0 40px 3px rgba(var(--glow), .44),
+    0 0 72px 8px rgba(var(--glow), .26);
+  filter: blur(2px) saturate(1.14) brightness(1.06);
+  opacity: .76;
+  mix-blend-mode: screen;
 }
 .cp-w-portrait-plate {
   position: absolute;
@@ -890,7 +901,10 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
   mask-image: none;
   filter: saturate(1.08) contrast(1.03) brightness(1.02);
 }
-.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="news"] .cp-w-portrait-scrim {
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="news"] .cp-w-portrait-scrim,
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="news"] .cp-w-portrait-scrim,
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="news"] .cp-w-portrait-v2-scrim,
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="news"] .cp-w-portrait-v2-scrim {
   background:
     linear-gradient(72deg,
       color-mix(in srgb, var(--cp-matte) 14%, transparent) 0%,
@@ -898,23 +912,12 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
       transparent 68%),
     linear-gradient(to bottom,
       transparent 0%,
-      transparent 42%,
-      color-mix(in srgb, var(--cp-matte) 52%, transparent) 56%,
-      color-mix(in srgb, var(--cp-matte) 92%, transparent) 68%,
-      var(--cp-matte) 72%,
-      var(--cp-matte) 100%);
-}
-.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="news"] .cp-w-portrait-v2-scrim {
-  background:
-    linear-gradient(72deg,
-      color-mix(in srgb, var(--cp-matte) 14%, transparent) 0%,
-      color-mix(in srgb, var(--cp-matte) 6%, transparent) 32%,
-      transparent 68%),
-    linear-gradient(to bottom,
-      transparent 0%,
-      transparent 42%,
-      color-mix(in srgb, var(--cp-matte) 52%, transparent) 56%,
-      color-mix(in srgb, var(--cp-matte) 92%, transparent) 68%,
+      transparent 46%,
+      color-mix(in srgb, var(--cp-matte) 8%, transparent) 50%,
+      color-mix(in srgb, var(--cp-matte) 22%, transparent) 54%,
+      color-mix(in srgb, var(--cp-matte) 42%, transparent) 58%,
+      color-mix(in srgb, var(--cp-matte) 68%, transparent) 64%,
+      color-mix(in srgb, var(--cp-matte) 90%, transparent) 68%,
       var(--cp-matte) 72%,
       var(--cp-matte) 100%);
 }
@@ -1001,15 +1004,15 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="bear"] .cp-w-portrait-v2-scrim {
   background: linear-gradient(180deg,
     rgba(17, 31, 23, 0) 0%,
-    rgba(17, 31, 23, 0) 38%,
-    rgba(17, 31, 23, 0.04) 44%,
-    rgba(17, 31, 23, 0.06) 48%,
-    rgba(17, 31, 23, 0.14) 52%,
-    rgba(17, 31, 23, 0.28) 58%,
-    rgba(17, 31, 23, 0.48) 64%,
-    rgba(17, 31, 23, 0.70) 70%,
-    rgba(17, 31, 23, 0.88) 74%,
-    rgba(17, 31, 23, 0.97) 76%,
+    rgba(17, 31, 23, 0) 44%,
+    rgba(17, 31, 23, 0.03) 48%,
+    rgba(17, 31, 23, 0.06) 52%,
+    rgba(17, 31, 23, 0.12) 56%,
+    rgba(17, 31, 23, 0.24) 60%,
+    rgba(17, 31, 23, 0.42) 66%,
+    rgba(17, 31, 23, 0.66) 70%,
+    rgba(17, 31, 23, 0.86) 74%,
+    rgba(17, 31, 23, 0.96) 76%,
     #111f17 78%,
     #111f17 100%);
 }
@@ -1020,8 +1023,8 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
   transition: opacity .55s cubic-bezier(.22, 1, .36, 1);
 }
 /* Web 600/360 — v2 autoplay scrim mirrors rest vertical fall for all matte-based shows */
-.cp-w-scene[data-bp="600"] .cp-w-narrow-card:not([data-show="bear"]):not([data-show="news"]):not([data-show="sports"]) .cp-w-portrait-v2-scrim,
-.cp-w-scene[data-bp="360"] .cp-w-narrow-card:not([data-show="bear"]):not([data-show="news"]):not([data-show="sports"]) .cp-w-portrait-v2-scrim {
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card:not([data-show="bear"]) .cp-w-portrait-v2-scrim,
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card:not([data-show="bear"]) .cp-w-portrait-v2-scrim {
   background:
     linear-gradient(72deg,
       color-mix(in srgb, var(--cp-matte) 18%, transparent) 0%,
@@ -1029,24 +1032,12 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
       transparent 70%),
     linear-gradient(to bottom,
       transparent 0%,
-      transparent 42%,
-      color-mix(in srgb, var(--cp-matte) 52%, transparent) 56%,
-      color-mix(in srgb, var(--cp-matte) 92%, transparent) 68%,
-      var(--cp-matte) 72%,
-      var(--cp-matte) 100%);
-}
-.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="sports"] .cp-w-portrait-v2-scrim,
-.cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="sports"] .cp-w-portrait-v2-scrim {
-  background:
-    linear-gradient(72deg,
-      color-mix(in srgb, var(--cp-matte) 18%, transparent) 0%,
-      color-mix(in srgb, var(--cp-matte) 8%, transparent) 35%,
-      transparent 70%),
-    linear-gradient(to bottom,
-      transparent 0%,
-      transparent 42%,
-      color-mix(in srgb, var(--cp-matte) 52%, transparent) 56%,
-      color-mix(in srgb, var(--cp-matte) 92%, transparent) 68%,
+      transparent 46%,
+      color-mix(in srgb, var(--cp-matte) 8%, transparent) 50%,
+      color-mix(in srgb, var(--cp-matte) 22%, transparent) 54%,
+      color-mix(in srgb, var(--cp-matte) 42%, transparent) 58%,
+      color-mix(in srgb, var(--cp-matte) 68%, transparent) 64%,
+      color-mix(in srgb, var(--cp-matte) 90%, transparent) 68%,
       var(--cp-matte) 72%,
       var(--cp-matte) 100%);
 }
@@ -1066,34 +1057,6 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
   -webkit-mask-image: none;
   mask-image: none;
   filter: saturate(1.08) contrast(1.03) brightness(1.02);
-}
-.cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="news"] .cp-w-portrait-scrim {
-  background:
-    linear-gradient(72deg,
-      color-mix(in srgb, var(--cp-matte) 14%, transparent) 0%,
-      color-mix(in srgb, var(--cp-matte) 6%, transparent) 32%,
-      transparent 68%),
-    linear-gradient(to bottom,
-      transparent 0%,
-      transparent 42%,
-      color-mix(in srgb, var(--cp-matte) 52%, transparent) 56%,
-      color-mix(in srgb, var(--cp-matte) 92%, transparent) 68%,
-      var(--cp-matte) 72%,
-      var(--cp-matte) 100%);
-}
-.cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="news"] .cp-w-portrait-v2-scrim {
-  background:
-    linear-gradient(72deg,
-      color-mix(in srgb, var(--cp-matte) 14%, transparent) 0%,
-      color-mix(in srgb, var(--cp-matte) 6%, transparent) 32%,
-      transparent 68%),
-    linear-gradient(to bottom,
-      transparent 0%,
-      transparent 42%,
-      color-mix(in srgb, var(--cp-matte) 52%, transparent) 56%,
-      color-mix(in srgb, var(--cp-matte) 92%, transparent) 68%,
-      var(--cp-matte) 72%,
-      var(--cp-matte) 100%);
 }
 .cp-w-scene[data-bp="360"] .cp-w-narrow-card[data-show="news"] .cp-m-title-logo {
   max-width: 144px;
@@ -1407,6 +1370,44 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
 .cp-m-play-body:has(.cp-m-progress) .cp-m-progress { background: rgba(255, 255, 255, 0.28); margin-top: -6px; }
 .cp-m-card-body:has(.cp-m-progress) .cp-m-progress i,
 .cp-m-play-body:has(.cp-m-progress) .cp-m-progress i { background: #fff; }
+
+/* Web 600/360 — lowered, softer progressive blur whisper (solid bleed line unchanged). */
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card .cp-w-blur-layer--1,
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card .cp-w-blur-layer--1 {
+  --cp-blur-a: 36%; --cp-blur-b: 50%;
+}
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card .cp-w-blur-layer--2,
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card .cp-w-blur-layer--2 {
+  --cp-blur-a: 42%; --cp-blur-b: 58%;
+}
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card .cp-w-blur-layer--3,
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card .cp-w-blur-layer--3 {
+  --cp-blur-a: 50%; --cp-blur-b: 68%;
+}
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card .cp-w-blur-layer--4,
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card .cp-w-blur-layer--4 {
+  --cp-blur-a: 62%; --cp-blur-b: 78%;
+}
+
+/* Matte narrow scrim — soft multi-stop; solid floor still @ 72%. */
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card:not([data-show="bear"]) .cp-w-portrait-scrim,
+.cp-w-scene[data-bp="360"] .cp-w-narrow-card:not([data-show="bear"]) .cp-w-portrait-scrim {
+  background:
+    linear-gradient(72deg,
+      color-mix(in srgb, var(--cp-matte) 18%, transparent) 0%,
+      color-mix(in srgb, var(--cp-matte) 8%, transparent) 35%,
+      transparent 70%),
+    linear-gradient(to bottom,
+      transparent 0%,
+      transparent 46%,
+      color-mix(in srgb, var(--cp-matte) 8%, transparent) 50%,
+      color-mix(in srgb, var(--cp-matte) 22%, transparent) 54%,
+      color-mix(in srgb, var(--cp-matte) 42%, transparent) 58%,
+      color-mix(in srgb, var(--cp-matte) 68%, transparent) 64%,
+      color-mix(in srgb, var(--cp-matte) 90%, transparent) 68%,
+      var(--cp-matte) 72%,
+      var(--cp-matte) 100%);
+}
 
 /* Review bar: Web breakpoint segmented control */
 .cp-bp-grp { display: flex; align-items: center; gap: 6px; flex-shrink: 1; min-width: 0; }

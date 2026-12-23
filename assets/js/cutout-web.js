@@ -232,9 +232,6 @@
       `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${scale.toFixed(6)})`);
   }
 
-  const NEWS_600_LOGO_TX = 17.3;
-  const NEWS_360_LOGO_TX = 13.8;
-
   /** Wordmark glides down above CTAs on narrow Web cards during autoplay. */
   function syncNarrowLogoTravel(card) {
     if (!card) return;
@@ -242,27 +239,19 @@
     const logo = card.querySelector('.cp-m-title-logo');
     const actions = card.querySelector('.cp-m-actions');
     if (!body || !logo || !actions) return;
-    const gap = parseFloat(getComputedStyle(body).rowGap) || 10;
-    const bp = sceneEl?.dataset.bp;
-    const inkExtra = bp === '600' ? 6 : bp === '360' ? 4 : 0;
-    const logoInkGap =
-      bp === '600' || bp === '360' ? gap + inkExtra : gap;
-    const logoBottom = logo.offsetTop + logo.offsetHeight;
-    const targetBottom = actions.offsetTop - logoInkGap;
-    let dy = targetBottom - logoBottom;
-    if (card.dataset.show === 'sports' && bp === '600') {
-      dy += 49 - inkExtra;
-    } else if (card.dataset.show === 'sports' && bp === '360') {
-      /* Tall 128px logo box — optical travel is baked into layout; ink gap only */
-      dy += 0;
+    if (!logo.complete || !logo.naturalWidth) {
+      logo.addEventListener('load', () => syncNarrowLogoTravel(card), { once: true });
+      return;
     }
-    let tf = `translateY(${dy.toFixed(2)}px)`;
-    if (card.dataset.show === 'news' && bp === '600') {
-      tf = `translate(${NEWS_600_LOGO_TX}px, ${dy.toFixed(2)}px)`;
-    } else if (card.dataset.show === 'news' && bp === '360') {
-      tf = `translate(${NEWS_360_LOGO_TX}px, ${dy.toFixed(2)}px)`;
-    }
-    card.style.setProperty('--cp-narrow-logo-tf', tf);
+    const rowGap = parseFloat(getComputedStyle(body).rowGap) || 10;
+    const tf = D.portraitAutoplayLogoTransform({
+      logo,
+      actions,
+      bpId: sceneEl?.dataset.bp,
+      showKey: card.dataset.show,
+      rowGap
+    });
+    if (tf) card.style.setProperty('--cp-narrow-logo-tf', tf);
   }
 
   function applyNarrowScale(depth = 0) {

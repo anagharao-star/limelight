@@ -405,8 +405,146 @@
     return `${blur}${scrim}${v2Scrim}`;
   }
 
-  function portraitInteriorHtml(key) {
-    return `${portraitMediaHtml(key)}${portraitDissolveHtml()}`;
+  function portraitInteriorHtml(key, opts = {}) {
+    return `${portraitMediaHtml(key, opts)}${portraitDissolveHtml()}`;
+  }
+
+  const LOGO_ALPHA_THRESH = 8;
+  const logoInkBoundsCache = new Map();
+
+  function parseObjectPosition(pos) {
+    const parts = String(pos || '50% 50%').trim().split(/\s+/);
+    const axis = (tok, isY) => {
+      if (!tok) return 0.5;
+      if (tok === 'left' || tok === 'top') return 0;
+      if (tok === 'center') return 0.5;
+      if (tok === 'right' || tok === 'bottom') return 1;
+      if (tok.endsWith('%')) return parseFloat(tok) / 100;
+      return 0.5;
+    };
+    if (parts.length === 1) {
+      if (parts[0] === 'top' || parts[0] === 'bottom' || parts[0] === 'center') {
+        return [0.5, axis(parts[0], true)];
+      }
+      return [axis(parts[0], false), 0.5];
+    }
+    return [axis(parts[0], false), axis(parts[1], true)];
+  }
+
+  function inkBottomRow(data, natW, natH) {
+    const tiers = [
+      { alpha: 64, frac: 0.12 },
+      { alpha: 48, frac: 0.2 },
+      { alpha: LOGO_ALPHA_THRESH, frac: 0.04 }
+    ];
+    for (const { alpha, frac } of tiers) {
+      const minCount = Math.max(12, Math.round(natW * frac));
+      for (let y = natH - 1; y >= 0; y--) {
+        let count = 0;
+        for (let x = 0; x < natW; x++) {
+          if (data[(y * natW + x) * 4 + 3] > alpha) count++;
+        }
+        if (count >= minCount) return y;
+      }
+    }
+    for (let y = natH - 1; y >= 0; y--) {
+      for (let x = 0; x < natW; x++) {
+        if (data[(y * natW + x) * 4 + 3] > LOGO_ALPHA_THRESH) return y;
+      }
+    }
+    return natH - 1;
+  }
+
+  function logoInkBounds(img) {
+    const key = img.currentSrc || img.src;
+    if (logoInkBoundsCache.has(key)) return logoInkBoundsCache.get(key);
+    if (!img.complete || !img.naturalWidth || !img.naturalHeight) return null;
+    const natW = img.naturalWidth;
+    const natH = img.naturalHeight;
+    try {
+      const c = document.createElement('canvas');
+      c.width = natW;
+      c.height = natH;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      const data = ctx.getImageData(0, 0, natW, natH).data;
+      const maxY = inkBottomRow(data, natW, natH);
+      const bounds = { maxY, natW, natH };
+      logoInkBoundsCache.set(key, bounds);
+      return bounds;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Visible logo ink bottom in offsetParent coordinates. */
+  function logoInkBottom(logo) {
+    const boxW = logo.offsetWidth;
+    const boxH = logo.offsetHeight;
+    const bounds = logoInkBounds(logo);
+    if (!bounds || !boxW || !boxH) return logo.offsetTop + boxH;
+    const st = getComputedStyle(logo);
+    const fit = st.objectFit || 'fill';
+    const { maxY, natW, natH } = bounds;
+    const [px, py] = parseObjectPosition(st.objectPosition);
+    let scaleX;
+    let scaleY;
+    let rw;
+    let rh;
+    if (fit === 'contain' || fit === 'scale-down') {
+      const s = Math.min(boxW / natW, boxH / natH);
+      scaleX = scaleY = s;
+      rw = natW * s;
+      rh = natH * s;
+    } else if (fit === 'cover') {
+      const s = Math.max(boxW / natW, boxH / natH);
+      scaleX = scaleY = s;
+      rw = natW * s;
+      rh = natH * s;
+    } else {
+      scaleX = boxW / natW;
+      scaleY = boxH / natH;
+      rw = boxW;
+      rh = boxH;
+    }
+    const ox = (boxW - rw) * px;
+    const oy = (boxH - rh) * py;
+    return logo.offsetTop + oy + (maxY + 1) * scaleY;
+  }
+
+  const NEWS_600_LOGO_TX = 17.3;
+  const NEWS_360_LOGO_TX = 13.8;
+
+  function portraitAutoplayInkGap(bpId, rowGap) {
+    const gap = rowGap || 10;
+    if (bpId === '360') return gap + 4;
+    if (bpId === '600' || bpId === 'app') return gap + 6;
+    return gap;
+  }
+
+  function portraitAutoplayLogoTransform({ logo, actions, bpId, showKey, rowGap }) {
+    if (!logo || !actions) return null;
+    const logoInkGap = portraitAutoplayInkGap(bpId, rowGap);
+    let dy = actions.offsetTop - logoInkGap - logoInkBottom(logo);
+    if (bpId === 'app') {
+      const parent = logo.offsetParent;
+      if (parent && parent === actions.offsetParent) {
+        const pr = parent.getBoundingClientRect();
+        const actVis = actions.getBoundingClientRect().top - pr.top;
+        const logoVis = logo.getBoundingClientRect().top - pr.top;
+        const scale = actions.offsetTop > 0 ? actVis / actions.offsetTop : 1;
+        const inkInset = logoInkBottom(logo) - logo.offsetTop;
+        const ty = new DOMMatrixReadOnly(getComputedStyle(logo).transform).m42 || 0;
+        dy = actVis - logoInkGap - logoVis - inkInset * scale + ty;
+      }
+    }
+    let tf = `translateY(${dy.toFixed(2)}px)`;
+    if (showKey === 'news' && bpId === '600') {
+      tf = `translate(${NEWS_600_LOGO_TX}px, ${dy.toFixed(2)}px)`;
+    } else if (showKey === 'news' && bpId === '360') {
+      tf = `translate(${NEWS_360_LOGO_TX}px, ${dy.toFixed(2)}px)`;
+    }
+    return tf;
   }
 
   /** Portrait Limelight plate — cutout torso under frosted blur + scrim (Paramount+ dissolve). */
@@ -422,12 +560,14 @@
   }
 
   function appPortraitRestHtml(key) {
-    return mapWebPortraitToApp(`<div class="app-ll-portrait-plate">${portraitInteriorHtml(key)}</div>`);
+    const opts = { bp600: true };
+    return mapWebPortraitToApp(`<div class="app-ll-portrait-plate">${portraitInteriorHtml(key, opts)}</div>`);
   }
 
   function appPortraitCutoutHtml(key) {
     return mapWebPortraitToApp(portraitCutoutImgHtml(key, {
       app: true,
+      bp600: true,
       wrapClass: 'cp-portrait-cutout-window',
       imgClass: 'cp-w-portrait-cut'
     }));
@@ -479,6 +619,7 @@
     webWideCardBlock, webWideCutoutBlock, webWideUnitHtml, verticalMediaHtml, verticalCardBodyHtml,
     CARD, ORDER: window.CUT_ORDER, PORTRAIT_MATTE, PORTRAIT_CUTOUT_RISE, PORTRAIT_CAROUSEL_CLEAR, PORTRAIT_SLOT_PAD_BOTTOM,
     portraitCutoutRise, portraitCutoutHeadAbovePx, portraitMaxCutoutHeadAbove, appPortraitSlotPads, portraitCardHeight,
-    portraitHeroBg, portraitLogoSrc, PORTRAIT_PLATE_ROOT, PORTRAIT_LOGOS
+    portraitHeroBg, portraitLogoSrc, PORTRAIT_PLATE_ROOT, PORTRAIT_LOGOS,
+    logoInkBottom, portraitAutoplayInkGap, portraitAutoplayLogoTransform, NEWS_600_LOGO_TX, NEWS_360_LOGO_TX
   };
 })();

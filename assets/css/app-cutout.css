@@ -67,8 +67,9 @@ html.cv-mobile #cp-mobile-root {
   inset: 0;
   border-radius: 16px;
   background: var(--app-glow-color, #ffd166);
-  filter: blur(34px);
-  opacity: 0.5;
+  filter: blur(40px) saturate(1.14) brightness(1.06);
+  opacity: 0.44;
+  mix-blend-mode: screen;
   pointer-events: none;
   z-index: 0;
 }
@@ -77,9 +78,12 @@ html.cv-mobile #cp-mobile-root {
   position: absolute;
   inset: -1px;
   border-radius: 17px;
-  box-shadow: 0 0 0 1px var(--app-glow-color, #ffd166);
-  filter: blur(12px);
-  opacity: 0.15;
+  box-shadow:
+    0 0 40px 3px color-mix(in srgb, var(--app-glow-color, #ffd166) 44%, transparent),
+    0 0 72px 8px color-mix(in srgb, var(--app-glow-color, #ffd166) 26%, transparent);
+  filter: blur(2px) saturate(1.14) brightness(1.06);
+  opacity: 0.76;
+  mix-blend-mode: screen;
   pointer-events: none;
   z-index: 1;
 }
@@ -501,9 +505,22 @@ html.cv-mobile #cp-mobile-root {
   background: linear-gradient(180deg, #243528 0%, #17251b 42%, #17251b 100%);
 }
 
+.app-ll-wrap[data-show-wrap="doc"] .app-ll-logo {
+  max-width: 180px;
+  max-height: 64px;
+}
 .app-ll-wrap[data-show-wrap="sports"] .app-ll-logo {
-  max-width: 344px;
-  max-height: 80px;
+  width: 100%;
+  max-width: 330px;
+  max-height: none;
+  height: 160px;
+  object-fit: contain;
+  object-position: center bottom;
+  margin: 0 auto -49px;
+  flex: none;
+}
+.app-ll-card[data-state="v2"][data-show="sports"] .app-ll-logo {
+  margin-bottom: 0;
 }
 
 .app-ll-wrap[data-show-wrap="news"] .app-ll-logo {

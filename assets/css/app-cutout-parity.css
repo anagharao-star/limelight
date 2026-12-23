@@ -1,0 +1,138 @@
+/* Mobile App — Web 600 parity (scrims, autoplay, show fixes). */
+
+.app-ll-blur-layer--1 { --cp-blur-a: 36%; --cp-blur-b: 50%; }
+.app-ll-blur-layer--2 { --cp-blur-a: 42%; --cp-blur-b: 58%; }
+.app-ll-blur-layer--3 { --cp-blur-a: 50%; --cp-blur-b: 68%; }
+.app-ll-blur-layer--4 { --cp-blur-a: 62%; --cp-blur-b: 78%; }
+
+.app-ll-scrim {
+  background:
+    linear-gradient(72deg,
+      color-mix(in srgb, var(--app-matte) 18%, transparent) 0%,
+      color-mix(in srgb, var(--app-matte) 8%, transparent) 35%,
+      transparent 70%),
+    linear-gradient(to bottom,
+      transparent 0%,
+      transparent 46%,
+      color-mix(in srgb, var(--app-matte) 8%, transparent) 50%,
+      color-mix(in srgb, var(--app-matte) 22%, transparent) 54%,
+      color-mix(in srgb, var(--app-matte) 42%, transparent) 58%,
+      color-mix(in srgb, var(--app-matte) 68%, transparent) 64%,
+      color-mix(in srgb, var(--app-matte) 90%, transparent) 68%,
+      var(--app-matte) 72%,
+      var(--app-matte) 100%);
+}
+
+.app-ll-v2 > .app-ll-v2-scrim {
+  background:
+    linear-gradient(72deg,
+      color-mix(in srgb, var(--app-matte) 18%, transparent) 0%,
+      color-mix(in srgb, var(--app-matte) 8%, transparent) 35%,
+      transparent 70%),
+    linear-gradient(to bottom,
+      transparent 0%,
+      transparent 46%,
+      color-mix(in srgb, var(--app-matte) 8%, transparent) 50%,
+      color-mix(in srgb, var(--app-matte) 22%, transparent) 54%,
+      color-mix(in srgb, var(--app-matte) 42%, transparent) 58%,
+      color-mix(in srgb, var(--app-matte) 68%, transparent) 64%,
+      color-mix(in srgb, var(--app-matte) 90%, transparent) 68%,
+      var(--app-matte) 72%,
+      var(--app-matte) 100%);
+}
+
+.app-ll-wrap[data-show-wrap="bear"] .app-ll-portrait-plate > .app-ll-progressive-blur,
+.app-ll-wrap[data-show-wrap="bear"] .app-ll-v2 > .app-ll-progressive-blur {
+  display: none;
+}
+.app-ll-wrap[data-show-wrap="bear"] .app-ll-scrim,
+.app-ll-wrap[data-show-wrap="bear"] .app-ll-v2 > .app-ll-v2-scrim {
+  background: linear-gradient(180deg,
+    rgba(17, 31, 23, 0) 0%,
+    rgba(17, 31, 23, 0) 44%,
+    rgba(17, 31, 23, 0.03) 48%,
+    rgba(17, 31, 23, 0.06) 52%,
+    rgba(17, 31, 23, 0.12) 56%,
+    rgba(17, 31, 23, 0.24) 60%,
+    rgba(17, 31, 23, 0.42) 66%,
+    rgba(17, 31, 23, 0.66) 70%,
+    rgba(17, 31, 23, 0.86) 74%,
+    rgba(17, 31, 23, 0.96) 76%,
+    #111f17 78%,
+    #111f17 100%);
+}
+.app-ll-wrap[data-show-wrap="bear"] .app-ll-hero {
+  opacity: 1;
+}
+.app-ll-wrap[data-show-wrap="bear"] .app-ll-p-clip {
+  background: transparent;
+}
+
+.app-ll-wrap[data-show-wrap="sports"] .app-ll-hero {
+  object-position: 50% 38%;
+}
+.app-ll-wrap[data-show-wrap="sports"] .app-ll-cutout {
+  object-fit: contain;
+  object-position: center top;
+}
+
+.app-ll-wrap[data-show-wrap="news"] .app-ll-p-clip {
+  background: #121d32;
+}
+.app-ll-wrap[data-show-wrap="news"] .app-ll-hero,
+.app-ll-wrap[data-show-wrap="news"] .app-ll-cutout {
+  object-fit: fill;
+  object-position: center top;
+  filter: saturate(1.08) contrast(1.03) brightness(1.02);
+}
+.app-ll-wrap[data-show-wrap="news"] .app-ll-cutout {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.app-ll-card[data-state="v2"] .app-ll-v2-video-zone {
+  height: 100%;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.app-ll-card[data-state="v2"] .app-ll-v2-base {
+  opacity: 0;
+}
+.app-ll-card[data-state="v2"] .app-ll-v2-controls {
+  opacity: 0;
+  pointer-events: none;
+}
+.app-ll-card[data-state="v2"] .app-ll-v2 > .app-ll-progressive-blur {
+  opacity: 0;
+  transition: opacity .55s cubic-bezier(.22, 1, .36, 1);
+}
+.app-ll-card[data-state="v2"] .app-ll-meta .cp-meta,
+.app-ll-card[data-state="v2"] .app-ll-meta .app-ll-callout,
+.app-ll-card[data-state="v2"] .app-ll-meta .app-ll-progress {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+.app-ll-card[data-state="v2"] .app-ll-meta .cp-meta,
+.app-ll-card[data-state="v2"] .app-ll-meta .app-ll-callout,
+.app-ll-card[data-state="v2"] .app-ll-meta .app-ll-progress {
+  transition: opacity 400ms cubic-bezier(.22, 1, .36, 1),
+    transform 400ms cubic-bezier(.22, 1, .36, 1);
+}
+.app-ll-card[data-state="v2"] .app-ll-logo {
+  transition: none;
+  transform: var(--app-logo-tf, none);
+  transform-origin: center bottom;
+}
+.app-ll-card[data-state="v2"].app-ll-logo-travel-ready .app-ll-logo {
+  transition: transform 600ms cubic-bezier(.22, 1, .36, 1);
+}
+.app-ll-card[data-state="v2"][data-show="news"] .app-ll-video {
+  object-position: 50% 0%;
+  transform: translateY(-10%) scale(1.18);
+  transform-origin: center top;
+}
+.app-ll-portrait-body .cp-meta,
+.app-ll-meta .cp-meta {
+  font-size: 12.5px;
+}

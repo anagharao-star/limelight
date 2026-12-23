@@ -361,7 +361,10 @@
       videoEl.removeAttribute('src');
       videoEl.load();
     }
-    if (cardEl) cardEl.dataset.state = 'rest';
+    if (cardEl) {
+      cardEl.dataset.state = 'rest';
+      cardEl.style.removeProperty('--app-logo-tf');
+    }
     muted = true;
     updateMuteBtn();
   }
@@ -380,6 +383,35 @@
     }, APP_DWELL_MS);
   }
 
+  function syncAppLogoTravel() {
+    if (!cardEl || cardEl.dataset.state !== 'v2') return;
+    const meta = cardEl.querySelector('.app-ll-meta');
+    const logo = meta?.querySelector('.app-ll-logo');
+    const ctas = meta?.querySelector('.app-ll-ctas');
+    if (!logo || !ctas) return;
+    if (!logo.complete || !logo.naturalWidth) {
+      logo.addEventListener('load', () => syncAppLogoTravel(), { once: true });
+      return;
+    }
+    const rowGap = meta ? parseFloat(getComputedStyle(meta).rowGap) || 10 : 10;
+    const tf = D.portraitAutoplayLogoTransform({
+      logo,
+      actions: ctas,
+      bpId: 'app',
+      showKey: ORDER[showIdx],
+      rowGap
+    });
+    if (tf) {
+      cardEl.classList.remove('app-ll-logo-travel-ready');
+      cardEl.style.removeProperty('--app-logo-tf');
+      void logo.offsetHeight;
+      requestAnimationFrame(() => {
+        cardEl.style.setProperty('--app-logo-tf', tf);
+        requestAnimationFrame(() => cardEl.classList.add('app-ll-logo-travel-ready'));
+      });
+    }
+  }
+
   function enterV2(immediate) {
     if (!cardEl || !videoEl) return;
     const key = ORDER[showIdx];
@@ -392,6 +424,9 @@
     }
     cardEl.dataset.state = 'v2';
     window.CP_SYNC_APP_STATE && window.CP_SYNC_APP_STATE('v2');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => syncAppLogoTravel());
+    });
   }
 
   function setLimelightState(mode) {
