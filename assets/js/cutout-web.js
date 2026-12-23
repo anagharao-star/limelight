@@ -11,7 +11,8 @@
       slot: { top: 0.5425, height: 0.2870, left: 0.0417, right: 0.0417 }, mode: 'wide', liftExtra: 0,
       hub: { top: 0.5425, bot: 0.8295 }, hubBottom: 'web-1920-bottom.png' },
     { id: '1280', label: '1280', file: 'bp-1280.png', w: 1280, h: 2605, edge: false,
-      slot: { top: 0.6230, height: 0.1880, left: 0.0625, right: 0.0625 }, mode: 'wide', liftExtra: 0,
+      /* Figma 799.91×357.27 — ~62.5% stage width, same 2.24:1 as 1920+ card */
+      slot: { top: 0.6230, height: 0.1880, left: 0.1875, right: 0.1875 }, mode: 'wide', liftExtra: 0,
       hub: { top: 0.6230, bot: 0.8110 }, hubBottom: 'web-1280-bottom.png' },
     { id: '960', label: '960', file: 'bp-960.png', w: 960, h: 2463, edge: false,
       slot: { top: 0.6358, height: 0.1855, left: 0.0833, right: 0.0833 }, mode: 'wide', liftExtra: 0,
@@ -43,6 +44,13 @@
   const DWELL_MS = 1200;
   const EXIT_MS = 350;
   const ROLL_MS = 720;
+  const WIDE_CARD_ASPECT = CARD.w / CARD.h;
+  /** Extra frameBias at Web 1280 only — nudge plate so cutouts clear card edges. */
+  const BP1280_PLATE_BIAS = {
+    bear: 0.14,
+    bestmed: 0.12,
+    sports: 0.06
+  };
 
   function bpById(id) {
     return BREAKPOINTS.find(b => b.id === id) || BREAKPOINTS[0];
@@ -164,7 +172,24 @@
 
     const availH = Math.max(96, sh - lift - topGap - bottomGap);
     const outRatio = outPx / CARD.h;
-    const cardWinH = availH / (1 + outRatio);
+    let cardWinH = availH / (1 + outRatio);
+    let plateW = sw;
+
+    if (activeBp.id === '1280') {
+      wide.style.width = '100%';
+      wide.style.marginLeft = '';
+      wide.style.marginRight = '';
+      cardWinH = sw / WIDE_CARD_ASPECT;
+      const totalNeed = cardWinH * (1 + outRatio) + lift + topGap + bottomGap;
+      if (sh > 0 && totalNeed > sh + 4) {
+        const availForCard = Math.max(96, sh - lift - topGap - bottomGap);
+        cardWinH = availForCard / (1 + outRatio);
+        plateW = cardWinH * WIDE_CARD_ASPECT;
+        wide.style.width = `${Math.round(plateW)}px`;
+        wide.style.marginLeft = 'auto';
+        wide.style.marginRight = 'auto';
+      }
+    }
 
     const needSlotH = cardWinH * (1 + outRatio) + lift + topGap + bottomGap;
     const padTop = parseFloat(getComputedStyle(sceneEl).getPropertyValue('--cp-rail-pad-top')) || 32;
@@ -189,11 +214,9 @@
     wide.style.setProperty('--cp-card-win-h', `${cardWinHpx}px`);
     wide.style.setProperty('--cp-card-r', `${cardRpx}px`);
     wide.style.setProperty('--cp-breakout', `${breakoutPx}px`);
-    let biasDelta = 0;
-    if (activeBp.id === '1280' && (key === 'murder' || key === 'doc')) {
-      biasDelta = key === 'murder' ? 0.2 : 0.16;
-    }
-    const plate = D.webPlateVars(SHOWS[key], sw, cardWinHpx, { biasDelta });
+    if (activeBp.id === '1280') plateW = wide.clientWidth || plateW;
+    const biasDelta = activeBp.id === '1280' ? (BP1280_PLATE_BIAS[key] || 0) : 0;
+    const plate = D.webPlateVars(SHOWS[key], plateW, cardWinHpx, biasDelta ? { biasDelta } : undefined);
     Object.entries(plate).forEach(([k, v]) => wide.style.setProperty(k, v));
     syncWideLogoTravel(wide, cardWinHpx);
   }

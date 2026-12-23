@@ -475,7 +475,8 @@ html.cv-mobile .device-stage {
   max-width: min(54%, 520px); pointer-events: auto;
 }
 .cp-w-scene[data-bp="1920"] .cp-w-lock { left: 68px; right: 44px; bottom: 50px; gap: 14px; }
-.cp-w-scene[data-bp="1280"] .cp-w-lock { left: 66px; right: 44px; bottom: 48px; gap: 14px; }
+/* 1280 — ~0.493× 1920+ lockup (Figma 799.91 card vs 1621 design canvas) */
+.cp-w-scene[data-bp="1280"] .cp-w-lock { left: 34px; right: 22px; bottom: 25px; gap: 10px; }
 .cp-w-scene[data-bp="960"] .cp-w-lock { left: 48px; right: 40px; bottom: 38px; gap: 12px; }
 .cp-w-logo {
   max-width: min(72%, 380px); max-height: clamp(42px, 11vw, 72px);
@@ -483,12 +484,12 @@ html.cv-mobile .device-stage {
   transition: transform var(--cp-logo-mv, 600ms) var(--cp-e, cubic-bezier(.22, 1, .36, 1));
   will-change: transform;
 }
-.cp-w-scene[data-bp="1920"] .cp-w-logo,
-.cp-w-scene[data-bp="1280"] .cp-w-logo { max-width: 360px; max-height: 130px; }
-.cp-w-scene[data-bp="1920"] .cp-w-lock .cp-meta,
-.cp-w-scene[data-bp="1280"] .cp-w-lock .cp-meta { font-size: 16px; }
-.cp-w-scene[data-bp="1920"] .cp-w-callout,
-.cp-w-scene[data-bp="1280"] .cp-w-callout { font-size: 18px; line-height: 1.35; }
+.cp-w-scene[data-bp="1920"] .cp-w-logo { max-width: 360px; max-height: 130px; }
+.cp-w-scene[data-bp="1280"] .cp-w-logo { max-width: 178px; max-height: 64px; }
+.cp-w-scene[data-bp="1920"] .cp-w-lock .cp-meta { font-size: 16px; }
+.cp-w-scene[data-bp="1280"] .cp-w-lock .cp-meta { font-size: 14px; }
+.cp-w-scene[data-bp="1920"] .cp-w-callout { font-size: 18px; line-height: 1.35; }
+.cp-w-scene[data-bp="1280"] .cp-w-callout { font-size: 15px; line-height: 1.35; }
 .cp-w-narrow-card .cp-w-progress {
   width: min(220px, 70%);
   height: 3px;
@@ -559,7 +560,7 @@ html.cv-mobile .device-stage {
     rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.42) 48%, transparent 80%);
 }
 .cp-w-wide.is-playing .cp-w-autoplay-scrim { opacity: 1; }
-.cp-w-scene[data-bp="1280"] .cp-w-wide { --cp-card-r: 24px; }
+.cp-w-scene[data-bp="1280"] .cp-w-wide { --cp-card-r: 18px; }
 .cp-w-wide.is-playing .cp-w-logo {
   transform: var(--logo-tf, none);
   transform-origin: left bottom;
