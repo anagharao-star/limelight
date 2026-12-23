@@ -813,6 +813,25 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
   letter-spacing: 0.04em;
   font-size: 15px;
 }
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="sports"] .cp-w-portrait-body {
+  bottom: 22px;
+}
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="sports"] .cp-m-title-logo {
+  width: 100%;
+  max-width: 330px;
+  max-height: none;
+  height: 142px;
+  object-fit: contain;
+  object-position: center bottom;
+  margin: 0 auto -30px;
+}
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="sports"] .cp-m-title-logo + .cp-meta {
+  margin-top: 0;
+}
+.cp-w-scene[data-bp="600"] .cp-w-narrow-card[data-show="sports"].is-playing .cp-m-title-logo {
+  margin-bottom: 0;
+  height: 128px;
+}
 .cp-w-portrait-v2-scrim {
   opacity: 0;
   transition: opacity .55s cubic-bezier(.22, 1, .36, 1);
