@@ -36,7 +36,7 @@
     news: {
       pos: '52% 36%',
       plate600: 'assets/content/news/news-plate-600.jpg',
-      pos600: '52% 36%'
+      pos600: '50% 50%'
     }
   };
 
@@ -99,9 +99,10 @@
     },
     news: {
       file: 'cutout-news-portrait.png',
-      file600: 'cutout-news-600.png',
+      file600: 'news-cutout-600.png',
+      cutoutDir600: 'assets/content/news/',
       pct: { left: '0.7%', top: '5.1%', width: '98.6%', height: '84.8%' },
-      pct600: { left: '0.7%', top: '5.1%', width: '98.6%', height: '84.8%' }
+      pct600: { left: '0.81%', top: '10.19%', width: '98.38%', height: '84.64%' }
     }
   };
 
@@ -177,11 +178,13 @@
     const spec = PORTRAIT_CUTOUTS[key];
     const p = portraitCutoutPct(key, !!opts.bp360, !!opts.bp600);
     if (!spec || !p) return '';
-    const file = opts.bp360 && spec.file600 ? spec.file600 : spec.file;
+    const use600Cut = !!(spec.file600 && (opts.bp600 || opts.bp360));
+    const cutFile = use600Cut ? spec.file600 : spec.file;
+    const cutRoot = use600Cut && spec.cutoutDir600 ? spec.cutoutDir600 : PORTRAIT_CUTOUT_ROOT;
     const wrapCls = opts.wrapClass || 'cp-portrait-cutout-window';
     const imgCls = opts.imgClass || 'cp-w-portrait-cut';
     return `<div class="${wrapCls}" aria-hidden="true">
-      <img class="${imgCls}" src="${TV.root}${PORTRAIT_CUTOUT_ROOT}${file}" alt=""
+      <img class="${imgCls}" src="${TV.root}${cutRoot}${cutFile}" alt=""
         style="left:${p.left};top:${p.top};width:${p.width};height:${p.height}">
     </div>`;
   }
@@ -193,8 +196,7 @@
       return { src: 'assets/img/sports-track-bg.png', pos: '50% 38%', soft: false };
     }
     const plate = PORTRAIT_PLATE[key];
-    const usePlate600 = plate?.plate600 && (bp360 || (bp600 && key !== 'news'));
-    if (usePlate600) {
+    if ((bp600 || bp360) && plate?.plate600) {
       return { src: plate.plate600, pos: plate.pos600 || 'center center', soft: false };
     }
     return {
