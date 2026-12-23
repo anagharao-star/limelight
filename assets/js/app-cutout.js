@@ -208,9 +208,7 @@
     return map[o] || map.portrait;
   }
 
-  const LS_TAB_CLEAR = 90;
-  const LS_MAX_CARD_H = 292;
-
+  const LS_TAB_CLEAR = 82;
   function alignLandscapeCardAboveTabBar() {
     const feed = scrollEl;
     const wide = feed && feed.querySelector('.app-ls-wide-host .cp-w-wide');
@@ -231,7 +229,7 @@
       feed.scrollTop = Math.max(0, feed.scrollTop - (vpTop - top));
     }
     if (window.CutoutWeb && CutoutWeb.syncWideLogoTravel) {
-      const cardH = parseFloat(wide.style.getPropertyValue('--cp-card-win-h')) || LS_MAX_CARD_H;
+      const cardH = parseFloat(wide.style.getPropertyValue('--cp-card-win-h')) || 200;
       CutoutWeb.syncWideLogoTravel(wide, cardH);
     }
   }
@@ -241,24 +239,25 @@
     const wide = hostW && hostW.querySelector('.cp-w-wide');
     if (!hostW || !wide) return;
     const scr = screenInner();
-    const padX = 28;
+    const padX = 26;
     const padY = 8;
     const availW = scr.w - padX * 2;
-    const availH = scr.h - padY * 2 - LS_TAB_CLEAR - 12;
+    const availH = scr.h - padY * 2 - LS_TAB_CLEAR - 10;
     const key = ORDER[showIdx];
     const outPx = (SHOWS[key]?.cut?.out) ?? 90;
-    const outRatio = outPx / D.CARD.h;
-    let cardH = Math.min(availH / (1 + outRatio), LS_MAX_CARD_H);
-    let cardW = cardH * (D.CARD.w / D.CARD.h);
-    if (cardW > availW) {
-      cardW = availW;
-      cardH = Math.min(cardW * (D.CARD.h / D.CARD.w), LS_MAX_CARD_H);
+    /* Width-first: fill 26px gutters; crop media vertically when aspect is taller than slot. */
+    let cardW = availW;
+    let cardH = Math.round(cardW * (D.CARD.h / D.CARD.w));
+    let breakout = Math.min(
+      Math.round(outPx * (cardH / D.CARD.h)),
+      Math.round(48 * (cardH / D.CARD.h))
+    );
+    if (cardH + breakout > availH) {
+      breakout = Math.min(breakout, Math.max(20, Math.round(28 * (availH / D.CARD.h))));
+      cardH = Math.max(160, availH - breakout);
     }
-    cardW = Math.min(cardW, availW);
-    cardH = Math.round(cardH);
     cardW = Math.round(cardW);
     const cardR = Math.max(10, Math.round(D.CARD.r * (cardH / D.CARD.h)));
-    const breakout = Math.min(Math.round(outPx * (cardH / D.CARD.h)), Math.round(54 * (cardH / D.CARD.h)));
     wide.style.width = `${cardW}px`;
     wide.style.height = `${cardH + breakout}px`;
     wide.style.paddingTop = `${breakout}px`;
