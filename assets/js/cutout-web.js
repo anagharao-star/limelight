@@ -241,7 +241,10 @@
     const gap = parseFloat(getComputedStyle(body).rowGap) || 10;
     const logoBottom = logo.offsetTop + logo.offsetHeight;
     const targetBottom = actions.offsetTop - gap;
-    const dy = targetBottom - logoBottom;
+    let dy = targetBottom - logoBottom;
+    if (card.dataset.show === 'sports' && sceneEl?.dataset.bp === '600') {
+      dy += 49;
+    }
     card.style.setProperty('--cp-narrow-logo-tf', `translateY(${dy.toFixed(2)}px)`);
   }
 
