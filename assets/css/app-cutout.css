@@ -263,7 +263,7 @@ html.cv-mobile #cp-mobile-root {
 }
 .app-ll-card[data-state="v2"][data-show="news"] .app-ll-video {
   object-position: 50% 0%;
-  transform: translateY(-8%) scale(1.16);
+  transform: translateY(-10%) scale(1.18);
   transform-origin: center top;
 }
 .app-ll-wrap[data-show-wrap="news"] .app-ll-v2-video-zone {

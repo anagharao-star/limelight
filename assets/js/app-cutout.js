@@ -265,7 +265,10 @@
     wide.style.setProperty('--cp-card-win-h', `${cardH}px`);
     wide.style.setProperty('--cp-card-r', `${cardR}px`);
     wide.style.setProperty('--cp-breakout', `${breakout}px`);
-    const plate = D.webPlateVars(SHOWS[key], cardW, cardH);
+    let biasDelta = 0;
+    if (key === 'doc') biasDelta = 0.12;
+    else if (key === 'murder') biasDelta = 0.16;
+    const plate = D.webPlateVars(SHOWS[key], cardW, cardH, { biasDelta });
     Object.entries(plate).forEach(([k, v]) => wide.style.setProperty(k, v));
     hostW.style.setProperty('--cp-breakout', `${breakout}px`);
     hostW.style.minHeight = `${cardH + breakout + 8}px`;

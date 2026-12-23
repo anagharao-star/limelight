@@ -765,7 +765,7 @@ html.cv-mobile .device-stage {
 }
 .cp-w-narrow-card.is-playing[data-show="news"] .cp-w-video {
   object-position: 50% 0%;
-  transform: translateY(-8%) scale(1.16);
+  transform: translateY(-10%) scale(1.18);
   transform-origin: center top;
 }
 .cp-w-narrow-card.is-playing[data-show="news"] .cp-w-portrait-bg {
