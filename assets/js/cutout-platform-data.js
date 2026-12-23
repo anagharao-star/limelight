@@ -102,7 +102,6 @@
       file600: 'news-cutout-600.png',
       cutoutDir600: 'assets/content/news/',
       pct: { left: '0.7%', top: '5.1%', width: '98.6%', height: '84.8%' },
-      pct360: { left: '0.7%', top: '5.1%', width: '98.6%', height: '84.8%' },
       pct600: { left: '0.81%', top: '10.19%', width: '98.38%', height: '84.64%' }
     }
   };
@@ -169,6 +168,7 @@
   function portraitCutoutPct(key, bp360 = false, bp600 = false) {
     const C = PORTRAIT_CUTOUTS[key];
     if (!C) return null;
+    if (bp360 && C.pct600) return C.pct600;
     if (bp360 && C.pct360) return C.pct360;
     if (bp600 && C.pct600) return C.pct600;
     return C.pct;
@@ -178,10 +178,11 @@
     const spec = PORTRAIT_CUTOUTS[key];
     const p = portraitCutoutPct(key, !!opts.bp360, !!opts.bp600);
     if (!spec || !p) return '';
+    const use600Cut = !!(spec.file600 && (opts.bp600 || opts.bp360));
+    const cutFile = use600Cut ? spec.file600 : spec.file;
+    const cutRoot = use600Cut && spec.cutoutDir600 ? spec.cutoutDir600 : PORTRAIT_CUTOUT_ROOT;
     const wrapCls = opts.wrapClass || 'cp-portrait-cutout-window';
     const imgCls = opts.imgClass || 'cp-w-portrait-cut';
-    const cutFile = opts.bp600 && spec.file600 ? spec.file600 : spec.file;
-    const cutRoot = opts.bp600 && spec.cutoutDir600 ? spec.cutoutDir600 : PORTRAIT_CUTOUT_ROOT;
     return `<div class="${wrapCls}" aria-hidden="true">
       <img class="${imgCls}" src="${TV.root}${cutRoot}${cutFile}" alt=""
         style="left:${p.left};top:${p.top};width:${p.width};height:${p.height}">
@@ -189,11 +190,13 @@
   }
 
   function portraitHeroBg(key, opts = {}) {
-    if (key === 'sports' && opts.bp600) {
+    const bp360 = !!opts.bp360;
+    const bp600 = !!opts.bp600;
+    if (key === 'sports' && (bp360 || bp600)) {
       return { src: 'assets/img/sports-track-bg.png', pos: '50% 38%', soft: false };
     }
     const plate = PORTRAIT_PLATE[key];
-    if (opts.bp600 && plate?.plate600) {
+    if ((bp600 || bp360) && plate?.plate600) {
       return { src: plate.plate600, pos: plate.pos600 || 'center center', soft: false };
     }
     return {

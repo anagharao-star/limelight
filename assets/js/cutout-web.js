@@ -74,12 +74,13 @@
     const s = SHOWS[key];
     const skin = D.skinStyle(s);
     const tone = D.portraitMatte(key);
-    const matteCss = key === 'sports' && activeBp.id === '600' ? '#2a1214' : tone.css;
-    const matte2Css = key === 'sports' && activeBp.id === '600' ? '#261113' : tone.css2;
+    const sportsNarrowMatte = key === 'sports' && (activeBp.id === '600' || activeBp.id === '360');
+    const matteCss = sportsNarrowMatte ? '#2a1214' : tone.css;
+    const matte2Css = sportsNarrowMatte ? '#261113' : tone.css2;
     const spec = activeBp.narrow || BREAKPOINTS.find(b => b.id === '600').narrow;
     const on = added.has(key);
     let m = D.MOBILE_META[key] || { parts: s.card.meta.slice(1), secondary: 'plus' };
-    if (key === 'sports' && activeBp.id === '600') {
+    if (key === 'sports' && (activeBp.id === '600' || activeBp.id === '360')) {
       m = { parts: ['Racing', 'TV-G'], racing: false };
     }
     const portraitOpts = { bp360: activeBp.id === '360', bp600: activeBp.id === '600' };
@@ -232,6 +233,7 @@
   }
 
   const NEWS_600_LOGO_TX = 17.3;
+  const NEWS_360_LOGO_TX = 13.8;
 
   /** Wordmark glides down above CTAs on narrow Web cards during autoplay. */
   function syncNarrowLogoTravel(card) {
@@ -244,13 +246,16 @@
     const logoBottom = logo.offsetTop + logo.offsetHeight;
     const targetBottom = actions.offsetTop - gap;
     let dy = targetBottom - logoBottom;
-    if (card.dataset.show === 'sports' && sceneEl?.dataset.bp === '600') {
-      dy += 49;
+    const bp = sceneEl?.dataset.bp;
+    if (card.dataset.show === 'sports' && (bp === '600' || bp === '360')) {
+      dy += bp === '360' ? 39 : 49;
     }
-    const news600 = card.dataset.show === 'news' && sceneEl?.dataset.bp === '600';
-    const tf = news600
-      ? `translate(${NEWS_600_LOGO_TX}px, ${dy.toFixed(2)}px)`
-      : `translateY(${dy.toFixed(2)}px)`;
+    let tf = `translateY(${dy.toFixed(2)}px)`;
+    if (card.dataset.show === 'news' && bp === '600') {
+      tf = `translate(${NEWS_600_LOGO_TX}px, ${dy.toFixed(2)}px)`;
+    } else if (card.dataset.show === 'news' && bp === '360') {
+      tf = `translate(${NEWS_360_LOGO_TX}px, ${dy.toFixed(2)}px)`;
+    }
     card.style.setProperty('--cp-narrow-logo-tf', tf);
   }
 
@@ -274,6 +279,8 @@
       const centeredPad = Math.max(8, Math.round((railH - cardH) / 2));
       if (activeBp.id === '600') {
         padTop = Math.max(24, centeredPad - Math.round(10 * scale));
+      } else if (activeBp.id === '360') {
+        padTop = Math.max(20, centeredPad - Math.round(8 * scale));
       }
       rail.style.minHeight = `${railH}px`;
       rail.style.height = `${railH}px`;
@@ -920,11 +927,13 @@
       }
 
       /** Web 600 portrait — match Figma: Top 10 peek, full cutout breakout, Game Recaps below. */
-      if (scene?.dataset.bp === '600' && scene?.dataset.bpMode === 'narrow' && cardR) {
-        const minCardTop = 120;
-        const maxCardTop = 180;
-        const targetCardTop = 150;
-        const minBelowVisible = 56;
+      if ((scene?.dataset.bp === '600' || scene?.dataset.bp === '360')
+        && scene?.dataset.bpMode === 'narrow' && cardR) {
+        const k = scene.dataset.bp === '360' ? 0.8 : 1;
+        const minCardTop = Math.round(120 * k);
+        const maxCardTop = Math.round(180 * k);
+        const targetCardTop = Math.round(150 * k);
+        const minBelowVisible = Math.round(56 * k);
         let top = window.scrollY + cardR.top - targetCardTop;
         const belowTopAfter = belowR.top - (top - window.scrollY);
         if (belowTopAfter > vh - minBelowVisible) {
