@@ -26,7 +26,7 @@
 
   /** Figma Block 03 plate framing inside 370×555 card. */
   const PORTRAIT_PLATE = {
-    bear: { pos: '50% 42%' },
+    bear: { pos: '50% 22%', src: 'assets/content/bear/hero.jpg' },
     sports: { pos: '50% 12%' },
     news: { pos: '52% 36%' }
   };
@@ -168,7 +168,9 @@
   function portraitHeroBg(key) {
     const plate = PORTRAIT_PLATE[key];
     return {
-      src: `${PORTRAIT_PLATE_ROOT}plate-${key}-portrait.png`,
+      src: plate && plate.src
+        ? plate.src
+        : `${PORTRAIT_PLATE_ROOT}plate-${key}-portrait.png`,
       pos: plate ? plate.pos : 'center center',
       soft: false
     };
@@ -326,6 +328,7 @@
             <img class="cp-w-art" src="${TV.root}${s.img.hero}" alt="">
             <video class="cp-w-video" muted playsinline loop preload="auto"></video>
           </div>
+          <div class="cp-w-autoplay-scrim" aria-hidden="true"></div>
           <div class="cp-w-cornerblur" aria-hidden="true"></div>
           <div class="cp-w-corner" aria-hidden="true"></div>
         </div>

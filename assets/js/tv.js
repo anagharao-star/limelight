@@ -84,11 +84,17 @@
   /* Re-labels whichever of the two buttons is the Add to My Stuff one,
      wherever it sits in the row, and leaves the other alone. */
   TV.paintAdd = function (root, on) {
-    const b = root.querySelector('[data-act="add"]');
-    if (!b) return;
-    const sp = b.querySelector('span');
-    if (sp) sp.textContent = on ? 'In My Stuff' : 'Add to My Stuff';
-    b.firstElementChild.outerHTML = TV.icon(on ? 'check' : 'plus');
+    if (!root) return;
+    root.querySelectorAll('[data-act="add"]').forEach(b => {
+      const sp = b.querySelector('span');
+      if (sp) sp.textContent = on ? 'In My Stuff' : 'Add to My Stuff';
+      const ico = b.querySelector('.ico');
+      const isIconOnly = b.classList.contains('icon') || b.classList.contains('cp-cta-glass')
+        || b.classList.contains('app-ll-cta-glass');
+      if (ico) ico.outerHTML = TV.icon(on ? 'check' : 'plus');
+      else if (isIconOnly) b.insertAdjacentHTML('afterbegin', TV.icon(on ? 'check' : 'plus'));
+      else if (b.firstElementChild) b.firstElementChild.outerHTML = TV.icon(on ? 'check' : 'plus');
+    });
   };
 
   /* ---------------- The autoplay source ----------------
@@ -160,10 +166,10 @@
       '@nav': { up: null, down: () => cfg.primary },
       '@shelf-0': { up: () => cfg.primary },
       '@player': {
-        up: (el) => (el.dataset.f === 'player-explore' ? 'player-cc' : null),
-        down: (el) => (el.dataset.f === 'player-back' ? 'player-restart' : (el.dataset.f?.startsWith('player-') && el.dataset.f !== 'player-explore' ? 'player-explore' : null)),
-        left: (el) => ({ 'player-next': 'player-restart', 'player-cc': 'player-next', 'player-explore': 'player-cc' }[el.dataset.f] || null),
-        right: (el) => ({ 'player-restart': 'player-next', 'player-next': 'player-cc', 'player-cc': 'player-explore' }[el.dataset.f] || null)
+        up: null,
+        down: (el) => (el.dataset.f === 'player-back' ? 'player-restart' : null),
+        left: (el) => ({ 'player-next': 'player-restart', 'player-cc': 'player-next' }[el.dataset.f] || null),
+        right: (el) => ({ 'player-restart': 'player-next', 'player-next': 'player-cc' }[el.dataset.f] || null)
       }
     };
     routes = {};

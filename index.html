@@ -38,6 +38,17 @@
   .go { display: inline-flex; align-items: center; margin-top: 26px; height: 44px; padding: 0 20px; border-radius: 10px; background: #fff; color: #111; font-size: 15px; font-weight: 600; }
   .go:hover { background: #dcdce0; }
 
+  .proto-quick { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .proto-pill {
+    display: inline-flex; align-items: center; height: 36px; padding: 0 14px;
+    border-radius: 999px; background: #212125; border: 1px solid #34343a;
+    font-size: 13px; font-weight: 600; color: #f4f4f5;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .proto-pill:hover, .proto-pill:focus-visible {
+    background: #2c2c32; border-color: #fff; color: #fff; outline: none;
+  }
+
   .how { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; padding-top: 48px; }
   .how h3 { font-size: 20px; letter-spacing: -.01em; margin-bottom: 14px; }
   .how ul { list-style: none; display: grid; gap: 10px; font-size: 15px; color: var(--fg2); }
@@ -90,7 +101,14 @@
 
 <script src="assets/js/data.js?v=specfix4"></script>
 <script>
-  document.getElementById('list').innerHTML = PROTOS.map((p, i) => `
+  document.getElementById('list').innerHTML = PROTOS.map((p, i) => {
+    const quick = p.id === 'c'
+      ? `<nav class="proto-quick" aria-label="Prototype C view shortcuts">
+          <a class="proto-pill" href="prototypes/${p.file}?view=lr">LR</a>
+          <a class="proto-pill" href="prototypes/${p.file}?view=web">Web</a>
+          <a class="proto-pill" href="prototypes/${p.file}?view=app">App</a>
+        </nav>` : '';
+    return `
     <article class="row">
       <a class="thumb" href="prototypes/${p.file}" aria-label="Open ${p.name}">
         <iframe src="prototypes/${p.file}?embed=1" title="${p.name} preview" tabindex="-1" loading="${i ? 'lazy' : 'eager'}"></iframe>
@@ -106,8 +124,10 @@
           <dt>Risk</dt><dd>${p.risks}</dd>
         </dl>
         <a class="go" href="prototypes/${p.file}">Open ${p.name.split(' · ')[0]}</a>
+        ${quick}
       </div>
-    </article>`).join('');
+    </article>`;
+  }).join('');
 
   const fit = () => document.querySelectorAll('.thumb').forEach(t => { t.firstElementChild.style.transform = `scale(${t.clientWidth / 1920})`; });
   fit(); addEventListener('resize', fit);
