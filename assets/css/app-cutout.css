@@ -235,6 +235,7 @@ html.cv-mobile #cp-mobile-root {
 .app-ll-card[data-state="v2"] > .app-ll-portrait-cutout-window,
 .app-ll-card[data-state="v2"] .app-ll-portrait-cutout-window {
   opacity: 0;
+  pointer-events: none;
 }
 
 .app-ll-cutout {
@@ -264,12 +265,18 @@ html.cv-mobile #cp-mobile-root {
 }
 
 .app-ll-wrap[data-show-wrap="news"] .app-ll-cutout {
+  object-fit: fill;
   -webkit-mask-image: none;
   mask-image: none;
+  filter: saturate(1.08) contrast(1.03) brightness(1.02);
 }
 
 .app-ll-wrap[data-show-wrap="news"] .app-ll-p-clip {
-  background: #000;
+  background: #121d32;
+}
+.app-ll-wrap[data-show-wrap="news"] .app-ll-hero {
+  object-fit: fill;
+  object-position: center top;
 }
 .app-ll-wrap[data-show-wrap="news"] .app-ll-hero,
 .app-ll-card[data-state="v2"][data-show="news"] .app-ll-video {
@@ -304,10 +311,10 @@ html.cv-mobile #cp-mobile-root {
       transparent 68%),
     linear-gradient(to bottom,
       transparent 0%,
-      transparent 44%,
-      color-mix(in srgb, var(--app-matte) 22%, transparent) 54%,
-      color-mix(in srgb, var(--app-matte) 90%, transparent) 68%,
-      var(--app-matte) 78%,
+      transparent 42%,
+      color-mix(in srgb, var(--app-matte) 52%, transparent) 56%,
+      color-mix(in srgb, var(--app-matte) 92%, transparent) 68%,
+      var(--app-matte) 72%,
       var(--app-matte) 100%);
 }
 
@@ -883,7 +890,7 @@ html.cv-web .cp-app-grp {
   filter: blur(2px) saturate(1.05);
 }
 .app-ls-wide-host .cp-w-wide.is-playing .cp-w-glow {
-  opacity: calc(var(--glow-op, .72) * 0.62);
+  opacity: calc(var(--glow-op, .76) * 0.56);
 }
 
 .app-ls-wide-host .cp-w-lock {

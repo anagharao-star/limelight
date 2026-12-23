@@ -74,6 +74,61 @@
 .app-ll-wrap[data-show-wrap="sports"] .app-ll-cutout {
   object-fit: contain;
   object-position: center top;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, rgba(0, 0, 0, 0.82) 66%, transparent 84%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 58%, rgba(0, 0, 0, 0.82) 66%, transparent 84%);
+}
+.app-ll-wrap[data-show-wrap="sports"] .app-ll-scrim {
+  background:
+    linear-gradient(72deg,
+      color-mix(in srgb, var(--app-matte) 18%, transparent) 0%,
+      color-mix(in srgb, var(--app-matte) 8%, transparent) 35%,
+      transparent 70%),
+    linear-gradient(to bottom,
+      transparent 0%,
+      transparent 42%,
+      color-mix(in srgb, var(--app-matte) 52%, transparent) 56%,
+      color-mix(in srgb, var(--app-matte) 92%, transparent) 68%,
+      var(--app-matte) 72%,
+      var(--app-matte) 100%);
+}
+
+/* News — card-level cutout dissolves into navy scrim (Web 600 parity); meta stays above */
+.app-ll-wrap[data-show-wrap="news"] .app-ll-card > .app-ll-portrait-cutout-window {
+  z-index: 2;
+}
+.app-ll-wrap[data-show-wrap="news"] .app-ll-card > .app-ll-portrait-cutout-window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(72deg,
+      color-mix(in srgb, var(--app-matte) 14%, transparent) 0%,
+      color-mix(in srgb, var(--app-matte) 6%, transparent) 32%,
+      transparent 68%),
+    linear-gradient(to bottom,
+      transparent 0%,
+      transparent 42%,
+      color-mix(in srgb, var(--app-matte) 52%, transparent) 56%,
+      color-mix(in srgb, var(--app-matte) 92%, transparent) 68%,
+      var(--app-matte) 72%,
+      var(--app-matte) 100%);
+}
+.app-ll-wrap[data-show-wrap="news"] .app-ll-logo {
+  transform: translateX(17.3px);
+}
+
+/* Autoplay / v2 — outer glow stays lit on Mobile App */
+.app-ll-wrap:has(.app-ll-card[data-state="v2"]) .app-ll-glow-outer {
+  opacity: 0.44;
+}
+.app-ll-wrap:has(.app-ll-card[data-state="v2"]) .app-ll-glow-rim {
+  opacity: 0.76;
+}
+.app-ll-card[data-state="v2"][data-show="news"] .app-ll-v2-video-zone {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 100%);
 }
 
 .app-ll-card[data-state="v2"] .app-ll-v2-video-zone {

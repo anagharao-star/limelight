@@ -95,6 +95,7 @@
   mask-image: linear-gradient(to bottom, transparent 124px, #000 168px, #000 944px, transparent 980px);
   /* The glow stays lit all the way through: the card never stops being a
      card, so there is nothing for it to stop backlighting. */ }
+.cu.play .cu-glow { opacity: var(--glow-op, .76); }
 .cu-glow i { position: absolute; display: block;
   left: var(--card-x); top: var(--card-y);
   width: var(--card-w); height: var(--card-h); border-radius: var(--card-r);
