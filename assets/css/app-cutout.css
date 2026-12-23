@@ -559,6 +559,26 @@ html.cv-mobile #cp-mobile-root {
   border-radius: 2px;
 }
 
+.app-ll-meta:has(.app-ll-progress) .app-ll-callout {
+  color: rgba(255, 255, 255, 0.96);
+}
+.app-ll-meta:has(.app-ll-progress) .app-ll-progress {
+  background: rgba(255, 255, 255, 0.28);
+  margin-top: -6px;
+}
+.app-ll-meta:has(.app-ll-progress) .app-ll-progress i {
+  background: #fff;
+}
+.app-ls-wide-host .cp-w-lock:has(.cp-w-progress) .cp-w-callout {
+  color: rgba(255, 255, 255, 0.96);
+}
+.app-ls-wide-host .cp-w-lock:has(.cp-w-progress) .cp-w-progress {
+  background: rgba(255, 255, 255, 0.28);
+}
+.app-ls-wide-host .cp-w-lock:has(.cp-w-progress) .cp-w-progress i {
+  background: #fff;
+}
+
 .app-ll-ctas {
   display: flex;
   align-items: center;

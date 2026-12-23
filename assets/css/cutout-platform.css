@@ -1290,7 +1290,7 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
   width: calc(100% - 32px);
   max-width: 264px;
   gap: 9px;
-  bottom: 20px;
+  bottom: 14px;
 }
 .cp-w-scene[data-bp="360"] .cp-w-portrait-body .cp-m-actions {
   gap: 10px;
@@ -1324,6 +1324,31 @@ html.cv-mobile .app-ll-meta .cp-meta { font-size: 12.5px; }
   line-height: 1.2;
   white-space: nowrap;
 }
+
+/* Continue Watching — white callout + progress (announcements keep #00FF0D). */
+.cp-w-lock:has(.cp-w-progress) .cp-w-callout { color: rgba(255, 255, 255, 0.96); }
+.cp-w-lock:has(.cp-w-progress) .cp-w-progress { background: rgba(255, 255, 255, 0.28); margin-top: 0; }
+.cp-w-lock:has(.cp-w-progress) .cp-w-progress i { background: #fff; }
+.cp-w-scene[data-bp="1920"] .cp-w-lock:has(.cp-w-progress) .cp-w-progress { margin-top: -8px; }
+.cp-w-scene[data-bp="1280"] .cp-w-lock:has(.cp-w-progress) .cp-w-progress { margin-top: -6px; }
+.cp-w-scene[data-bp="960"] .cp-w-lock:has(.cp-w-progress) .cp-w-progress { margin-top: -6px; }
+.cp-w-portrait-body:has(.cp-w-progress) .cp-m-callout { color: rgba(255, 255, 255, 0.96); }
+.cp-w-portrait-body:has(.cp-w-progress) .cp-w-progress {
+  background: rgba(255, 255, 255, 0.28);
+}
+.cp-w-portrait-body:has(.cp-w-progress) .cp-w-progress i { background: #fff; }
+.cp-w-scene[data-bp="360"] .cp-w-portrait-body:has(.cp-w-progress) .cp-w-progress {
+  margin-top: -5px;
+}
+.cp-w-scene:not([data-bp="360"]) .cp-w-portrait-body:has(.cp-w-progress) .cp-w-progress {
+  margin-top: -6px;
+}
+.cp-m-card-body:has(.cp-m-progress) .cp-m-callout,
+.cp-m-play-body:has(.cp-m-progress) .cp-m-callout { color: rgba(255, 255, 255, 0.96); }
+.cp-m-card-body:has(.cp-m-progress) .cp-m-progress,
+.cp-m-play-body:has(.cp-m-progress) .cp-m-progress { background: rgba(255, 255, 255, 0.28); margin-top: -6px; }
+.cp-m-card-body:has(.cp-m-progress) .cp-m-progress i,
+.cp-m-play-body:has(.cp-m-progress) .cp-m-progress i { background: #fff; }
 
 /* Review bar: Web breakpoint segmented control */
 .cp-bp-grp { display: flex; align-items: center; gap: 6px; flex-shrink: 1; min-width: 0; }
