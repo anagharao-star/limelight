@@ -227,7 +227,7 @@
   pointer-events: none; z-index: 3; opacity: 0;
   transition: opacity var(--cross) var(--e) 0ms;
   background: radial-gradient(ellipse 58% 58% at 0% 100%,
-    rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.32) 48%, transparent 80%); }
+    rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.42) 48%, transparent 80%); }
 .cu.play .cu-lockshade { opacity: 1; }
 
 .cu-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0; }
@@ -236,7 +236,7 @@
   will-change: opacity;
   transition: opacity var(--cross) var(--e) 0ms;
   background:
-  linear-gradient(72deg,
+  linear-gradient(120deg,
     rgba(0, 0, 0, .91) 0%, rgba(0, 0, 0, .74) 8%, rgba(var(--base), .86) 15%, rgba(var(--base), .77) 22%,
     rgba(var(--base2), .55) 28%, rgba(var(--base2), .27) 35%, transparent 47%); }
 
@@ -251,7 +251,7 @@
   background: inherit; }
 .cu-cutwin .cu-cutcorner {
   background:
-  linear-gradient(72deg,
+  linear-gradient(120deg,
     rgba(0, 0, 0, .91) 0%, rgba(0, 0, 0, .74) 8%, rgba(var(--base), .86) 15%, rgba(var(--base), .77) 22%,
     rgba(var(--base2), .55) 28%, rgba(var(--base2), .27) 35%, transparent 47%);
   -webkit-mask-image: var(--cut-mask);

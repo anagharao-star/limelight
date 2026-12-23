@@ -113,6 +113,8 @@
   z-index: 3; padding: 12px 20px; border-radius: 12px; font-size: 20px; font-weight: 600;
   color: #fff; background: rgba(24, 24, 28, .72); clip: auto; overflow: visible; }
 
+html.cv-web .tv-player .pv-ui { --pv-left: 20px; }
+
 html.cv-web .tv-player .pv-back,
 html.cv-mobile .tv-player .pv-back {
   left: 20px;
@@ -139,7 +141,7 @@ html.cv-mobile .phone-shell__viewport .tv-player .pv-back {
   font-size: 11px;
   border-radius: 6px;
 }
-html.cv-web .tv-player .pv-lock,
+html.cv-web .tv-player .pv-lock { bottom: 158px; }
 html.cv-mobile .tv-player .pv-lock { bottom: 96px; }
 html.cv-web .tv-player .pv-logo { height: 72px; max-height: 18vw; }
 html.cv-web .tv-player .pv-ep { font-size: 18px; line-height: 24px; }
