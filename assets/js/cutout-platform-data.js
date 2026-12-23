@@ -33,7 +33,11 @@
       pos600: '50% 42%'
     },
     sports: { pos: '50% 12%' },
-    news: { pos: '52% 36%' }
+    news: {
+      pos: '52% 36%',
+      plate600: 'assets/content/news/news-plate-600.jpg',
+      pos600: '52% 36%'
+    }
   };
 
   function portraitLogoSrc(key) {
@@ -95,8 +99,9 @@
     },
     news: {
       file: 'cutout-news-portrait.png',
+      file600: 'cutout-news-600.png',
       pct: { left: '0.7%', top: '5.1%', width: '98.6%', height: '84.8%' },
-      pct360: { left: '0.7%', top: '5.1%', width: '98.6%', height: '84.8%' }
+      pct600: { left: '0.7%', top: '5.1%', width: '98.6%', height: '84.8%' }
     }
   };
 
@@ -162,6 +167,7 @@
   function portraitCutoutPct(key, bp360 = false, bp600 = false) {
     const C = PORTRAIT_CUTOUTS[key];
     if (!C) return null;
+    if (bp360 && C.pct600) return C.pct600;
     if (bp360 && C.pct360) return C.pct360;
     if (bp600 && C.pct600) return C.pct600;
     return C.pct;
@@ -171,20 +177,24 @@
     const spec = PORTRAIT_CUTOUTS[key];
     const p = portraitCutoutPct(key, !!opts.bp360, !!opts.bp600);
     if (!spec || !p) return '';
+    const file = opts.bp360 && spec.file600 ? spec.file600 : spec.file;
     const wrapCls = opts.wrapClass || 'cp-portrait-cutout-window';
     const imgCls = opts.imgClass || 'cp-w-portrait-cut';
     return `<div class="${wrapCls}" aria-hidden="true">
-      <img class="${imgCls}" src="${TV.root}${PORTRAIT_CUTOUT_ROOT}${spec.file}" alt=""
+      <img class="${imgCls}" src="${TV.root}${PORTRAIT_CUTOUT_ROOT}${file}" alt=""
         style="left:${p.left};top:${p.top};width:${p.width};height:${p.height}">
     </div>`;
   }
 
   function portraitHeroBg(key, opts = {}) {
-    if (key === 'sports' && opts.bp600) {
+    const bp360 = !!opts.bp360;
+    const bp600 = !!opts.bp600;
+    if (key === 'sports' && (bp360 || bp600)) {
       return { src: 'assets/img/sports-track-bg.png', pos: '50% 38%', soft: false };
     }
     const plate = PORTRAIT_PLATE[key];
-    if (opts.bp600 && plate?.plate600) {
+    const usePlate600 = plate?.plate600 && (bp360 || (bp600 && key !== 'news'));
+    if (usePlate600) {
       return { src: plate.plate600, pos: plate.pos600 || 'center center', soft: false };
     }
     return {
