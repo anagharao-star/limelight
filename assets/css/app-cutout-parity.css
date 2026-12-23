@@ -68,6 +68,16 @@
   background: transparent;
 }
 
+/* Bear cutout is card-level (outside the clipped portrait plate) but uses the
+   wide Web 600 frame (~117% width). Clip L/R/bottom to the card; keep top open. */
+.app-ll-wrap[data-show-wrap="bear"] .app-ll-card > .app-ll-portrait-cutout-window {
+  overflow: hidden;
+  clip-path: inset(-200px 0 0 0 round 0 0 var(--app-card-r, 16px) var(--app-card-r, 16px));
+}
+.app-ll-wrap[data-show-wrap="bear"] .app-ll-card > .app-ll-portrait-cutout-window .app-ll-cutout {
+  object-fit: cover;
+}
+
 .app-ll-wrap[data-show-wrap="sports"] .app-ll-hero {
   object-position: 50% 38%;
 }
