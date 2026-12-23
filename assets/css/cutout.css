@@ -306,6 +306,11 @@
 .cu-tagline { display: flex; align-items: center; gap: 18px;
   font-size: 20px; line-height: 24.5px; font-weight: 700;
   text-transform: uppercase; letter-spacing: .045em; color: #00FF0D !important; }
+/* Continue Watching (progress inline) — white callout + bar; announcements stay lime. */
+.cu-tagline:has(.st-bar) { gap: 12px; color: rgba(255, 255, 255, 0.96) !important; }
+.cu-tagline:has(.st-bar) .st-t { color: rgba(255, 255, 255, 0.96) !important; }
+.cu-tagline:has(.st-bar) .st-bar { background: rgba(255, 255, 255, 0.28); }
+.cu-tagline:has(.st-bar) .st-bar b { background: #fff !important; }
 
 /* The meta, the status line and the buttons all leave together and come
    back together, so the fade sits on the two blocks rather than on each
